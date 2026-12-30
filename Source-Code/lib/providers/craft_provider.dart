@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/constants/craft_constants.dart';
+import '../models/app_notification.dart';
 import '../models/category_model.dart';
 import '../models/craft_item.dart';
 import '../models/craft_project.dart';
@@ -18,6 +19,7 @@ import '../models/usage_log.dart';
 import '../models/vault_document.dart';
 import '../models/vehicle.dart';
 import '../services/craft_repository.dart';
+import '../services/notification_service.dart';
 
 class CraftProvider extends ChangeNotifier {
   CraftProvider({
@@ -27,6 +29,7 @@ class CraftProvider extends ChangeNotifier {
         _prefs = prefs;
 
   static const String _themePrefKey = 'used_craft_track_theme_mode';
+  static const String _notifPrefsKey = 'used_craft_track_notif_channels';
 
   final CraftRepository _repository;
   SharedPreferences? _prefs;
@@ -48,6 +51,8 @@ class CraftProvider extends ChangeNotifier {
   List<TransferCaseEvent> _transferEvents = [];
   List<RtoAppointment> _appointments = [];
   List<PaymentTransaction> _payments = [];
+  List<AppNotification> _notifications = [];
+  NotificationPreferences _notifPrefs = const NotificationPreferences();
 
   // O(1) lookup caches and derived memoization
   Map<int, CraftCategory> _categoryById = const {};
@@ -92,6 +97,46 @@ class CraftProvider extends ChangeNotifier {
   List<VaultDocument> get documents => List.unmodifiable(_documents);
   List<RtoAppointment> get appointments => List.unmodifiable(_appointments);
   List<PaymentTransaction> get payments => List.unmodifiable(_payments);
+  List<AppNotification> get notifications => List.unmodifiable(_notifications);
+  NotificationPreferences get notificationPreferences => _notifPrefs;
+  int get unreadNotificationCount =>
+      _notifications.where((n) => !n.isRead).length;
+
+  Future<void> updateNotificationPreferences(NotificationPreferences prefs) async {
+    _notifPrefs = prefs;
+    notifyListeners();
+    _prefs ??= await SharedPreferences.getInstance();
+    await _prefs?.setStringList(
+      _notifPrefsKey,
+      prefs.activeChannels.map((c) => c.dbValue).toList(),
+    );
+  }
+
+  Future<void> _dispatchAlert({
+    required String title,
+    required String body,
+    required NotificationCategory category,
+    String referenceId = '',
+  }) async {
+    final alert = NotificationDispatcher.buildDispatch(
+      title: title,
+      body: body,
+      category: category,
+      preferences: _notifPrefs,
+      referenceId: referenceId,
+    );
+    await _repository.addNotification(alert);
+  }
+
+  Future<void> markNotificationRead(int id) async {
+    await _repository.markNotificationRead(id);
+    await _reload();
+  }
+
+  Future<void> markAllNotificationsRead() async {
+    await _repository.markAllNotificationsRead();
+    await _reload();
+  }
 
   double get totalCollectedInr => _payments
       .where((p) => p.status != PaymentStatus.failed && p.status != PaymentStatus.pending)
@@ -192,6 +237,15 @@ class CraftProvider extends ChangeNotifier {
         'system' => ThemeMode.system,
         _ => ThemeMode.dark,
       };
+      final savedNotif = _prefs?.getStringList(_notifPrefsKey);
+      if (savedNotif != null) {
+        _notifPrefs = NotificationPreferences(
+          inAppEnabled: savedNotif.contains('in_app'),
+          pushEnabled: savedNotif.contains('push'),
+          smsEnabled: savedNotif.contains('sms'),
+          emailEnabled: savedNotif.contains('email'),
+        );
+      }
       await _repository.initialize();
       await _reload();
     } catch (e) {
@@ -217,6 +271,7 @@ class CraftProvider extends ChangeNotifier {
     _transferEvents = snapshot.transferEvents;
     _appointments = snapshot.appointments;
     _payments = snapshot.payments;
+    _notifications = snapshot.notifications;
     _rebuildCaches();
     _errorMessage = null;
     notifyListeners();
@@ -648,6 +703,12 @@ class CraftProvider extends ChangeNotifier {
       actorName: actorName,
       stageNote: stageNote,
     );
+    await _dispatchAlert(
+      title: 'Transfer Stage: ${tc.status.label}',
+      body: '${tc.applicationId} (${tc.vehicleLabel}) moved to ${tc.status.label}.',
+      category: NotificationCategory.statusChange,
+      referenceId: tc.applicationId,
+    );
     await _reload();
   }
 
@@ -658,12 +719,24 @@ class CraftProvider extends ChangeNotifier {
 
   Future<VaultDocument> addDocument(VaultDocument doc, {Uint8List? bytes}) async {
     final created = await _repository.addDocument(doc, bytes: bytes);
+    await _dispatchAlert(
+      title: 'Document Uploaded',
+      body: '${created.title} (${created.category.label}) added to vault.',
+      category: NotificationCategory.documents,
+      referenceId: created.linkedLabel,
+    );
     await _reload();
     return created;
   }
 
   Future<void> updateDocument(VaultDocument doc) async {
     await _repository.updateDocument(doc);
+    await _dispatchAlert(
+      title: 'Document ${doc.status.label}',
+      body: '${doc.title} marked as ${doc.status.label}.',
+      category: NotificationCategory.documents,
+      referenceId: doc.linkedLabel,
+    );
     await _reload();
   }
 
@@ -678,6 +751,12 @@ class CraftProvider extends ChangeNotifier {
 
   Future<RtoAppointment> addAppointment(RtoAppointment appointment) async {
     final created = await _repository.addAppointment(appointment);
+    await _dispatchAlert(
+      title: 'RTO Visit Scheduled',
+      body: '${created.rtoOffice} · ${created.timeSlot} (${created.applicationId}).',
+      category: NotificationCategory.appointments,
+      referenceId: created.applicationId,
+    );
     await _reload();
     return created;
   }
@@ -723,12 +802,26 @@ class CraftProvider extends ChangeNotifier {
 
   Future<PaymentTransaction> addPayment(PaymentTransaction payment) async {
     final created = await _repository.addPayment(payment);
+    await _dispatchAlert(
+      title: 'Payment Received (${created.formattedAmount})',
+      body: '${created.serviceLabel} · Receipt ${created.receiptNumber}.',
+      category: NotificationCategory.payments,
+      referenceId: created.receiptNumber,
+    );
     await _reload();
     return created;
   }
 
   Future<void> updatePayment(PaymentTransaction payment) async {
     await _repository.updatePayment(payment);
+    if (payment.refundedAmountInr > 0) {
+      await _dispatchAlert(
+        title: 'Refund Processed (${payment.formattedRefunded})',
+        body: '${payment.receiptNumber} updated to ${payment.status.label}.',
+        category: NotificationCategory.payments,
+        referenceId: payment.receiptNumber,
+      );
+    }
     await _reload();
   }
 

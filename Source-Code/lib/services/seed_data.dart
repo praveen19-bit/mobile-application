@@ -4,6 +4,7 @@ import '../models/craft_item.dart';
 import '../models/craft_project.dart';
 import '../models/craft_request.dart';
 import '../models/party_profile.dart';
+import '../models/app_notification.dart';
 import '../models/payment_transaction.dart';
 import '../models/project_material.dart';
 import '../models/rto_appointment.dart';
@@ -520,6 +521,63 @@ abstract final class SeedData {
         isTestMode: true,
         createdAt: now.subtract(const Duration(days: 5)),
         updatedAt: now.subtract(const Duration(days: 3)),
+      ),
+    ];
+  }
+
+  static List<AppNotification> sampleNotifications(DateTime now) {
+    return [
+      AppNotification(
+        title: 'Documents Pending Verification',
+        body: 'MH12AB9044 requires buyer ID & renewal insurance copy before RTO slot.',
+        category: NotificationCategory.documents,
+        channels: const [
+          NotificationChannel.inApp,
+          NotificationChannel.push,
+          NotificationChannel.email,
+        ],
+        referenceId: 'MH12AB9044',
+        deliveryNote: 'In-app delivered · Push/Email queued (connect backend)',
+        isRead: false,
+        createdAt: now.subtract(const Duration(minutes: 45)),
+      ),
+      AppNotification(
+        title: 'Payment Received (₹2,500)',
+        body: 'Razorpay payment pay_sampleRzp001 confirmed. Receipt RCPT-${now.year}-10421 ready.',
+        category: NotificationCategory.payments,
+        channels: const [
+          NotificationChannel.inApp,
+          NotificationChannel.sms,
+          NotificationChannel.email,
+        ],
+        referenceId: 'RCPT-${now.year}-10421',
+        deliveryNote: 'In-app delivered · SMS/Email queued (connect backend)',
+        isRead: false,
+        createdAt: now.subtract(const Duration(hours: 3)),
+      ),
+      AppNotification(
+        title: 'Upcoming RTO Appointment',
+        body: 'MH-12 Pune · 10:30 AM slot in 2 days. Bring original RC & Form 29/30.',
+        category: NotificationCategory.appointments,
+        channels: const [
+          NotificationChannel.inApp,
+          NotificationChannel.push,
+          NotificationChannel.sms,
+        ],
+        referenceId: 'UCT-${now.year}-40812',
+        deliveryNote: 'In-app delivered · Push/SMS queued (connect backend)',
+        isRead: false,
+        createdAt: now.subtract(const Duration(hours: 6)),
+      ),
+      AppNotification(
+        title: 'Transfer Stage Updated',
+        body: 'UCT-${now.year}-40812 moved to Verification.',
+        category: NotificationCategory.statusChange,
+        channels: const [NotificationChannel.inApp, NotificationChannel.push],
+        referenceId: 'UCT-${now.year}-40812',
+        deliveryNote: 'In-app delivered · Push queued (connect backend)',
+        isRead: true,
+        createdAt: now.subtract(const Duration(days: 1)),
       ),
     ];
   }

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:sqflite/sqflite.dart';
 
 import '../core/constants/craft_constants.dart';
+import '../models/app_notification.dart';
 import '../models/category_model.dart';
 import '../models/craft_item.dart';
 import '../models/craft_project.dart';
@@ -67,6 +68,7 @@ class SqliteCraftRepository implements CraftRepository {
       db.query('transfer_case_events', orderBy: 'created_at ASC'),
       db.query('rto_appointments', orderBy: 'visit_date ASC'),
       db.query('payment_transactions', orderBy: 'created_at DESC'),
+      db.query('app_notifications', orderBy: 'created_at DESC', limit: 200),
     ]);
 
     return StudioSnapshot(
@@ -83,6 +85,7 @@ class SqliteCraftRepository implements CraftRepository {
       transferEvents: results[10].map(TransferCaseEvent.fromMap).toList(),
       appointments: results[11].map(RtoAppointment.fromMap).toList(),
       payments: results[12].map(PaymentTransaction.fromMap).toList(),
+      notifications: results[13].map(AppNotification.fromMap).toList(),
     );
   }
 
@@ -814,6 +817,30 @@ class SqliteCraftRepository implements CraftRepository {
   }
 
   @override
+  Future<AppNotification> addNotification(AppNotification notification) async {
+    final db = await _db;
+    final id = await db.insert('app_notifications', notification.toMap());
+    return notification.copyWith(id: id);
+  }
+
+  @override
+  Future<void> markNotificationRead(int notificationId) async {
+    final db = await _db;
+    await db.update(
+      'app_notifications',
+      {'is_read': 1},
+      where: 'id = ?',
+      whereArgs: [notificationId],
+    );
+  }
+
+  @override
+  Future<void> markAllNotificationsRead() async {
+    final db = await _db;
+    await db.update('app_notifications', {'is_read': 1});
+  }
+
+  @override
   Future<void> seedSampleData() async {
     final db = await _db;
     await db.transaction((txn) async {
@@ -825,6 +852,7 @@ class SqliteCraftRepository implements CraftRepository {
   Future<void> clearAllData() async {
     final db = await _db;
     await db.transaction((txn) async {
+      await txn.delete('app_notifications');
       await txn.delete('payment_transactions');
       await txn.delete('rto_appointments');
       await txn.delete('vault_documents');

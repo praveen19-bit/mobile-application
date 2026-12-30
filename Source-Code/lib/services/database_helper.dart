@@ -3,6 +3,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../models/craft_item.dart';
 import '../models/craft_project.dart';
+import '../models/app_notification.dart';
 import '../models/party_profile.dart';
 import '../models/payment_transaction.dart';
 import '../models/rto_appointment.dart';
@@ -16,7 +17,7 @@ class DatabaseHelper {
 
   static final DatabaseHelper instance = DatabaseHelper._();
   static const String _dbName = 'used_craft_track.db';
-  static const int _dbVersion = 10;
+  static const int _dbVersion = 11;
 
   Database? _database;
 
@@ -74,7 +75,29 @@ class DatabaseHelper {
         if (oldVersion < 10) {
           await _createPaymentsTable(db);
         }
+        if (oldVersion < 11) {
+          await _createNotificationsTable(db);
+        }
       },
+    );
+  }
+
+  Future<void> _createNotificationsTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS app_notifications (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        body TEXT NOT NULL,
+        category TEXT NOT NULL,
+        channels TEXT NOT NULL,
+        reference_id TEXT NOT NULL DEFAULT '',
+        delivery_note TEXT NOT NULL DEFAULT '',
+        is_read INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_notifications_created ON app_notifications(created_at DESC)',
     );
   }
 
@@ -362,6 +385,7 @@ class DatabaseHelper {
     await _createTransferEventsTable(db);
     await _createAppointmentsTable(db);
     await _createPaymentsTable(db);
+    await _createNotificationsTable(db);
   }
 
   Future<void> seedDefaults(DatabaseExecutor db, {required bool includeSamples}) async {
@@ -472,6 +496,10 @@ class DatabaseHelper {
         txn.toMap(),
         conflictAlgorithm: ConflictAlgorithm.ignore,
       );
+    }
+
+    for (final n in SeedData.sampleNotifications(now)) {
+      await db.insert('app_notifications', n.toMap());
     }
   }
 }

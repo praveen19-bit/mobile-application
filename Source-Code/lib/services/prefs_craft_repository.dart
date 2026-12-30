@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/constants/craft_constants.dart';
+import '../models/app_notification.dart';
 import '../models/category_model.dart';
 import '../models/craft_item.dart';
 import '../models/craft_project.dart';
@@ -38,6 +39,7 @@ class InMemoryCraftRepository implements CraftRepository {
   List<TransferCaseEvent> transferEvents = [];
   List<RtoAppointment> appointments = [];
   List<PaymentTransaction> payments = [];
+  List<AppNotification> notifications = [];
   final Map<int, Uint8List> _docBytes = {};
 
   int _genId() => _nextId++;
@@ -83,6 +85,9 @@ class InMemoryCraftRepository implements CraftRepository {
         .toList();
     payments = ((data['payment_transactions'] as List<Object?>?) ?? [])
         .map((e) => PaymentTransaction.fromMap(Map<String, Object?>.from(e! as Map)))
+        .toList();
+    notifications = ((data['app_notifications'] as List<Object?>?) ?? [])
+        .map((e) => AppNotification.fromMap(Map<String, Object?>.from(e! as Map)))
         .toList();
     _nextId = (data['next_id'] as num?)?.toInt() ?? _computeNextId();
   }
@@ -229,6 +234,9 @@ class InMemoryCraftRepository implements CraftRepository {
       for (final txn in SeedData.samplePayments(now)) {
         payments.add(txn.copyWith(id: _genId()));
       }
+      for (final n in SeedData.sampleNotifications(now)) {
+        notifications.add(n.copyWith(id: _genId()));
+      }
     }
     await persist();
   }
@@ -261,6 +269,8 @@ class InMemoryCraftRepository implements CraftRepository {
       ..sort((a, b) => a.visitDate.compareTo(b.visitDate));
     final sortedPayments = [...payments]
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final sortedNotifs = [...notifications]
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
     return StudioSnapshot(
       categories: sortedCategories,
@@ -276,6 +286,7 @@ class InMemoryCraftRepository implements CraftRepository {
       transferEvents: sortedEvents,
       appointments: sortedAppts,
       payments: sortedPayments,
+      notifications: sortedNotifs,
     );
   }
 
@@ -847,6 +858,29 @@ class InMemoryCraftRepository implements CraftRepository {
   }
 
   @override
+  Future<AppNotification> addNotification(AppNotification notification) async {
+    final created = notification.copyWith(id: _genId());
+    notifications.add(created);
+    await persist();
+    return created;
+  }
+
+  @override
+  Future<void> markNotificationRead(int notificationId) async {
+    final idx = notifications.indexWhere((n) => n.id == notificationId);
+    if (idx != -1) notifications[idx] = notifications[idx].copyWith(isRead: true);
+    await persist();
+  }
+
+  @override
+  Future<void> markAllNotificationsRead() async {
+    for (var i = 0; i < notifications.length; i++) {
+      notifications[i] = notifications[i].copyWith(isRead: true);
+    }
+    await persist();
+  }
+
+  @override
   Future<void> seedSampleData() async {
     await _seed(includeSamples: true);
   }
@@ -866,6 +900,7 @@ class InMemoryCraftRepository implements CraftRepository {
     documents.clear();
     appointments.clear();
     payments.clear();
+    notifications.clear();
     _docBytes.clear();
     _nextId = 1;
     await _seed(includeSamples: false);
@@ -891,6 +926,7 @@ class InMemoryCraftRepository implements CraftRepository {
       'transfer_case_events': transferEvents.map((e) => e.toMap()).toList(),
       'rto_appointments': appointments.map((a) => a.toMap()).toList(),
       'payment_transactions': payments.map((p) => p.toMap()).toList(),
+      'app_notifications': notifications.map((n) => n.toMap()).toList(),
     };
   }
 }

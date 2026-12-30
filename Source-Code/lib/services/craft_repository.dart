@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import '../models/app_notification.dart';
 import '../models/category_model.dart';
 import '../models/craft_item.dart';
 import '../models/craft_project.dart';
@@ -29,6 +30,7 @@ class StudioSnapshot {
     required this.transferEvents,
     required this.appointments,
     required this.payments,
+    required this.notifications,
   });
 
   final List<CraftCategory> categories;
@@ -44,6 +46,7 @@ class StudioSnapshot {
   final List<TransferCaseEvent> transferEvents;
   final List<RtoAppointment> appointments;
   final List<PaymentTransaction> payments;
+  final List<AppNotification> notifications;
 }
 
 abstract class CraftRepository {
@@ -135,6 +138,11 @@ abstract class CraftRepository {
   // Payments, receipts & refunds (Razorpay)
   Future<PaymentTransaction> addPayment(PaymentTransaction payment);
   Future<PaymentTransaction> updatePayment(PaymentTransaction payment);
+
+  // Multi-channel notifications
+  Future<AppNotification> addNotification(AppNotification notification);
+  Future<void> markNotificationRead(int notificationId);
+  Future<void> markAllNotificationsRead();
 
   // Maintenance & backup
   Future<void> seedSampleData();

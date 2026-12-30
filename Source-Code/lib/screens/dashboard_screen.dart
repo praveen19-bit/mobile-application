@@ -15,6 +15,7 @@ import '../widgets/radial_gauge.dart';
 import '../widgets/telemetry_metric.dart';
 import 'agent/requests_queue_screen.dart';
 import 'item_detail_screen.dart';
+import 'notifications/notifications_screen.dart';
 import 'settings_screen.dart';
 import 'transfers/create_transfer_case_screen.dart';
 import 'transfers/transfers_screen.dart';
@@ -68,6 +69,18 @@ class DashboardScreen extends StatelessWidget {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Alerts & Notifications',
+            onPressed: () => CraftRoute.push<void>(
+              context,
+              const NotificationsScreen(),
+            ),
+            icon: Badge(
+              isLabelVisible: provider.unreadNotificationCount > 0,
+              label: Text('${provider.unreadNotificationCount}'),
+              child: const Icon(Icons.notifications_outlined),
+            ),
+          ),
           IconButton(
             tooltip: 'Settings & Theme',
             onPressed: () =>

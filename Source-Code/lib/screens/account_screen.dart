@@ -10,6 +10,7 @@ import '../widgets/role_gate.dart';
 import 'activity_screen.dart';
 import 'admin/user_management_screen.dart';
 import 'auth/profile_setup_screen.dart';
+import 'notifications/notifications_screen.dart';
 import 'parties/parties_screen.dart';
 import 'payments/payments_screen.dart';
 import 'rto/rto_appointments_screen.dart';
@@ -137,6 +138,17 @@ class AccountScreen extends StatelessWidget {
                   onTap: () => CraftRoute.push<void>(
                     context,
                     const VehiclesScreen(),
+                  ),
+                ),
+                const Divider(height: 1, indent: 56),
+                ListTile(
+                  leading: const Icon(Icons.notifications_outlined),
+                  title: const Text('Alerts & channels'),
+                  subtitle: const Text('In-App, Push, SMS & Email notifications'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => CraftRoute.push<void>(
+                    context,
+                    const NotificationsScreen(),
                   ),
                 ),
                 const Divider(height: 1, indent: 56),
