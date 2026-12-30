@@ -4,6 +4,7 @@ import 'package:sqflite/sqflite.dart';
 import '../models/craft_item.dart';
 import '../models/craft_project.dart';
 import '../models/party_profile.dart';
+import '../models/rto_appointment.dart';
 import '../models/transfer_case.dart';
 import '../models/vault_document.dart';
 import '../models/vehicle.dart';
@@ -14,7 +15,7 @@ class DatabaseHelper {
 
   static final DatabaseHelper instance = DatabaseHelper._();
   static const String _dbName = 'used_craft_track.db';
-  static const int _dbVersion = 8;
+  static const int _dbVersion = 9;
 
   Database? _database;
 
@@ -66,7 +67,35 @@ class DatabaseHelper {
         if (oldVersion < 8) {
           await _createTransferEventsTable(db);
         }
+        if (oldVersion < 9) {
+          await _createAppointmentsTable(db);
+        }
       },
+    );
+  }
+
+  Future<void> _createAppointmentsTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS rto_appointments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        transfer_case_id INTEGER,
+        application_id TEXT NOT NULL,
+        vehicle_label TEXT NOT NULL,
+        rto_office TEXT NOT NULL,
+        visit_date TEXT NOT NULL,
+        time_slot TEXT NOT NULL,
+        reminder_enabled INTEGER NOT NULL DEFAULT 1,
+        reminder_minutes_before INTEGER NOT NULL DEFAULT 60,
+        status TEXT NOT NULL DEFAULT 'scheduled',
+        counter_note TEXT NOT NULL DEFAULT '',
+        cancellation_reason TEXT NOT NULL DEFAULT '',
+        reschedule_count INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_rto_appointments_date ON rto_appointments(visit_date, status)',
     );
   }
 
@@ -299,6 +328,7 @@ class DatabaseHelper {
     await _createTransferCasesTable(db);
     await _createVaultTable(db);
     await _createTransferEventsTable(db);
+    await _createAppointmentsTable(db);
   }
 
   Future<void> seedDefaults(DatabaseExecutor db, {required bool includeSamples}) async {
@@ -397,6 +427,10 @@ class DatabaseHelper {
 
     for (final doc in SeedData.sampleVaultDocuments(now)) {
       await db.insert('vault_documents', doc.toMetadataMap());
+    }
+
+    for (final appt in SeedData.sampleAppointments(now)) {
+      await db.insert('rto_appointments', appt.toMap());
     }
   }
 }

@@ -5,6 +5,7 @@ import 'package:used_craft_track/core/constants/craft_constants.dart';
 import 'package:used_craft_track/models/craft_item.dart';
 import 'package:used_craft_track/models/craft_project.dart';
 import 'package:used_craft_track/models/party_profile.dart';
+import 'package:used_craft_track/models/rto_appointment.dart';
 import 'package:used_craft_track/models/transfer_case.dart';
 import 'package:used_craft_track/models/vault_document.dart';
 import 'package:used_craft_track/models/vehicle.dart';
@@ -244,6 +245,44 @@ void main() {
 
       await repo.deleteDocument(doc.id!);
       expect(await repo.loadDocumentBytes(doc.id!), isNull);
+    });
+
+    test('schedules, reschedules, and cancels RTO appointment', () async {
+      final now = DateTime.now();
+      final appt = await repo.addAppointment(
+        RtoAppointment(
+          applicationId: 'UCT-2026-99001',
+          vehicleLabel: 'TN37CX4521 · Honda Activa',
+          rtoOffice: 'TN-37 Coimbatore North',
+          visitDate: now.add(const Duration(days: 1)),
+          timeSlot: '10:30 AM',
+          reminderEnabled: true,
+          reminderMinutesBefore: 60,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      expect(appt.status, AppointmentStatus.scheduled);
+
+      final rescheduled = await repo.updateAppointment(
+        appt.copyWith(
+          timeSlot: '02:00 PM',
+          status: AppointmentStatus.rescheduled,
+          rescheduleCount: 1,
+        ),
+      );
+      expect(rescheduled.status, AppointmentStatus.rescheduled);
+      expect(rescheduled.timeSlot, '02:00 PM');
+
+      final cancelled = await repo.updateAppointment(
+        rescheduled.copyWith(
+          status: AppointmentStatus.cancelled,
+          cancellationReason: 'Awaiting NOC',
+          reminderEnabled: false,
+        ),
+      );
+      expect(cancelled.status, AppointmentStatus.cancelled);
+      expect(cancelled.reminderEnabled, isFalse);
     });
   });
 }

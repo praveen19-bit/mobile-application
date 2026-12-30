@@ -11,6 +11,7 @@ import '../models/craft_request.dart';
 import '../models/project_material.dart';
 import '../models/studio_stats.dart';
 import '../models/party_profile.dart';
+import '../models/rto_appointment.dart';
 import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
 import '../models/vault_document.dart';
@@ -44,6 +45,7 @@ class CraftProvider extends ChangeNotifier {
   List<TransferCase> _transferCases = [];
   List<VaultDocument> _documents = [];
   List<TransferCaseEvent> _transferEvents = [];
+  List<RtoAppointment> _appointments = [];
 
   // O(1) lookup caches and derived memoization
   Map<int, CraftCategory> _categoryById = const {};
@@ -86,6 +88,10 @@ class CraftProvider extends ChangeNotifier {
   List<PartyProfile> get parties => List.unmodifiable(_parties);
   List<TransferCase> get transferCases => List.unmodifiable(_transferCases);
   List<VaultDocument> get documents => List.unmodifiable(_documents);
+  List<RtoAppointment> get appointments => List.unmodifiable(_appointments);
+
+  List<RtoAppointment> get upcomingAppointments =>
+      _appointments.where((a) => a.isActive).toList(growable: false);
 
   List<TransferCaseEvent> eventsForTransferCase(int transferCaseId) {
     return _transferEvents
@@ -199,6 +205,7 @@ class CraftProvider extends ChangeNotifier {
     _transferCases = snapshot.transferCases;
     _documents = snapshot.documents;
     _transferEvents = snapshot.transferEvents;
+    _appointments = snapshot.appointments;
     _rebuildCaches();
     _errorMessage = null;
     notifyListeners();
@@ -655,6 +662,51 @@ class CraftProvider extends ChangeNotifier {
 
   Future<void> deleteDocument(int documentId) async {
     await _repository.deleteDocument(documentId);
+    await _reload();
+  }
+
+  Future<RtoAppointment> addAppointment(RtoAppointment appointment) async {
+    final created = await _repository.addAppointment(appointment);
+    await _reload();
+    return created;
+  }
+
+  Future<void> updateAppointment(RtoAppointment appointment) async {
+    await _repository.updateAppointment(appointment);
+    await _reload();
+  }
+
+  Future<void> rescheduleAppointment({
+    required RtoAppointment appointment,
+    required DateTime newDate,
+    required String newSlot,
+    required bool reminderEnabled,
+    required int reminderMinutesBefore,
+  }) async {
+    await _repository.updateAppointment(
+      appointment.copyWith(
+        visitDate: newDate,
+        timeSlot: newSlot,
+        reminderEnabled: reminderEnabled,
+        reminderMinutesBefore: reminderMinutesBefore,
+        status: AppointmentStatus.rescheduled,
+        rescheduleCount: appointment.rescheduleCount + 1,
+      ),
+    );
+    await _reload();
+  }
+
+  Future<void> cancelAppointment({
+    required RtoAppointment appointment,
+    String reason = '',
+  }) async {
+    await _repository.updateAppointment(
+      appointment.copyWith(
+        status: AppointmentStatus.cancelled,
+        cancellationReason: reason,
+        reminderEnabled: false,
+      ),
+    );
     await _reload();
   }
 

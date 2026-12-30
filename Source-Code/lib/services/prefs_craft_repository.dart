@@ -10,6 +10,7 @@ import '../models/craft_project.dart';
 import '../models/craft_request.dart';
 import '../models/project_material.dart';
 import '../models/party_profile.dart';
+import '../models/rto_appointment.dart';
 import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
 import '../models/vault_document.dart';
@@ -34,6 +35,7 @@ class InMemoryCraftRepository implements CraftRepository {
   List<TransferCase> transferCases = [];
   List<VaultDocument> documents = [];
   List<TransferCaseEvent> transferEvents = [];
+  List<RtoAppointment> appointments = [];
   final Map<int, Uint8List> _docBytes = {};
 
   int _genId() => _nextId++;
@@ -73,6 +75,9 @@ class InMemoryCraftRepository implements CraftRepository {
         .toList();
     transferEvents = ((data['transfer_case_events'] as List<Object?>?) ?? [])
         .map((e) => TransferCaseEvent.fromMap(Map<String, Object?>.from(e! as Map)))
+        .toList();
+    appointments = ((data['rto_appointments'] as List<Object?>?) ?? [])
+        .map((e) => RtoAppointment.fromMap(Map<String, Object?>.from(e! as Map)))
         .toList();
     _nextId = (data['next_id'] as num?)?.toInt() ?? _computeNextId();
   }
@@ -213,6 +218,9 @@ class InMemoryCraftRepository implements CraftRepository {
       for (final doc in SeedData.sampleVaultDocuments(now)) {
         documents.add(doc.copyWith(id: _genId()));
       }
+      for (final appt in SeedData.sampleAppointments(now)) {
+        appointments.add(appt.copyWith(id: _genId()));
+      }
     }
     await persist();
   }
@@ -241,6 +249,8 @@ class InMemoryCraftRepository implements CraftRepository {
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     final sortedEvents = [...transferEvents]
       ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    final sortedAppts = [...appointments]
+      ..sort((a, b) => a.visitDate.compareTo(b.visitDate));
 
     return StudioSnapshot(
       categories: sortedCategories,
@@ -254,6 +264,7 @@ class InMemoryCraftRepository implements CraftRepository {
       transferCases: sortedCases,
       documents: sortedDocs,
       transferEvents: sortedEvents,
+      appointments: sortedAppts,
     );
   }
 
@@ -775,6 +786,34 @@ class InMemoryCraftRepository implements CraftRepository {
   }
 
   @override
+  Future<RtoAppointment> addAppointment(RtoAppointment appointment) async {
+    final now = DateTime.now();
+    final created = appointment.copyWith(
+      id: _genId(),
+      createdAt: now,
+      updatedAt: now,
+    );
+    appointments.add(created);
+    await persist();
+    return created;
+  }
+
+  @override
+  Future<RtoAppointment> updateAppointment(RtoAppointment appointment) async {
+    final idx = appointments.indexWhere((a) => a.id == appointment.id);
+    final updated = appointment.copyWith(updatedAt: DateTime.now());
+    if (idx != -1) appointments[idx] = updated;
+    await persist();
+    return updated;
+  }
+
+  @override
+  Future<void> deleteAppointment(int appointmentId) async {
+    appointments.removeWhere((a) => a.id == appointmentId);
+    await persist();
+  }
+
+  @override
   Future<void> seedSampleData() async {
     await _seed(includeSamples: true);
   }
@@ -792,6 +831,7 @@ class InMemoryCraftRepository implements CraftRepository {
     transferCases.clear();
     transferEvents.clear();
     documents.clear();
+    appointments.clear();
     _docBytes.clear();
     _nextId = 1;
     await _seed(includeSamples: false);
@@ -815,6 +855,7 @@ class InMemoryCraftRepository implements CraftRepository {
       'transfer_cases': transferCases.map((t) => t.toMap()).toList(),
       'vault_documents': documents.map((d) => d.toMetadataMap()).toList(),
       'transfer_case_events': transferEvents.map((e) => e.toMap()).toList(),
+      'rto_appointments': appointments.map((a) => a.toMap()).toList(),
     };
   }
 }

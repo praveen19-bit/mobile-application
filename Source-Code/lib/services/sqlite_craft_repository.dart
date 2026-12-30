@@ -10,6 +10,7 @@ import '../models/craft_project.dart';
 import '../models/craft_request.dart';
 import '../models/project_material.dart';
 import '../models/party_profile.dart';
+import '../models/rto_appointment.dart';
 import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
 import '../models/vault_document.dart';
@@ -63,6 +64,7 @@ class SqliteCraftRepository implements CraftRepository {
         orderBy: 'updated_at DESC',
       ),
       db.query('transfer_case_events', orderBy: 'created_at ASC'),
+      db.query('rto_appointments', orderBy: 'visit_date ASC'),
     ]);
 
     return StudioSnapshot(
@@ -77,6 +79,7 @@ class SqliteCraftRepository implements CraftRepository {
       transferCases: results[8].map(TransferCase.fromMap).toList(),
       documents: results[9].map(VaultDocument.fromMap).toList(),
       transferEvents: results[10].map(TransferCaseEvent.fromMap).toList(),
+      appointments: results[11].map(RtoAppointment.fromMap).toList(),
     );
   }
 
@@ -758,6 +761,34 @@ class SqliteCraftRepository implements CraftRepository {
   }
 
   @override
+  Future<RtoAppointment> addAppointment(RtoAppointment appointment) async {
+    final db = await _db;
+    final now = DateTime.now();
+    final draft = appointment.copyWith(createdAt: now, updatedAt: now);
+    final id = await db.insert('rto_appointments', draft.toMap());
+    return draft.copyWith(id: id);
+  }
+
+  @override
+  Future<RtoAppointment> updateAppointment(RtoAppointment appointment) async {
+    final db = await _db;
+    final updated = appointment.copyWith(updatedAt: DateTime.now());
+    await db.update(
+      'rto_appointments',
+      updated.toMap(),
+      where: 'id = ?',
+      whereArgs: [appointment.id],
+    );
+    return updated;
+  }
+
+  @override
+  Future<void> deleteAppointment(int appointmentId) async {
+    final db = await _db;
+    await db.delete('rto_appointments', where: 'id = ?', whereArgs: [appointmentId]);
+  }
+
+  @override
   Future<void> seedSampleData() async {
     final db = await _db;
     await db.transaction((txn) async {
@@ -769,6 +800,7 @@ class SqliteCraftRepository implements CraftRepository {
   Future<void> clearAllData() async {
     final db = await _db;
     await db.transaction((txn) async {
+      await txn.delete('rto_appointments');
       await txn.delete('vault_documents');
       await txn.delete('transfer_case_events');
       await txn.delete('transfer_cases');
@@ -801,6 +833,7 @@ class SqliteCraftRepository implements CraftRepository {
       'party_profiles': snap.parties.map((p) => p.toMap()).toList(),
       'transfer_cases': snap.transferCases.map((t) => t.toMap()).toList(),
       'vault_documents': snap.documents.map((d) => d.toMetadataMap()).toList(),
+      'rto_appointments': snap.appointments.map((a) => a.toMap()).toList(),
     };
   }
 }

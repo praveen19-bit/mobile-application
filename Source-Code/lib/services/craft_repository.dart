@@ -6,6 +6,7 @@ import '../models/craft_project.dart';
 import '../models/craft_request.dart';
 import '../models/project_material.dart';
 import '../models/party_profile.dart';
+import '../models/rto_appointment.dart';
 import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
 import '../models/vault_document.dart';
@@ -25,6 +26,7 @@ class StudioSnapshot {
     required this.transferCases,
     required this.documents,
     required this.transferEvents,
+    required this.appointments,
   });
 
   final List<CraftCategory> categories;
@@ -38,6 +40,7 @@ class StudioSnapshot {
   final List<TransferCase> transferCases;
   final List<VaultDocument> documents;
   final List<TransferCaseEvent> transferEvents;
+  final List<RtoAppointment> appointments;
 }
 
 abstract class CraftRepository {
@@ -120,6 +123,11 @@ abstract class CraftRepository {
   Future<VaultDocument> updateDocument(VaultDocument doc);
   Future<Uint8List?> loadDocumentBytes(int documentId);
   Future<void> deleteDocument(int documentId);
+
+  // RTO visit scheduling
+  Future<RtoAppointment> addAppointment(RtoAppointment appointment);
+  Future<RtoAppointment> updateAppointment(RtoAppointment appointment);
+  Future<void> deleteAppointment(int appointmentId);
 
   // Maintenance & backup
   Future<void> seedSampleData();

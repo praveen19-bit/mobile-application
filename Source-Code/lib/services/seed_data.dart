@@ -5,6 +5,7 @@ import '../models/craft_project.dart';
 import '../models/craft_request.dart';
 import '../models/party_profile.dart';
 import '../models/project_material.dart';
+import '../models/rto_appointment.dart';
 import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
 import '../models/vault_document.dart';
@@ -463,6 +464,25 @@ abstract final class SeedData {
         hasFileData: false,
         uploadedAt: now.subtract(const Duration(days: 1)),
         updatedAt: now.subtract(const Duration(hours: 3)),
+      ),
+    ];
+  }
+
+  static List<RtoAppointment> sampleAppointments(DateTime now) {
+    final visit = DateTime(now.year, now.month, now.day).add(const Duration(days: 2));
+    return [
+      RtoAppointment(
+        applicationId: 'UCT-${now.year}-40812',
+        vehicleLabel: 'MH12AB9044 · Hyundai i20 Sportz',
+        rtoOffice: 'MH-12 Pune',
+        visitDate: visit,
+        timeSlot: '10:30 AM',
+        reminderEnabled: true,
+        reminderMinutesBefore: 60,
+        status: AppointmentStatus.scheduled,
+        counterNote: 'Counter 3 · Ownership Transfer Desk',
+        createdAt: now.subtract(const Duration(hours: 5)),
+        updatedAt: now.subtract(const Duration(hours: 5)),
       ),
     ];
   }
