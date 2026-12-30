@@ -21,11 +21,18 @@ export function createStore() {
   const parties = [];
   const transfers = [];
   const transferEvents = [];
+  const documents = [];
+  const appointments = [];
   const payments = [];
+  const notifications = [];
+  const tickets = [];
+  const chatMessages = [];
   const auditLogs = [];
   const rateHits = new Map();
   let nextId = 1;
   const id = () => nextId++;
+  const hoursAgo = (h) => new Date(Date.now() - h * 3600_000).toISOString();
+  const daysFromNow = (d) => new Date(Date.now() + d * 86400_000).toISOString().slice(0, 10);
 
   const hashPassword = (password, salt) => {
     let digest = Buffer.from(`${salt}::${password}`);
@@ -112,6 +119,550 @@ export function createStore() {
   seedAdmin('admin@crafttrack.local', demoPass, 'admin', 'Praveen Admin');
   seedAdmin('agent@crafttrack.local', demoPass, 'agent', 'Devon Brooks');
   seedAdmin('customer@crafttrack.local', demoPass, 'customer', 'Maya Patel');
+  seedAdmin('kavya.agent@crafttrack.local', demoPass, 'agent', 'Kavya Nair');
+  seedAdmin('rohan@crafttrack.local', demoPass, 'customer', 'Rohan Mehta');
+
+  if (process.env.SEED_DEMO_DATA !== 'false') {
+    const seedYear = new Date().getFullYear();
+
+    // Vehicles (Two-Wheelers, Cars, Commercial)
+    const v1 = {
+      id: id(),
+      vehicle_type: 'two_wheeler',
+      reg_number: 'TN37CX4521',
+      make: 'Honda',
+      model: 'Activa 6G',
+      year: 2022,
+      rc_number: 'RC-TN37-2022-88412',
+      chassis_number: 'ME4JF507KNT123456',
+      engine_number: 'JF50ET9876543',
+      owner_name: 'Maya Patel',
+      rc_status: 'verified',
+      insurance_expiry: daysFromNow(140),
+      created_at: hoursAgo(192),
+    };
+    const v2 = {
+      id: id(),
+      vehicle_type: 'car',
+      reg_number: 'MH12AB9044',
+      make: 'Hyundai',
+      model: 'i20 Sportz',
+      year: 2021,
+      rc_number: 'RC-MH12-2021-44109',
+      chassis_number: 'MALBM51BLMM234567',
+      engine_number: 'G4LAEM4567890',
+      owner_name: 'Rohan Mehta',
+      rc_status: 'pending',
+      insurance_expiry: daysFromNow(22),
+      created_at: hoursAgo(120),
+    };
+    const v3 = {
+      id: id(),
+      vehicle_type: 'commercial',
+      reg_number: 'KA01AG7712',
+      make: 'Tata',
+      model: 'Ace Gold',
+      year: 2020,
+      rc_number: 'RC-KA01-2020-33918',
+      chassis_number: 'MAT445123KPG67890',
+      engine_number: '275IDI0698765',
+      owner_name: 'Apex Craft Logistics',
+      rc_status: 'pending',
+      insurance_expiry: daysFromNow(90),
+      created_at: hoursAgo(72),
+    };
+    const v4 = {
+      id: id(),
+      vehicle_type: 'car',
+      reg_number: 'DL08CAF3210',
+      make: 'Maruti Suzuki',
+      model: 'Swift ZXi+',
+      year: 2023,
+      rc_number: 'RC-DL08-2023-55201',
+      chassis_number: 'MA3EJKD1S00812345',
+      engine_number: 'K12MN4455123',
+      owner_name: 'Vikram Joshi',
+      rc_status: 'verified',
+      insurance_expiry: daysFromNow(210),
+      created_at: hoursAgo(240),
+    };
+    const v5 = {
+      id: id(),
+      vehicle_type: 'two_wheeler',
+      reg_number: 'TN09BP8811',
+      make: 'Royal Enfield',
+      model: 'Classic 350',
+      year: 2021,
+      rc_number: 'RC-TN09-2021-19044',
+      chassis_number: 'ME3U3S5C1MF098765',
+      engine_number: 'U3S5C1MF112233',
+      owner_name: 'Ananya Iyer',
+      rc_status: 'verified',
+      insurance_expiry: daysFromNow(64),
+      created_at: hoursAgo(160),
+    };
+    vehicles.push(v1, v2, v3, v4, v5);
+
+    // Parties & KYC Profiles
+    parties.push(
+      {
+        id: id(),
+        party_type: 'seller',
+        full_name: 'Rohan Mehta',
+        phone: '+91 98201 10220',
+        email: 'rohan@crafttrack.local',
+        city: 'Pune',
+        state: 'Maharashtra',
+        id_doc_type: 'PAN',
+        id_doc_number: 'ABCDE1234F',
+        id_doc_masked: 'XXXXXX234F',
+        kyc_status: 'verified',
+        created_at: hoursAgo(144),
+      },
+      {
+        id: id(),
+        party_type: 'buyer',
+        full_name: 'Maya Patel',
+        phone: '+91 98422 01001',
+        email: 'customer@crafttrack.local',
+        city: 'Coimbatore',
+        state: 'Tamil Nadu',
+        id_doc_type: 'Aadhaar',
+        id_doc_number: '482199007654',
+        id_doc_masked: 'XXXX-XXXX-7654',
+        kyc_status: 'pending',
+        created_at: hoursAgo(96),
+      },
+      {
+        id: id(),
+        party_type: 'seller',
+        full_name: 'Vikram Joshi',
+        phone: '+91 98111 45009',
+        email: 'vikram.joshi@example.com',
+        city: 'New Delhi',
+        state: 'Delhi',
+        id_doc_type: 'PAN',
+        id_doc_number: 'BKVPJ7782K',
+        id_doc_masked: 'XXXXXX782K',
+        kyc_status: 'verified',
+        created_at: hoursAgo(220),
+      },
+      {
+        id: id(),
+        party_type: 'buyer',
+        full_name: 'Ananya Iyer',
+        phone: '+91 97900 33112',
+        email: 'ananya.iyer@example.com',
+        city: 'Chennai',
+        state: 'Tamil Nadu',
+        id_doc_type: 'Driving Licence',
+        id_doc_number: 'TN09-2021-0094512',
+        id_doc_masked: 'TN09-XXXX-4512',
+        kyc_status: 'verified',
+        created_at: hoursAgo(110),
+      },
+      {
+        id: id(),
+        party_type: 'seller',
+        full_name: 'Apex Craft Logistics',
+        phone: '+91 80412 90880',
+        email: 'fleet@apexcraft.example.com',
+        city: 'Bengaluru',
+        state: 'Karnataka',
+        id_doc_type: 'GST / Corp PAN',
+        id_doc_number: 'AABCA4412M',
+        id_doc_masked: 'XXXXXX412M',
+        kyc_status: 'pending',
+        created_at: hoursAgo(70),
+      },
+    );
+
+    // Transfer Cases spanning all pipeline stages
+    const tc1 = {
+      id: id(),
+      application_id: `UCT-${seedYear}-40812`,
+      vehicle_label: 'MH12AB9044 · Hyundai i20 Sportz',
+      buyer_name: 'Maya Patel',
+      seller_name: 'Rohan Mehta',
+      rto_office: 'MH-12 Pune',
+      transfer_type: 'ownership',
+      assigned_agent_name: 'Devon Brooks',
+      status: 'docs_verified',
+      fee_amount: 2500,
+      created_at: hoursAgo(48),
+    };
+    const tc2 = {
+      id: id(),
+      application_id: `UCT-${seedYear}-40905`,
+      vehicle_label: 'TN37CX4521 · Honda Activa 6G',
+      buyer_name: 'Ananya Iyer',
+      seller_name: 'Maya Patel',
+      rto_office: 'TN-37 Coimbatore North',
+      transfer_type: 'ownership',
+      assigned_agent_name: 'Kavya Nair',
+      status: 'rto_processing',
+      fee_amount: 1450,
+      created_at: hoursAgo(84),
+    };
+    const tc3 = {
+      id: id(),
+      application_id: `UCT-${seedYear}-40730`,
+      vehicle_label: 'DL08CAF3210 · Maruti Swift ZXi+',
+      buyer_name: 'Rohan Mehta',
+      seller_name: 'Vikram Joshi',
+      rto_office: 'DL-08 Wazirpur',
+      transfer_type: 'interstate_noc',
+      assigned_agent_name: 'Devon Brooks',
+      status: 'completed',
+      fee_amount: 3200,
+      created_at: hoursAgo(216),
+    };
+    const tc4 = {
+      id: id(),
+      application_id: `UCT-${seedYear}-41002`,
+      vehicle_label: 'KA01AG7712 · Tata Ace Gold',
+      buyer_name: 'Vikram Joshi',
+      seller_name: 'Apex Craft Logistics',
+      rto_office: 'KA-01 Koramangala',
+      transfer_type: 'commercial_transfer',
+      assigned_agent_name: 'Kavya Nair',
+      status: 'initiated',
+      fee_amount: 4800,
+      created_at: hoursAgo(12),
+    };
+    transfers.push(tc1, tc2, tc3, tc4);
+
+    // Lifecycle Timeline Events
+    transferEvents.push(
+      { id: id(), transfer_case_id: tc1.id, stage: 'initiated', actor_name: 'Devon Brooks', note: 'Case opened with Form 29 & 30 draft.', created_at: hoursAgo(48) },
+      { id: id(), transfer_case_id: tc1.id, stage: 'docs_verified', actor_name: 'Devon Brooks', note: 'RC & Form 29/30 verified; awaiting buyer insurance renewal.', created_at: hoursAgo(4) },
+      { id: id(), transfer_case_id: tc2.id, stage: 'initiated', actor_name: 'Kavya Nair', note: 'Two-wheeler ownership transfer created.', created_at: hoursAgo(84) },
+      { id: id(), transfer_case_id: tc2.id, stage: 'docs_verified', actor_name: 'Kavya Nair', note: 'All KYC & RC scans matched via OCR.', created_at: hoursAgo(50) },
+      { id: id(), transfer_case_id: tc2.id, stage: 'rto_submitted', actor_name: 'Kavya Nair', note: 'Submitted at Counter 2.', created_at: hoursAgo(28) },
+      { id: id(), transfer_case_id: tc2.id, stage: 'rto_processing', actor_name: 'Kavya Nair', note: 'Smart card RC printing in progress.', created_at: hoursAgo(6) },
+      { id: id(), transfer_case_id: tc3.id, stage: 'initiated', actor_name: 'Devon Brooks', note: 'Interstate transfer with Form 28 NOC.', created_at: hoursAgo(216) },
+      { id: id(), transfer_case_id: tc3.id, stage: 'docs_verified', actor_name: 'Devon Brooks', note: 'NOC clearance confirmed.', created_at: hoursAgo(168) },
+      { id: id(), transfer_case_id: tc3.id, stage: 'rto_submitted', actor_name: 'Devon Brooks', note: 'Counter 1 filing accepted.', created_at: hoursAgo(120) },
+      { id: id(), transfer_case_id: tc3.id, stage: 'rto_processing', actor_name: 'Devon Brooks', note: 'Chassis & engine numbers approved.', created_at: hoursAgo(60) },
+      { id: id(), transfer_case_id: tc3.id, stage: 'completed', actor_name: 'Praveen Admin', note: 'Transferred RC dispatched & archived.', created_at: hoursAgo(18) },
+      { id: id(), transfer_case_id: tc4.id, stage: 'initiated', actor_name: 'Kavya Nair', note: 'Commercial vehicle transfer awaiting fitness cert.', created_at: hoursAgo(12) },
+    );
+
+    // Document Vault & OCR Status
+    documents.push(
+      {
+        id: id(),
+        title: 'RC Book — TN37CX4521',
+        category: 'RC',
+        file_name: 'TN37CX4521_RC.pdf',
+        size_kb: 243,
+        linked_app: tc2.application_id,
+        status: 'verified',
+        ocr_status: 'matched',
+        ocr_summary: 'Plate TN37CX4521 · Engine JF50ET9876543 matched.',
+        uploaded_at: hoursAgo(96),
+      },
+      {
+        id: id(),
+        title: 'Insurance Policy — MH12AB9044',
+        category: 'Insurance',
+        file_name: 'MH12AB9044_insurance.pdf',
+        size_kb: 403,
+        linked_app: tc1.application_id,
+        status: 'flagged',
+        ocr_status: 'mismatch_review',
+        ocr_summary: 'Policy expires in 22 days; owner spelling "R. Mehta" needs review.',
+        uploaded_at: hoursAgo(42),
+      },
+      {
+        id: id(),
+        title: 'Signed Form 29 & 30',
+        category: 'Transfer Form',
+        file_name: 'form_29_30_signed.pdf',
+        size_kb: 507,
+        linked_app: tc1.application_id,
+        status: 'verified',
+        ocr_status: 'matched',
+        ocr_summary: 'Both seller and buyer signatures detected.',
+        uploaded_at: hoursAgo(24),
+      },
+      {
+        id: id(),
+        title: 'Buyer Aadhaar KYC — Maya Patel',
+        category: 'ID Proof',
+        file_name: 'maya_aadhaar_masked.jpg',
+        size_kb: 189,
+        linked_app: tc1.application_id,
+        status: 'pending',
+        ocr_status: 'matched',
+        ocr_summary: 'Masked ID verified; awaiting back-side address scan.',
+        uploaded_at: hoursAgo(18),
+      },
+      {
+        id: id(),
+        title: 'Commercial Fitness Certificate',
+        category: 'Permit / Fitness',
+        file_name: 'KA01AG7712_fitness.pdf',
+        size_kb: 318,
+        linked_app: tc4.application_id,
+        status: 'flagged',
+        ocr_status: 'low_readability',
+        ocr_summary: 'Scan glare detected near expiry date — re-upload recommended.',
+        uploaded_at: hoursAgo(9),
+      },
+    );
+
+    // RTO Appointments
+    appointments.push(
+      {
+        id: id(),
+        application_id: tc1.application_id,
+        vehicle_label: tc1.vehicle_label,
+        rto_office: 'MH-12 Pune',
+        visit_date: daysFromNow(2),
+        time_slot: '10:30 AM',
+        counter: 'Counter 3 · Ownership Desk',
+        reminder: '60 min before',
+        status: 'scheduled',
+      },
+      {
+        id: id(),
+        application_id: tc2.application_id,
+        vehicle_label: tc2.vehicle_label,
+        rto_office: 'TN-37 Coimbatore North',
+        visit_date: daysFromNow(1),
+        time_slot: '02:00 PM',
+        counter: 'Counter 2 · Smart Card Pickup',
+        reminder: '120 min before',
+        status: 'scheduled',
+      },
+      {
+        id: id(),
+        application_id: tc4.application_id,
+        vehicle_label: tc4.vehicle_label,
+        rto_office: 'KA-01 Koramangala',
+        visit_date: daysFromNow(5),
+        time_slot: '11:15 AM',
+        counter: 'Counter 5 · Commercial Fitness',
+        reminder: '1 day before',
+        status: 'rescheduled',
+      },
+    );
+
+    // Payments (Razorpay Test Mode)
+    payments.push(
+      {
+        id: id(),
+        order_id: 'order_demoRzp101',
+        payment_id: 'pay_demoRzp101',
+        receipt_number: `RCPT-${seedYear}-10421`,
+        application_id: tc1.application_id,
+        customer_name: 'Maya Patel',
+        service_label: 'Ownership Transfer & RTO Filing',
+        method: 'UPI',
+        amount_inr: 2500,
+        refunded_amount_inr: 0,
+        status: 'paid',
+        is_test_mode: true,
+        created_at: hoursAgo(44),
+      },
+      {
+        id: id(),
+        order_id: 'order_demoRzp102',
+        payment_id: 'pay_demoRzp102',
+        receipt_number: `RCPT-${seedYear}-10422`,
+        application_id: tc2.application_id,
+        customer_name: 'Ananya Iyer',
+        service_label: 'Two-Wheeler Transfer & Courier',
+        method: 'Card',
+        amount_inr: 1450,
+        refunded_amount_inr: 300,
+        status: 'partially_refunded',
+        refund_id: 'rfnd_demoRzp102',
+        is_test_mode: true,
+        created_at: hoursAgo(78),
+      },
+      {
+        id: id(),
+        order_id: 'order_demoRzp103',
+        payment_id: 'pay_demoRzp103',
+        receipt_number: `RCPT-${seedYear}-10423`,
+        application_id: tc3.application_id,
+        customer_name: 'Rohan Mehta',
+        service_label: 'Interstate NOC & Transfer Bundle',
+        method: 'NetBanking',
+        amount_inr: 3200,
+        refunded_amount_inr: 0,
+        status: 'paid',
+        is_test_mode: true,
+        created_at: hoursAgo(200),
+      },
+      {
+        id: id(),
+        order_id: 'order_demoRzp104',
+        payment_id: '',
+        receipt_number: `RCPT-${seedYear}-10424`,
+        application_id: tc4.application_id,
+        customer_name: 'Vikram Joshi',
+        service_label: 'Commercial Transfer & Fitness Filing',
+        method: 'UPI',
+        amount_inr: 4800,
+        refunded_amount_inr: 0,
+        status: 'pending',
+        is_test_mode: true,
+        created_at: hoursAgo(10),
+      },
+    );
+
+    // Multi-channel Notifications
+    notifications.push(
+      {
+        id: id(),
+        title: 'OCR Flag: Insurance Copy Needs Review',
+        body: 'MH12AB9044 expires in 22 days and shows abbreviated owner name "R. Mehta".',
+        category: 'documents',
+        channels: ['in-app', 'push', 'email'],
+        reference_id: tc1.application_id,
+        is_read: false,
+        created_at: hoursAgo(1),
+      },
+      {
+        id: id(),
+        title: 'Payment Confirmed (₹2,500)',
+        body: `Receipt RCPT-${seedYear}-10421 issued via Razorpay (UPI Test Mode).`,
+        category: 'payments',
+        channels: ['in-app', 'sms', 'email'],
+        reference_id: `RCPT-${seedYear}-10421`,
+        is_read: false,
+        created_at: hoursAgo(4),
+      },
+      {
+        id: id(),
+        title: 'Upcoming RTO Slot — TN-37 Coimbatore',
+        body: 'Smart card pickup scheduled tomorrow at 02:00 PM (Counter 2).',
+        category: 'appointments',
+        channels: ['in-app', 'push', 'sms'],
+        reference_id: tc2.application_id,
+        is_read: false,
+        created_at: hoursAgo(6),
+      },
+      {
+        id: id(),
+        title: 'Transfer Completed — DL08CAF3210',
+        body: `${tc3.application_id} marked Completed. Transferred RC archived in Vault.`,
+        category: 'status',
+        channels: ['in-app', 'email'],
+        reference_id: tc3.application_id,
+        is_read: true,
+        created_at: hoursAgo(18),
+      },
+    );
+
+    // Support Tickets & Chat
+    tickets.push(
+      {
+        id: id(),
+        ticket_number: `TKT-${seedYear}-2041`,
+        subject: 'Clarification on Form 28 NOC requirement',
+        category: 'Documents',
+        customer_name: 'Maya Patel',
+        assigned_agent: 'Devon Brooks',
+        status: 'in_progress',
+        priority: 'normal',
+        reference_id: tc1.application_id,
+        created_at: hoursAgo(24),
+      },
+      {
+        id: id(),
+        ticket_number: `TKT-${seedYear}-2042`,
+        subject: 'Re-upload clearer commercial fitness certificate',
+        category: 'OCR Review',
+        customer_name: 'Vikram Joshi',
+        assigned_agent: 'Kavya Nair',
+        status: 'open',
+        priority: 'high',
+        reference_id: tc4.application_id,
+        created_at: hoursAgo(8),
+      },
+    );
+    chatMessages.push(
+      {
+        id: id(),
+        sender_name: 'Maya Patel',
+        sender_role: 'customer',
+        text: 'Hi Devon, I uploaded the signed Form 29 & 30. Is anything else needed before my MH-12 slot?',
+        created_at: hoursAgo(5),
+      },
+      {
+        id: id(),
+        sender_name: 'Devon Brooks',
+        sender_role: 'agent',
+        text: 'Thanks Maya! Everything matches except the insurance policy expires in 22 days — please bring the renewed copy & original Aadhaar.',
+        created_at: hoursAgo(4),
+      },
+      {
+        id: id(),
+        sender_name: 'Maya Patel',
+        sender_role: 'customer',
+        text: 'Got it, renewing insurance today and bringing originals to Counter 3.',
+        created_at: hoursAgo(3),
+      },
+    );
+
+    // Initial Audit Trail
+    auditLogs.push(
+      {
+        id: id(),
+        event_type: 'ocr_flag_raised',
+        actor_name: 'System OCR',
+        actor_role: 'system',
+        target: 'MH12AB9044_insurance.pdf',
+        detail: 'Abbreviated owner name & near-expiry insurance flagged for agent review',
+        severity: 'warning',
+        created_at: hoursAgo(2),
+      },
+      {
+        id: id(),
+        event_type: 'transfer_stage_updated',
+        actor_name: 'Devon Brooks',
+        actor_role: 'agent',
+        target: tc1.application_id,
+        detail: 'Advanced stage to docs_verified',
+        severity: 'info',
+        created_at: hoursAgo(4),
+      },
+      {
+        id: id(),
+        event_type: 'payment_verified',
+        actor_name: 'Maya Patel',
+        actor_role: 'customer',
+        target: `RCPT-${seedYear}-10421`,
+        detail: 'Verified Razorpay HMAC signature for INR 2,500',
+        severity: 'info',
+        created_at: hoursAgo(44),
+      },
+      {
+        id: id(),
+        event_type: 'refund_issued',
+        actor_name: 'Praveen Admin',
+        actor_role: 'admin',
+        target: `RCPT-${seedYear}-10422`,
+        detail: 'Partial refund INR 300 (pickup fee waived)',
+        severity: 'warning',
+        created_at: hoursAgo(52),
+      },
+      {
+        id: id(),
+        event_type: 'transfer_completed',
+        actor_name: 'Praveen Admin',
+        actor_role: 'admin',
+        target: tc3.application_id,
+        detail: 'DL08CAF3210 transfer completed and RC archived',
+        severity: 'info',
+        created_at: hoursAgo(18),
+      },
+    );
+  }
 
   return {
     users,
@@ -119,7 +670,12 @@ export function createStore() {
     parties,
     transfers,
     transferEvents,
+    documents,
+    appointments,
     payments,
+    notifications,
+    tickets,
+    chatMessages,
     auditLogs,
     id,
     hashPassword,
@@ -405,6 +961,94 @@ export function createAppServer(store = createStore()) {
           created_at: new Date().toISOString(),
         });
         return sendJson(res, 200, { transfer: tc });
+      }
+
+      // Overview KPIs (authenticated)
+      if (req.method === 'GET' && path === '/api/overview') {
+        if (!requireAuth()) return;
+        const paidNet = store.payments
+          .filter((p) => p.status === 'paid' || p.status === 'partially_refunded')
+          .reduce((sum, p) => sum + (p.amount_inr - p.refunded_amount_inr), 0);
+        return sendJson(res, 200, {
+          vehicles: store.vehicles.length,
+          transfers: store.transfers.length,
+          activeTransfers: store.transfers.filter((t) => t.status !== 'completed' && t.status !== 'cancelled').length,
+          completedTransfers: store.transfers.filter((t) => t.status === 'completed').length,
+          pendingDocuments: store.documents.filter((d) => d.status !== 'verified').length,
+          flaggedOcr: store.documents.filter((d) => d.ocr_status !== 'matched').length,
+          upcomingAppointments: store.appointments.filter((a) => a.status !== 'cancelled').length,
+          unreadAlerts: store.notifications.filter((n) => !n.is_read).length,
+          netRevenueInr: paidNet,
+        });
+      }
+
+      // Parties & KYC profiles
+      if (req.method === 'GET' && path === '/api/parties') {
+        if (!requireAuth()) return;
+        return sendJson(res, 200, { parties: store.parties });
+      }
+
+      // Document Vault metadata & OCR status
+      if (req.method === 'GET' && path === '/api/documents') {
+        if (!requireAuth()) return;
+        return sendJson(res, 200, { documents: store.documents });
+      }
+
+      // RTO Appointments
+      if (req.method === 'GET' && path === '/api/appointments') {
+        if (!requireAuth()) return;
+        return sendJson(res, 200, { appointments: store.appointments });
+      }
+
+      // Transfer events timeline
+      const eventsMatch = path.match(/^\/api\/transfers\/(\d+)\/events$/);
+      if (req.method === 'GET' && eventsMatch) {
+        if (!requireAuth()) return;
+        const tcId = Number(eventsMatch[1]);
+        return sendJson(res, 200, {
+          events: store.transferEvents.filter((e) => e.transfer_case_id === tcId),
+        });
+      }
+
+      // Payments list
+      if (req.method === 'GET' && path === '/api/payments') {
+        if (!requireAuth()) return;
+        return sendJson(res, 200, { payments: store.payments });
+      }
+
+      // Notifications
+      if (req.method === 'GET' && path === '/api/notifications') {
+        if (!requireAuth()) return;
+        return sendJson(res, 200, { notifications: store.notifications });
+      }
+      const readNotifMatch = path.match(/^\/api\/notifications\/(\d+)\/read$/);
+      if (req.method === 'PATCH' && readNotifMatch) {
+        if (!requireAuth()) return;
+        const n = store.notifications.find((x) => x.id === Number(readNotifMatch[1]));
+        if (!n) return sendJson(res, 404, { error: 'Notification not found.' });
+        n.is_read = true;
+        return sendJson(res, 200, { notification: n });
+      }
+
+      // Support tickets & live chat
+      if (req.method === 'GET' && path === '/api/support') {
+        if (!requireAuth()) return;
+        return sendJson(res, 200, { tickets: store.tickets, messages: store.chatMessages });
+      }
+      if (req.method === 'POST' && path === '/api/support/messages') {
+        if (!requireAuth()) return;
+        const body = await readBody(req);
+        const text = sanitizeText(body.text, 500);
+        if (!text) return sendJson(res, 400, { error: 'Message text required.' });
+        const msg = {
+          id: store.id(),
+          sender_name: currentUser.full_name,
+          sender_role: currentUser.role,
+          text,
+          created_at: new Date().toISOString(),
+        };
+        store.chatMessages.push(msg);
+        return sendJson(res, 201, { message: msg });
       }
 
       // Payments: Create Order
