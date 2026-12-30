@@ -7,6 +7,7 @@ import '../models/party_profile.dart';
 import '../models/project_material.dart';
 import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
+import '../models/vault_document.dart';
 import '../models/vehicle.dart';
 
 abstract final class SeedData {
@@ -415,6 +416,53 @@ abstract final class SeedData {
         notes: 'Form 29 & 30 signed; awaiting RTO slot.',
         createdAt: now.subtract(const Duration(days: 2)),
         updatedAt: now.subtract(const Duration(hours: 4)),
+      ),
+    ];
+  }
+
+  static List<VaultDocument> sampleVaultDocuments(DateTime now) {
+    return [
+      VaultDocument(
+        title: 'RC Book — TN37CX4521',
+        category: VaultDocCategory.rc,
+        fileName: 'TN37CX4521_RC.pdf',
+        extension: 'pdf',
+        sizeBytes: 248320,
+        sha256Hash: 'sample_rc_verified_checksum_01',
+        linkedLabel: 'TN37CX4521 · Honda Activa 6G',
+        status: VaultDocStatus.verified,
+        notes: 'Front & back scanned copy.',
+        hasFileData: false,
+        uploadedAt: now.subtract(const Duration(days: 4)),
+        updatedAt: now.subtract(const Duration(days: 1)),
+      ),
+      VaultDocument(
+        title: 'Insurance Policy — MH12AB9044',
+        category: VaultDocCategory.insurance,
+        fileName: 'MH12AB9044_insurance.pdf',
+        extension: 'pdf',
+        sizeBytes: 412670,
+        sha256Hash: 'sample_ins_checksum_02',
+        linkedLabel: 'MH12AB9044 · Hyundai i20 Sportz',
+        status: VaultDocStatus.pending,
+        notes: 'Renewal due in 22 days.',
+        hasFileData: false,
+        uploadedAt: now.subtract(const Duration(days: 2)),
+        updatedAt: now.subtract(const Duration(hours: 6)),
+      ),
+      VaultDocument(
+        title: 'Signed Form 29 & 30',
+        category: VaultDocCategory.transferForm,
+        fileName: 'form_29_30_signed.pdf',
+        extension: 'pdf',
+        sizeBytes: 519200,
+        sha256Hash: 'sample_form_checksum_03',
+        linkedLabel: 'UCT-${now.year}-40812',
+        status: VaultDocStatus.verified,
+        notes: 'Ready for RTO submission.',
+        hasFileData: false,
+        uploadedAt: now.subtract(const Duration(days: 1)),
+        updatedAt: now.subtract(const Duration(hours: 3)),
       ),
     ];
   }

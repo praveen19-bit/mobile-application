@@ -15,10 +15,10 @@ import '../widgets/radial_gauge.dart';
 import '../widgets/telemetry_metric.dart';
 import 'agent/requests_queue_screen.dart';
 import 'item_detail_screen.dart';
-import 'parties/parties_screen.dart';
 import 'settings_screen.dart';
 import 'transfers/create_transfer_case_screen.dart';
 import 'transfers/transfers_screen.dart';
+import 'vault/document_vault_screen.dart';
 import 'vehicles/register_vehicle_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -301,11 +301,11 @@ class DashboardScreen extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: QuickActionPill(
-                  icon: Icons.people_outline,
-                  label: 'Buyers / Sellers',
+                  icon: Icons.folder_copy_outlined,
+                  label: 'Vault (${provider.documents.length})',
                   onTap: () => CraftRoute.push<void>(
                     context,
-                    const PartiesScreen(),
+                    const DocumentVaultScreen(),
                   ),
                 ),
               ),

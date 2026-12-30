@@ -1,9 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:used_craft_track/core/constants/craft_constants.dart';
 import 'package:used_craft_track/models/craft_item.dart';
 import 'package:used_craft_track/models/craft_project.dart';
 import 'package:used_craft_track/models/party_profile.dart';
 import 'package:used_craft_track/models/transfer_case.dart';
+import 'package:used_craft_track/models/vault_document.dart';
 import 'package:used_craft_track/models/vehicle.dart';
 import 'package:used_craft_track/services/prefs_craft_repository.dart';
 
@@ -190,6 +193,33 @@ void main() {
         () => repo.addTransferCase(tc.copyWith(id: null)),
         throwsA(isA<StateError>()),
       );
+    });
+
+    test('stores and retrieves vault document bytes separately from metadata',
+        () async {
+      final now = DateTime.now();
+      final bytes = Uint8List.fromList([37, 80, 68, 70, 45, 49, 46, 55]);
+      final doc = await repo.addDocument(
+        VaultDocument(
+          title: 'RC Copy Test',
+          category: VaultDocCategory.rc,
+          fileName: VaultDocument.sanitizeFileName('../unsafe/rc_copy.pdf'),
+          extension: 'pdf',
+          sizeBytes: bytes.length,
+          sha256Hash: 'abc123',
+          uploadedAt: now,
+          updatedAt: now,
+        ),
+        bytes: bytes,
+      );
+      expect(doc.fileName, 'rc_copy.pdf');
+      expect(doc.hasFileData, isTrue);
+
+      final loaded = await repo.loadDocumentBytes(doc.id!);
+      expect(loaded, bytes);
+
+      await repo.deleteDocument(doc.id!);
+      expect(await repo.loadDocumentBytes(doc.id!), isNull);
     });
   });
 }

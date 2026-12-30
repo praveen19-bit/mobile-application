@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -11,6 +13,7 @@ import '../models/studio_stats.dart';
 import '../models/party_profile.dart';
 import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
+import '../models/vault_document.dart';
 import '../models/vehicle.dart';
 import '../services/craft_repository.dart';
 
@@ -39,6 +42,7 @@ class CraftProvider extends ChangeNotifier {
   List<Vehicle> _vehicles = [];
   List<PartyProfile> _parties = [];
   List<TransferCase> _transferCases = [];
+  List<VaultDocument> _documents = [];
 
   // O(1) lookup caches and derived memoization
   Map<int, CraftCategory> _categoryById = const {};
@@ -47,6 +51,7 @@ class CraftProvider extends ChangeNotifier {
   Map<int, Vehicle> _vehicleById = const {};
   Map<int, PartyProfile> _partyById = const {};
   Map<int, TransferCase> _transferById = const {};
+  Map<int, VaultDocument> _documentById = const {};
   StudioStats? _statsCache;
   List<CraftItem>? _lowStockCache;
   List<CraftItem>? _filteredItemsCache;
@@ -79,10 +84,12 @@ class CraftProvider extends ChangeNotifier {
   List<Vehicle> get vehicles => List.unmodifiable(_vehicles);
   List<PartyProfile> get parties => List.unmodifiable(_parties);
   List<TransferCase> get transferCases => List.unmodifiable(_transferCases);
+  List<VaultDocument> get documents => List.unmodifiable(_documents);
 
   Vehicle? vehicleById(int id) => _vehicleById[id];
   PartyProfile? partyById(int id) => _partyById[id];
   TransferCase? transferById(int id) => _transferById[id];
+  VaultDocument? documentById(int id) => _documentById[id];
 
   int get activeTransferCaseCount => _transferCases
       .where(
@@ -183,6 +190,7 @@ class CraftProvider extends ChangeNotifier {
     _vehicles = snapshot.vehicles;
     _parties = snapshot.parties;
     _transferCases = snapshot.transferCases;
+    _documents = snapshot.documents;
     _rebuildCaches();
     _errorMessage = null;
     notifyListeners();
@@ -212,6 +220,10 @@ class CraftProvider extends ChangeNotifier {
     _transferById = {
       for (final t in _transferCases)
         if (t.id != null) t.id!: t,
+    };
+    _documentById = {
+      for (final d in _documents)
+        if (d.id != null) d.id!: d,
     };
     _statsCache = null;
     _lowStockCache = null;
@@ -604,6 +616,26 @@ class CraftProvider extends ChangeNotifier {
 
   Future<void> deleteTransferCase(int id) async {
     await _repository.deleteTransferCase(id);
+    await _reload();
+  }
+
+  Future<VaultDocument> addDocument(VaultDocument doc, {Uint8List? bytes}) async {
+    final created = await _repository.addDocument(doc, bytes: bytes);
+    await _reload();
+    return created;
+  }
+
+  Future<void> updateDocument(VaultDocument doc) async {
+    await _repository.updateDocument(doc);
+    await _reload();
+  }
+
+  Future<Uint8List?> loadDocumentBytes(int documentId) {
+    return _repository.loadDocumentBytes(documentId);
+  }
+
+  Future<void> deleteDocument(int documentId) async {
+    await _repository.deleteDocument(documentId);
     await _reload();
   }
 

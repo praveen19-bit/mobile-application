@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:sqflite/sqflite.dart';
 
 import '../core/constants/craft_constants.dart';
@@ -9,6 +12,7 @@ import '../models/project_material.dart';
 import '../models/party_profile.dart';
 import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
+import '../models/vault_document.dart';
 import '../models/vehicle.dart';
 import 'craft_repository.dart';
 import 'database_helper.dart';
@@ -39,6 +43,25 @@ class SqliteCraftRepository implements CraftRepository {
       db.query('vehicles', orderBy: 'updated_at DESC'),
       db.query('party_profiles', orderBy: 'updated_at DESC'),
       db.query('transfer_cases', orderBy: 'updated_at DESC'),
+      db.query(
+        'vault_documents',
+        columns: [
+          'id',
+          'title',
+          'category',
+          'file_name',
+          'extension',
+          'size_bytes',
+          'sha256_hash',
+          'linked_label',
+          'status',
+          'notes',
+          'has_file_data',
+          'uploaded_at',
+          'updated_at',
+        ],
+        orderBy: 'updated_at DESC',
+      ),
     ]);
 
     return StudioSnapshot(
@@ -51,6 +74,7 @@ class SqliteCraftRepository implements CraftRepository {
       vehicles: results[6].map(Vehicle.fromMap).toList(),
       parties: results[7].map(PartyProfile.fromMap).toList(),
       transferCases: results[8].map(TransferCase.fromMap).toList(),
+      documents: results[9].map(VaultDocument.fromMap).toList(),
     );
   }
 
@@ -634,6 +658,58 @@ class SqliteCraftRepository implements CraftRepository {
   }
 
   @override
+  Future<VaultDocument> addDocument(VaultDocument doc, {Uint8List? bytes}) async {
+    final db = await _db;
+    final now = DateTime.now();
+    final draft = doc.copyWith(
+      hasFileData: bytes != null && bytes.isNotEmpty,
+      uploadedAt: now,
+      updatedAt: now,
+    );
+    final row = <String, Object?>{
+      ...draft.toMetadataMap(),
+      if (bytes != null && bytes.isNotEmpty) 'content_base64': base64Encode(bytes),
+    };
+    final id = await db.insert('vault_documents', row);
+    return draft.copyWith(id: id);
+  }
+
+  @override
+  Future<VaultDocument> updateDocument(VaultDocument doc) async {
+    final db = await _db;
+    final updated = doc.copyWith(updatedAt: DateTime.now());
+    await db.update(
+      'vault_documents',
+      updated.toMetadataMap(),
+      where: 'id = ?',
+      whereArgs: [doc.id],
+    );
+    return updated;
+  }
+
+  @override
+  Future<Uint8List?> loadDocumentBytes(int documentId) async {
+    final db = await _db;
+    final rows = await db.query(
+      'vault_documents',
+      columns: ['content_base64'],
+      where: 'id = ?',
+      whereArgs: [documentId],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    final encoded = rows.first['content_base64'] as String?;
+    if (encoded == null || encoded.isEmpty) return null;
+    return base64Decode(encoded);
+  }
+
+  @override
+  Future<void> deleteDocument(int documentId) async {
+    final db = await _db;
+    await db.delete('vault_documents', where: 'id = ?', whereArgs: [documentId]);
+  }
+
+  @override
   Future<void> seedSampleData() async {
     final db = await _db;
     await db.transaction((txn) async {
@@ -645,6 +721,7 @@ class SqliteCraftRepository implements CraftRepository {
   Future<void> clearAllData() async {
     final db = await _db;
     await db.transaction((txn) async {
+      await txn.delete('vault_documents');
       await txn.delete('transfer_cases');
       await txn.delete('party_profiles');
       await txn.delete('vehicles');
@@ -674,6 +751,7 @@ class SqliteCraftRepository implements CraftRepository {
       'vehicles': snap.vehicles.map((v) => v.toMap()).toList(),
       'party_profiles': snap.parties.map((p) => p.toMap()).toList(),
       'transfer_cases': snap.transferCases.map((t) => t.toMap()).toList(),
+      'vault_documents': snap.documents.map((d) => d.toMetadataMap()).toList(),
     };
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../models/category_model.dart';
 import '../models/craft_item.dart';
 import '../models/craft_project.dart';
@@ -6,6 +8,7 @@ import '../models/project_material.dart';
 import '../models/party_profile.dart';
 import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
+import '../models/vault_document.dart';
 import '../models/vehicle.dart';
 import '../core/constants/craft_constants.dart';
 
@@ -20,6 +23,7 @@ class StudioSnapshot {
     required this.vehicles,
     required this.parties,
     required this.transferCases,
+    required this.documents,
   });
 
   final List<CraftCategory> categories;
@@ -31,6 +35,7 @@ class StudioSnapshot {
   final List<Vehicle> vehicles;
   final List<PartyProfile> parties;
   final List<TransferCase> transferCases;
+  final List<VaultDocument> documents;
 }
 
 abstract class CraftRepository {
@@ -100,6 +105,12 @@ abstract class CraftRepository {
   Future<TransferCase> addTransferCase(TransferCase transferCase);
   Future<TransferCase> updateTransferCase(TransferCase transferCase);
   Future<void> deleteTransferCase(int transferCaseId);
+
+  // Secure document vault (metadata cached separately from file bytes)
+  Future<VaultDocument> addDocument(VaultDocument doc, {Uint8List? bytes});
+  Future<VaultDocument> updateDocument(VaultDocument doc);
+  Future<Uint8List?> loadDocumentBytes(int documentId);
+  Future<void> deleteDocument(int documentId);
 
   // Maintenance & backup
   Future<void> seedSampleData();

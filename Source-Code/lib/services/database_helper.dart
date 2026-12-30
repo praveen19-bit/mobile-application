@@ -5,6 +5,7 @@ import '../models/craft_item.dart';
 import '../models/craft_project.dart';
 import '../models/party_profile.dart';
 import '../models/transfer_case.dart';
+import '../models/vault_document.dart';
 import '../models/vehicle.dart';
 import 'seed_data.dart';
 
@@ -13,7 +14,7 @@ class DatabaseHelper {
 
   static final DatabaseHelper instance = DatabaseHelper._();
   static const String _dbName = 'used_craft_track.db';
-  static const int _dbVersion = 6;
+  static const int _dbVersion = 7;
 
   Database? _database;
 
@@ -59,7 +60,34 @@ class DatabaseHelper {
         if (oldVersion < 6) {
           await _createTransferCasesTable(db);
         }
+        if (oldVersion < 7) {
+          await _createVaultTable(db);
+        }
       },
+    );
+  }
+
+  Future<void> _createVaultTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS vault_documents (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        category TEXT NOT NULL,
+        file_name TEXT NOT NULL,
+        extension TEXT NOT NULL,
+        size_bytes INTEGER NOT NULL DEFAULT 0,
+        sha256_hash TEXT NOT NULL,
+        linked_label TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'pending',
+        notes TEXT NOT NULL DEFAULT '',
+        has_file_data INTEGER NOT NULL DEFAULT 0,
+        content_base64 TEXT,
+        uploaded_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_vault_category ON vault_documents(category)',
     );
   }
 
@@ -249,6 +277,7 @@ class DatabaseHelper {
     await _createVehiclesTable(db);
     await _createPartiesTable(db);
     await _createTransferCasesTable(db);
+    await _createVaultTable(db);
   }
 
   Future<void> seedDefaults(DatabaseExecutor db, {required bool includeSamples}) async {
@@ -321,6 +350,10 @@ class DatabaseHelper {
         tc.toMap(),
         conflictAlgorithm: ConflictAlgorithm.ignore,
       );
+    }
+
+    for (final doc in SeedData.sampleVaultDocuments(now)) {
+      await db.insert('vault_documents', doc.toMetadataMap());
     }
   }
 }

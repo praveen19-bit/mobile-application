@@ -13,6 +13,7 @@ import 'auth/profile_setup_screen.dart';
 import 'parties/parties_screen.dart';
 import 'settings_screen.dart';
 import 'transfers/transfers_screen.dart';
+import 'vault/document_vault_screen.dart';
 import 'vehicles/vehicles_screen.dart';
 
 class AccountScreen extends StatelessWidget {
@@ -133,6 +134,17 @@ class AccountScreen extends StatelessWidget {
                   onTap: () => CraftRoute.push<void>(
                     context,
                     const VehiclesScreen(),
+                  ),
+                ),
+                const Divider(height: 1, indent: 56),
+                ListTile(
+                  leading: const Icon(Icons.folder_copy_outlined),
+                  title: const Text('Document vault'),
+                  subtitle: const Text('RC, insurance, ID, address & transfer docs'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => CraftRoute.push<void>(
+                    context,
+                    const DocumentVaultScreen(),
                   ),
                 ),
                 const Divider(height: 1, indent: 56),

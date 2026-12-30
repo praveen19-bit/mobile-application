@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -11,6 +12,7 @@ import '../models/project_material.dart';
 import '../models/party_profile.dart';
 import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
+import '../models/vault_document.dart';
 import '../models/vehicle.dart';
 import 'craft_repository.dart';
 import 'seed_data.dart';
@@ -30,6 +32,8 @@ class InMemoryCraftRepository implements CraftRepository {
   List<Vehicle> vehicles = [];
   List<PartyProfile> parties = [];
   List<TransferCase> transferCases = [];
+  List<VaultDocument> documents = [];
+  final Map<int, Uint8List> _docBytes = {};
 
   int _genId() => _nextId++;
 
@@ -63,6 +67,9 @@ class InMemoryCraftRepository implements CraftRepository {
     transferCases = ((data['transfer_cases'] as List<Object?>?) ?? [])
         .map((e) => TransferCase.fromMap(Map<String, Object?>.from(e! as Map)))
         .toList();
+    documents = ((data['vault_documents'] as List<Object?>?) ?? [])
+        .map((e) => VaultDocument.fromMap(Map<String, Object?>.from(e! as Map)))
+        .toList();
     _nextId = (data['next_id'] as num?)?.toInt() ?? _computeNextId();
   }
 
@@ -94,6 +101,9 @@ class InMemoryCraftRepository implements CraftRepository {
     }
     for (final t in transferCases) {
       if ((t.id ?? 0) > maxId) maxId = t.id!;
+    }
+    for (final d in documents) {
+      if ((d.id ?? 0) > maxId) maxId = d.id!;
     }
     return maxId + 1;
   }
@@ -175,6 +185,9 @@ class InMemoryCraftRepository implements CraftRepository {
       )) {
         transferCases.add(tc.copyWith(id: _genId()));
       }
+      for (final doc in SeedData.sampleVaultDocuments(now)) {
+        documents.add(doc.copyWith(id: _genId()));
+      }
     }
     await persist();
   }
@@ -199,6 +212,8 @@ class InMemoryCraftRepository implements CraftRepository {
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     final sortedCases = [...transferCases]
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final sortedDocs = [...documents]
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
 
     return StudioSnapshot(
       categories: sortedCategories,
@@ -210,6 +225,7 @@ class InMemoryCraftRepository implements CraftRepository {
       vehicles: sortedVehicles,
       parties: sortedParties,
       transferCases: sortedCases,
+      documents: sortedDocs,
     );
   }
 
@@ -658,6 +674,45 @@ class InMemoryCraftRepository implements CraftRepository {
   }
 
   @override
+  Future<VaultDocument> addDocument(VaultDocument doc, {Uint8List? bytes}) async {
+    final now = DateTime.now();
+    final id = _genId();
+    final created = doc.copyWith(
+      id: id,
+      hasFileData: bytes != null && bytes.isNotEmpty,
+      uploadedAt: now,
+      updatedAt: now,
+    );
+    documents.add(created);
+    if (bytes != null && bytes.isNotEmpty) {
+      _docBytes[id] = bytes;
+    }
+    await persist();
+    return created;
+  }
+
+  @override
+  Future<VaultDocument> updateDocument(VaultDocument doc) async {
+    final idx = documents.indexWhere((d) => d.id == doc.id);
+    final updated = doc.copyWith(updatedAt: DateTime.now());
+    if (idx != -1) documents[idx] = updated;
+    await persist();
+    return updated;
+  }
+
+  @override
+  Future<Uint8List?> loadDocumentBytes(int documentId) async {
+    return _docBytes[documentId];
+  }
+
+  @override
+  Future<void> deleteDocument(int documentId) async {
+    documents.removeWhere((d) => d.id == documentId);
+    _docBytes.remove(documentId);
+    await persist();
+  }
+
+  @override
   Future<void> seedSampleData() async {
     await _seed(includeSamples: true);
   }
@@ -673,6 +728,8 @@ class InMemoryCraftRepository implements CraftRepository {
     vehicles.clear();
     parties.clear();
     transferCases.clear();
+    documents.clear();
+    _docBytes.clear();
     _nextId = 1;
     await _seed(includeSamples: false);
   }
@@ -693,6 +750,7 @@ class InMemoryCraftRepository implements CraftRepository {
       'vehicles': vehicles.map((v) => v.toMap()).toList(),
       'party_profiles': parties.map((p) => p.toMap()).toList(),
       'transfer_cases': transferCases.map((t) => t.toMap()).toList(),
+      'vault_documents': documents.map((d) => d.toMetadataMap()).toList(),
     };
   }
 }
