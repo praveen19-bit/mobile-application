@@ -10,7 +10,7 @@ import '../agent/requests_queue_screen.dart';
 import '../dashboard_screen.dart';
 import '../inventory_screen.dart';
 import '../projects_screen.dart';
-import 'user_management_screen.dart';
+import 'admin_control_center_screen.dart';
 
 class AdminShell extends StatefulWidget {
   const AdminShell({super.key});
@@ -39,7 +39,7 @@ class _AdminShellState extends State<AdminShell> {
       selectedIcon: Icons.assignment,
     ),
     CockpitNavItem(
-      label: 'Users',
+      label: 'Admin',
       icon: Icons.admin_panel_settings_outlined,
       selectedIcon: Icons.admin_panel_settings,
     ),
@@ -68,7 +68,7 @@ class _AdminShellState extends State<AdminShell> {
             ),
             const InventoryScreen(),
             const RequestsQueueScreen(),
-            const UserManagementScreen(),
+            const AdminControlCenterScreen(),
             const AccountScreen(),
           ],
         ),

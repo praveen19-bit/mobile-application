@@ -40,6 +40,6 @@ void main() {
     expect(find.text('COMPLETED CASES'), findsOneWidget);
     expect(find.text('ALERTS'), findsWidgets);
     expect(find.text('QUICK ACTIONS'), findsOneWidget);
-    expect(find.text('Users'), findsOneWidget);
+    expect(find.text('Admin'), findsWidgets);
   });
 }
