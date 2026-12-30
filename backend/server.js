@@ -1,5 +1,6 @@
 import http from 'node:http';
 import crypto from 'node:crypto';
+import { pathToFileURL } from 'node:url';
 
 const PORT = Number(process.env.PORT || 8787);
 const TOKEN_SECRET =
@@ -487,7 +488,7 @@ export function createAppServer(store = createStore()) {
   return server;
 }
 
-if (import.meta.url === `file://${process.argv[1].replace(/\\/g, '/')}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   createAppServer().listen(PORT, () => {
     console.log(`Used Craft Track API listening on http://localhost:${PORT}`);
   });
