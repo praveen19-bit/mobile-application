@@ -4,6 +4,7 @@ import '../core/constants/craft_constants.dart';
 import '../models/category_model.dart';
 import '../models/craft_item.dart';
 import '../models/craft_project.dart';
+import '../models/craft_request.dart';
 import '../models/project_material.dart';
 import '../models/usage_log.dart';
 import 'craft_repository.dart';
@@ -30,6 +31,7 @@ class SqliteCraftRepository implements CraftRepository {
     final projRows = await db.query('projects', orderBy: 'updated_at DESC');
     final linkRows = await db.query('project_materials', orderBy: 'added_at DESC');
     final logRows = await db.query('usage_logs', orderBy: 'created_at DESC', limit: 300);
+    final reqRows = await db.query('craft_requests', orderBy: 'updated_at DESC');
 
     return StudioSnapshot(
       categories: catRows.map(CraftCategory.fromMap).toList(),
@@ -37,6 +39,7 @@ class SqliteCraftRepository implements CraftRepository {
       projects: projRows.map(CraftProject.fromMap).toList(),
       projectMaterials: linkRows.map(ProjectMaterial.fromMap).toList(),
       usageLogs: logRows.map(UsageLog.fromMap).toList(),
+      requests: reqRows.map(CraftRequest.fromMap).toList(),
     );
   }
 
@@ -394,6 +397,93 @@ class SqliteCraftRepository implements CraftRepository {
   }
 
   @override
+  Future<CraftRequest> addRequest(CraftRequest request) async {
+    final db = await _db;
+    final now = DateTime.now();
+    final draft = request.copyWith(createdAt: now, updatedAt: now);
+    final id = await db.insert('craft_requests', draft.toMap());
+    return draft.copyWith(id: id);
+  }
+
+  @override
+  Future<CraftRequest> updateRequestStatus({
+    required int requestId,
+    required RequestStatus status,
+    String? agentId,
+    String? agentName,
+  }) async {
+    final db = await _db;
+    return db.transaction((txn) async {
+      final rows = await txn.query(
+        'craft_requests',
+        where: 'id = ?',
+        whereArgs: [requestId],
+        limit: 1,
+      );
+      if (rows.isEmpty) {
+        throw StateError('Request not found.');
+      }
+      final existing = CraftRequest.fromMap(rows.first);
+      final now = DateTime.now();
+
+      // Deduct inventory transactionally when fulfilling a non-fulfilled request.
+      if (status == RequestStatus.fulfilled &&
+          existing.status != RequestStatus.fulfilled) {
+        final itemRows = await txn.query(
+          'craft_items',
+          where: 'id = ?',
+          whereArgs: [existing.craftItemId],
+          limit: 1,
+        );
+        if (itemRows.isEmpty) {
+          throw StateError('Requested craft item no longer exists.');
+        }
+        final item = CraftItem.fromMap(itemRows.first);
+        if (existing.quantityRequested > item.quantity) {
+          throw StateError(
+            'Insufficient stock for ${item.name} (${item.quantity} ${item.unit} left).',
+          );
+        }
+        await txn.update(
+          'craft_items',
+          {
+            'quantity': item.quantity - existing.quantityRequested,
+            'updated_at': now.toIso8601String(),
+          },
+          where: 'id = ?',
+          whereArgs: [item.id],
+        );
+        await txn.insert(
+          'usage_logs',
+          UsageLog(
+            craftItemId: item.id,
+            itemName: item.name,
+            action: UsageAction.used,
+            quantityDelta: -existing.quantityRequested,
+            unit: item.unit,
+            note: 'Fulfilled request for ${existing.customerName}',
+            createdAt: now,
+          ).toMap(),
+        );
+      }
+
+      final updated = existing.copyWith(
+        status: status,
+        assignedAgentId: agentId ?? existing.assignedAgentId,
+        assignedAgentName: agentName ?? existing.assignedAgentName,
+        updatedAt: now,
+      );
+      await txn.update(
+        'craft_requests',
+        updated.toMap(),
+        where: 'id = ?',
+        whereArgs: [requestId],
+      );
+      return updated;
+    });
+  }
+
+  @override
   Future<void> seedSampleData() async {
     final db = await _db;
     await db.transaction((txn) async {
@@ -405,6 +495,7 @@ class SqliteCraftRepository implements CraftRepository {
   Future<void> clearAllData() async {
     final db = await _db;
     await db.transaction((txn) async {
+      await txn.delete('craft_requests');
       await txn.delete('usage_logs');
       await txn.delete('project_materials');
       await txn.delete('projects');
@@ -426,6 +517,7 @@ class SqliteCraftRepository implements CraftRepository {
       'projects': snap.projects.map((p) => p.toMap()).toList(),
       'project_materials': snap.projectMaterials.map((m) => m.toMap()).toList(),
       'usage_logs': snap.usageLogs.map((l) => l.toMap()).toList(),
+      'craft_requests': snap.requests.map((r) => r.toMap()).toList(),
     };
   }
 }

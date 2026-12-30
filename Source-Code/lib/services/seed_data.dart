@@ -2,6 +2,7 @@ import '../core/constants/craft_constants.dart';
 import '../models/category_model.dart';
 import '../models/craft_item.dart';
 import '../models/craft_project.dart';
+import '../models/craft_request.dart';
 import '../models/project_material.dart';
 import '../models/usage_log.dart';
 
@@ -232,6 +233,38 @@ abstract final class SeedData {
         unit: items[2].unit,
         note: 'Sorted leftover paper bundle',
         createdAt: now.subtract(const Duration(days: 3)),
+      ),
+    ];
+  }
+
+  static List<CraftRequest> sampleRequests(List<CraftItem> items, DateTime now) {
+    if (items.length < 7) return const [];
+    return [
+      CraftRequest(
+        craftItemId: items[0].id!,
+        itemName: items[0].name,
+        unit: items[0].unit,
+        quantityRequested: 1.0,
+        customerId: 'u_customer_demo',
+        customerName: 'Maya Patel',
+        status: RequestStatus.pending,
+        note: 'Needed for weekend tote workshop.',
+        createdAt: now.subtract(const Duration(hours: 3)),
+        updatedAt: now.subtract(const Duration(hours: 3)),
+      ),
+      CraftRequest(
+        craftItemId: items[6].id!,
+        itemName: items[6].name,
+        unit: items[6].unit,
+        quantityRequested: 6,
+        customerId: 'u_customer_demo',
+        customerName: 'Maya Patel',
+        assignedAgentId: 'u_agent_demo',
+        assignedAgentName: 'Devon Brooks',
+        status: RequestStatus.approved,
+        note: 'Matched vintage coat buttons.',
+        createdAt: now.subtract(const Duration(days: 1)),
+        updatedAt: now.subtract(const Duration(hours: 8)),
       ),
     ];
   }

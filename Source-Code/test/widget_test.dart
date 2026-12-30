@@ -1,34 +1,33 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:used_craft_track/app.dart';
+import 'package:used_craft_track/services/local_auth_repository.dart';
 import 'package:used_craft_track/services/prefs_craft_repository.dart';
 
 void main() {
-  testWidgets('Used Craft Track app shell renders dashboard and navigation',
+  testWidgets('Routes unauthenticated users to login, then role shells',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
-    final repo = InMemoryCraftRepository(seedSamples: true);
+    final craftRepo = InMemoryCraftRepository(seedSamples: true);
+    final authRepo = LocalAuthRepository(persist: false);
 
-    await tester.pumpWidget(UsedCraftTrackApp(repository: repo));
+    await tester.pumpWidget(
+      UsedCraftTrackApp(repository: craftRepo, authRepository: authRepo),
+    );
     await tester.pumpAndSettle();
 
-    expect(find.text('Used Craft Track'), findsOneWidget);
-    expect(find.text('Cockpit'), findsOneWidget);
-    expect(find.text('Inventory'), findsOneWidget);
-    expect(find.text('Projects'), findsOneWidget);
-    expect(find.text('Activity'), findsOneWidget);
+    // Lands on Auth screen first
+    expect(find.text('SECURE STUDIO ACCESS'), findsOneWidget);
+    expect(find.text('Continue with Phone OTP'), findsOneWidget);
+    expect(find.text('Forgot password?'), findsOneWidget);
+
+    // Quick-fill Admin demo & sign in
+    await tester.tap(find.text('Admin'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign in').last);
+    await tester.pumpAndSettle();
+
     expect(find.text('STUDIO TELEMETRY'), findsOneWidget);
-
-    await tester.tap(find.text('Inventory'));
-    await tester.pumpAndSettle();
-    expect(find.text('Indigo Denim Scraps'), findsOneWidget);
-
-    await tester.tap(find.text('Projects'));
-    await tester.pumpAndSettle();
-    expect(find.text('Patchwork Denim Tote'), findsOneWidget);
-
-    await tester.tap(find.text('Activity'));
-    await tester.pumpAndSettle();
-    expect(find.text('Activity ledger'), findsOneWidget);
+    expect(find.text('Users'), findsOneWidget);
   });
 }

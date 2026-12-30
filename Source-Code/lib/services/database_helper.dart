@@ -10,7 +10,7 @@ class DatabaseHelper {
 
   static final DatabaseHelper instance = DatabaseHelper._();
   static const String _dbName = 'used_craft_track.db';
-  static const int _dbVersion = 1;
+  static const int _dbVersion = 2;
 
   Database? _database;
 
@@ -35,6 +35,34 @@ class DatabaseHelper {
         await _createSchema(db);
         await seedDefaults(db, includeSamples: true);
       },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await _createRequestsTable(db);
+        }
+      },
+    );
+  }
+
+  Future<void> _createRequestsTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS craft_requests (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        craft_item_id INTEGER NOT NULL,
+        item_name TEXT NOT NULL,
+        unit TEXT NOT NULL,
+        quantity_requested REAL NOT NULL,
+        customer_id TEXT NOT NULL,
+        customer_name TEXT NOT NULL,
+        assigned_agent_id TEXT,
+        assigned_agent_name TEXT,
+        status TEXT NOT NULL DEFAULT 'pending',
+        note TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_craft_requests_status ON craft_requests(status)',
     );
   }
 
@@ -116,6 +144,7 @@ class DatabaseHelper {
     await db.execute('CREATE INDEX idx_project_materials_item ON project_materials(craft_item_id)');
     await db.execute('CREATE INDEX idx_usage_logs_created_at ON usage_logs(created_at DESC)');
     await db.execute('CREATE INDEX idx_usage_logs_item ON usage_logs(craft_item_id)');
+    await _createRequestsTable(db);
   }
 
   Future<void> seedDefaults(DatabaseExecutor db, {required bool includeSamples}) async {
@@ -156,6 +185,10 @@ class DatabaseHelper {
 
     for (final log in SeedData.sampleLogs(insertedItems, insertedProjects, now)) {
       await db.insert('usage_logs', log.toMap());
+    }
+
+    for (final req in SeedData.sampleRequests(insertedItems, now)) {
+      await db.insert('craft_requests', req.toMap());
     }
   }
 }

@@ -5,10 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../core/constants/craft_constants.dart';
+import '../models/app_user.dart';
 import '../models/category_model.dart';
 import '../providers/craft_provider.dart';
 import '../widgets/category_icon_avatar.dart';
 import '../widgets/confirm_dialog.dart';
+import '../widgets/role_gate.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -181,7 +183,9 @@ class SettingsScreen extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    return Scaffold(
+    return RoleGate(
+      allowedRoles: const {UserRole.admin},
+      child: Scaffold(
       appBar: AppBar(title: const Text('Settings & Categories')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
@@ -333,6 +337,7 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

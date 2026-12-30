@@ -1,6 +1,7 @@
 import '../models/category_model.dart';
 import '../models/craft_item.dart';
 import '../models/craft_project.dart';
+import '../models/craft_request.dart';
 import '../models/project_material.dart';
 import '../models/usage_log.dart';
 import '../core/constants/craft_constants.dart';
@@ -12,6 +13,7 @@ class StudioSnapshot {
     required this.projects,
     required this.projectMaterials,
     required this.usageLogs,
+    required this.requests,
   });
 
   final List<CraftCategory> categories;
@@ -19,6 +21,7 @@ class StudioSnapshot {
   final List<CraftProject> projects;
   final List<ProjectMaterial> projectMaterials;
   final List<UsageLog> usageLogs;
+  final List<CraftRequest> requests;
 }
 
 abstract class CraftRepository {
@@ -58,6 +61,15 @@ abstract class CraftRepository {
   Future<void> removeMaterialFromProject(
     int projectMaterialId, {
     bool restoreStock = true,
+  });
+
+  // Customer craft requests (Agent/Admin workflow)
+  Future<CraftRequest> addRequest(CraftRequest request);
+  Future<CraftRequest> updateRequestStatus({
+    required int requestId,
+    required RequestStatus status,
+    String? agentId,
+    String? agentName,
   });
 
   // Maintenance & backup

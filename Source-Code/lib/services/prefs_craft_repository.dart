@@ -6,6 +6,7 @@ import '../core/constants/craft_constants.dart';
 import '../models/category_model.dart';
 import '../models/craft_item.dart';
 import '../models/craft_project.dart';
+import '../models/craft_request.dart';
 import '../models/project_material.dart';
 import '../models/usage_log.dart';
 import 'craft_repository.dart';
@@ -22,6 +23,7 @@ class InMemoryCraftRepository implements CraftRepository {
   List<CraftProject> projects = [];
   List<ProjectMaterial> projectMaterials = [];
   List<UsageLog> usageLogs = [];
+  List<CraftRequest> requests = [];
 
   int _genId() => _nextId++;
 
@@ -43,6 +45,9 @@ class InMemoryCraftRepository implements CraftRepository {
     usageLogs = ((data['usage_logs'] as List<Object?>?) ?? [])
         .map((e) => UsageLog.fromMap(Map<String, Object?>.from(e! as Map)))
         .toList();
+    requests = ((data['craft_requests'] as List<Object?>?) ?? [])
+        .map((e) => CraftRequest.fromMap(Map<String, Object?>.from(e! as Map)))
+        .toList();
     _nextId = (data['next_id'] as num?)?.toInt() ?? _computeNextId();
   }
 
@@ -62,6 +67,9 @@ class InMemoryCraftRepository implements CraftRepository {
     }
     for (final l in usageLogs) {
       if ((l.id ?? 0) > maxId) maxId = l.id!;
+    }
+    for (final r in requests) {
+      if ((r.id ?? 0) > maxId) maxId = r.id!;
     }
     return maxId + 1;
   }
@@ -119,6 +127,9 @@ class InMemoryCraftRepository implements CraftRepository {
           ),
         );
       }
+      for (final req in SeedData.sampleRequests(createdItems, now)) {
+        requests.add(req.copyWith(id: _genId()));
+      }
     }
     await persist();
   }
@@ -135,6 +146,8 @@ class InMemoryCraftRepository implements CraftRepository {
       ..sort((a, b) => b.addedAt.compareTo(a.addedAt));
     final sortedLogs = [...usageLogs]
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final sortedRequests = [...requests]
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
 
     return StudioSnapshot(
       categories: sortedCategories,
@@ -142,6 +155,7 @@ class InMemoryCraftRepository implements CraftRepository {
       projects: sortedProjects,
       projectMaterials: sortedLinks,
       usageLogs: sortedLogs,
+      requests: sortedRequests,
     );
   }
 
@@ -400,6 +414,68 @@ class InMemoryCraftRepository implements CraftRepository {
   }
 
   @override
+  Future<CraftRequest> addRequest(CraftRequest request) async {
+    final now = DateTime.now();
+    final created = request.copyWith(id: _genId(), createdAt: now, updatedAt: now);
+    requests.add(created);
+    await persist();
+    return created;
+  }
+
+  @override
+  Future<CraftRequest> updateRequestStatus({
+    required int requestId,
+    required RequestStatus status,
+    String? agentId,
+    String? agentName,
+  }) async {
+    final idx = requests.indexWhere((r) => r.id == requestId);
+    if (idx == -1) throw StateError('Request not found.');
+    final existing = requests[idx];
+    final now = DateTime.now();
+
+    if (status == RequestStatus.fulfilled &&
+        existing.status != RequestStatus.fulfilled) {
+      final itemIdx = items.indexWhere((i) => i.id == existing.craftItemId);
+      if (itemIdx == -1) {
+        throw StateError('Requested craft item no longer exists.');
+      }
+      final item = items[itemIdx];
+      if (existing.quantityRequested > item.quantity) {
+        throw StateError(
+          'Insufficient stock for ${item.name} (${item.quantity} ${item.unit} left).',
+        );
+      }
+      items[itemIdx] = item.copyWith(
+        quantity: item.quantity - existing.quantityRequested,
+        updatedAt: now,
+      );
+      usageLogs.add(
+        UsageLog(
+          id: _genId(),
+          craftItemId: item.id,
+          itemName: item.name,
+          action: UsageAction.used,
+          quantityDelta: -existing.quantityRequested,
+          unit: item.unit,
+          note: 'Fulfilled request for ${existing.customerName}',
+          createdAt: now,
+        ),
+      );
+    }
+
+    final updated = existing.copyWith(
+      status: status,
+      assignedAgentId: agentId ?? existing.assignedAgentId,
+      assignedAgentName: agentName ?? existing.assignedAgentName,
+      updatedAt: now,
+    );
+    requests[idx] = updated;
+    await persist();
+    return updated;
+  }
+
+  @override
   Future<void> seedSampleData() async {
     await _seed(includeSamples: true);
   }
@@ -411,6 +487,7 @@ class InMemoryCraftRepository implements CraftRepository {
     projects.clear();
     projectMaterials.clear();
     usageLogs.clear();
+    requests.clear();
     _nextId = 1;
     await _seed(includeSamples: false);
   }
@@ -427,6 +504,7 @@ class InMemoryCraftRepository implements CraftRepository {
       'projects': projects.map((p) => p.toMap()).toList(),
       'project_materials': projectMaterials.map((m) => m.toMap()).toList(),
       'usage_logs': usageLogs.map((l) => l.toMap()).toList(),
+      'craft_requests': requests.map((r) => r.toMap()).toList(),
     };
   }
 }

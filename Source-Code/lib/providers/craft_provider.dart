@@ -5,6 +5,7 @@ import '../core/constants/craft_constants.dart';
 import '../models/category_model.dart';
 import '../models/craft_item.dart';
 import '../models/craft_project.dart';
+import '../models/craft_request.dart';
 import '../models/project_material.dart';
 import '../models/studio_stats.dart';
 import '../models/usage_log.dart';
@@ -31,6 +32,7 @@ class CraftProvider extends ChangeNotifier {
   List<CraftProject> _projects = [];
   List<ProjectMaterial> _projectMaterials = [];
   List<UsageLog> _usageLogs = [];
+  List<CraftRequest> _requests = [];
 
   // Inventory filter state
   String _searchQuery = '';
@@ -54,6 +56,14 @@ class CraftProvider extends ChangeNotifier {
   List<CraftProject> get projects => List.unmodifiable(_projects);
   List<ProjectMaterial> get projectMaterials => List.unmodifiable(_projectMaterials);
   List<UsageLog> get usageLogs => List.unmodifiable(_usageLogs);
+  List<CraftRequest> get requests => List.unmodifiable(_requests);
+
+  int get pendingRequestCount =>
+      _requests.where((r) => r.status == RequestStatus.pending).length;
+
+  List<CraftRequest> requestsForCustomer(String customerId) {
+    return _requests.where((r) => r.customerId == customerId).toList();
+  }
 
   String get searchQuery => _searchQuery;
   int? get selectedCategoryId => _selectedCategoryId;
@@ -99,6 +109,7 @@ class CraftProvider extends ChangeNotifier {
     _projects = snapshot.projects;
     _projectMaterials = snapshot.projectMaterials;
     _usageLogs = snapshot.usageLogs;
+    _requests = snapshot.requests;
     _errorMessage = null;
     notifyListeners();
   }
@@ -398,6 +409,27 @@ class CraftProvider extends ChangeNotifier {
     await _repository.removeMaterialFromProject(
       projectMaterialId,
       restoreStock: restoreStock,
+    );
+    await _reload();
+  }
+
+  Future<CraftRequest> submitRequest(CraftRequest request) async {
+    final created = await _repository.addRequest(request);
+    await _reload();
+    return created;
+  }
+
+  Future<void> updateRequestStatus({
+    required int requestId,
+    required RequestStatus status,
+    String? agentId,
+    String? agentName,
+  }) async {
+    await _repository.updateRequestStatus(
+      requestId: requestId,
+      status: status,
+      agentId: agentId,
+      agentName: agentName,
     );
     await _reload();
   }
