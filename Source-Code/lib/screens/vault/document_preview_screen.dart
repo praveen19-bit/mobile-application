@@ -81,6 +81,76 @@ class _DocumentPreviewScreenState extends State<DocumentPreviewScreen> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Flagged for review Ã¢â‚¬â€ $remark')),
+        );
+      }
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('OCR check passed with no mismatches detected.'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _showManualOcrInput() async {
+    final controller = TextEditingController();
+    final submitted = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Verify OCR text'),
+        content: TextField(
+          controller: controller,
+          maxLines: 5,
+          decoration: const InputDecoration(
+            hintText:
+                'Paste OCR text (e.g. TN37CX4521 RC-TN37-2022-88412 CHASSIS ME4JF507KNT123456 ENGINE JF50ET9876543 OWNER Maya Patel)',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(controller.text),
+            child: const Text('Run check'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (submitted != null && submitted.trim().isNotEmpty) {
+      await _runOcr(overrideText: submitted);
+    }
+  }
+
+  Future<void> _runOcr({String? overrideText}) async {
+    final provider = context.read<CraftProvider>();
+    final doc = provider.documentById(widget.documentId);
+    if (doc == null) return;
+
+    final result = DocumentOcrService.scanDocument(
+      doc: doc,
+      bytes: _bytes,
+      overrideText: overrideText,
+      vehicles: provider.vehicles,
+      parties: provider.parties,
+    );
+    setState(() => _ocrResult = result);
+
+    if (result.needsReview) {
+      final remark = result.isUnreadable
+          ? 'OCR flagged unreadable: ${result.unreadableReason ?? 'Low clarity'}'
+          : 'OCR mismatch (${result.mismatches.length}): ${result.mismatches.map((m) => m.field).join(', ')}';
+      await provider.updateDocument(
+        doc.copyWith(
+          status: VaultDocStatus.rejected,
+          notes: remark,
+        ),
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Flagged for review â€” $remark')),
         );
       }
@@ -235,7 +305,7 @@ class _DocumentPreviewScreenState extends State<DocumentPreviewScreen> {
                               const SizedBox(height: 4),
                               Text(
                                 doc.hasFileData
-                                    ? '${doc.extension.toUpperCase()} Â· ${doc.formattedSize} Â· Tap Download to open'
+                                    ? '${doc.extension.toUpperCase()} Ã‚Â· ${doc.formattedSize} Ã‚Â· Tap Download to open'
                                     : 'Sample metadata entry (upload a real file to preview/download)',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
@@ -474,7 +544,7 @@ class _OcrReportCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Expected: ${m.expected} Â· Found: ${m.found}',
+                        'Expected: ${m.expected} Ã‚Â· Found: ${m.found}',
                         style: const TextStyle(fontSize: 12),
                       ),
                     ],
@@ -535,3 +605,4 @@ class _MetaRow extends StatelessWidget {
     );
   }
 }
+

@@ -1,10 +1,16 @@
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utils/formatters.dart';
 import '../../models/transfer_case.dart';
+import '../../models/vault_document.dart';
 import '../../providers/craft_provider.dart';
+import '../../services/rto_form_generator.dart';
 import '../../widgets/cockpit_card.dart';
 import '../../widgets/confirm_dialog.dart';
 
@@ -12,6 +18,68 @@ class TransferDetailScreen extends StatelessWidget {
   const TransferDetailScreen({super.key, required this.transferId});
 
   final int transferId;
+
+  Future<void> _generateAndSavePdf(
+    BuildContext context, {
+    required CraftProvider provider,
+    required TransferCase tc,
+    required String formLabel,
+    required String fileName,
+    required Future<Uint8List> Function() buildBytes,
+    required bool isVerified,
+  }) async {
+    try {
+      final bytes = await buildBytes();
+      final hash = sha256.convert(bytes).toString();
+      final now = DateTime.now();
+
+      // Store in Document Vault with SHA-256 checksum
+      await provider.addDocument(
+        VaultDocument(
+          title: '$formLabel — ${tc.applicationId}',
+          category: VaultDocCategory.transferForm,
+          fileName: fileName,
+          extension: 'pdf',
+          sizeBytes: bytes.length,
+          sha256Hash: hash,
+          linkedLabel: tc.applicationId,
+          status: isVerified ? VaultDocStatus.verified : VaultDocStatus.pending,
+          notes: isVerified
+              ? 'Generated from verified RC & KYC records.'
+              : 'Draft generated — verify pending RC/KYC checks before filing.',
+          hasFileData: true,
+          uploadedAt: now,
+          updatedAt: now,
+        ),
+        bytes: bytes,
+      );
+
+      final savedPath = await FilePicker.platform.saveFile(
+        dialogTitle: 'Save $formLabel PDF',
+        fileName: fileName,
+        bytes: bytes,
+        type: FileType.custom,
+        allowedExtensions: const ['pdf'],
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              savedPath != null
+                  ? '$formLabel saved to Vault & downloaded.'
+                  : '$formLabel saved to Document Vault.',
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not generate $formLabel: $e')),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +93,15 @@ class TransferDetailScreen extends StatelessWidget {
         body: const Center(child: Text('Transfer case not found.')),
       );
     }
+
+    final vehicle = provider.vehicleById(tc.vehicleId);
+    final seller = provider.partyById(tc.sellerId);
+    final buyer = provider.partyById(tc.buyerId);
+    final readiness = RtoFormGenerator.checkReadiness(
+      vehicle: vehicle,
+      seller: seller,
+      buyer: buyer,
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -141,6 +218,155 @@ class TransferDetailScreen extends StatelessWidget {
                   Text(tc.notes, style: TextStyle(color: scheme.onSurfaceVariant)),
                 ],
               ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          CockpitCard(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      'PRINTABLE RTO PAPERWORK',
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.2,
+                        color: scheme.primary,
+                      ),
+                    ),
+                    const Spacer(),
+                    Icon(
+                      readiness.isFullyVerified
+                          ? Icons.verified_outlined
+                          : Icons.info_outline,
+                      size: 16,
+                      color: readiness.isFullyVerified
+                          ? scheme.secondary
+                          : scheme.primary,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    _CheckPill('RC', readiness.rcVerified),
+                    _CheckPill('Seller KYC', readiness.sellerKycVerified),
+                    _CheckPill('Buyer KYC', readiness.buyerKycVerified),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  readiness.isFullyVerified
+                      ? 'All records verified. Generated PDFs are ready for printing & signing.'
+                      : 'Some checks are pending — PDFs will be stamped DRAFT until verified.',
+                  style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.tonalIcon(
+                        onPressed: () => _generateAndSavePdf(
+                          context,
+                          provider: provider,
+                          tc: tc,
+                          formLabel: 'Form 29',
+                          fileName: '${tc.applicationId}_Form29.pdf',
+                          isVerified: readiness.isFullyVerified,
+                          buildBytes: () => RtoFormGenerator.generateForm29(
+                            transferCase: tc,
+                            vehicle: vehicle,
+                            seller: seller,
+                            buyer: buyer,
+                          ),
+                        ),
+                        icon: const Icon(Icons.picture_as_pdf_outlined, size: 17),
+                        label: const Text('Form 29'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: FilledButton.tonalIcon(
+                        onPressed: () => _generateAndSavePdf(
+                          context,
+                          provider: provider,
+                          tc: tc,
+                          formLabel: 'Form 30',
+                          fileName: '${tc.applicationId}_Form30.pdf',
+                          isVerified: readiness.isFullyVerified,
+                          buildBytes: () => RtoFormGenerator.generateForm30(
+                            transferCase: tc,
+                            vehicle: vehicle,
+                            seller: seller,
+                            buyer: buyer,
+                          ),
+                        ),
+                        icon: const Icon(Icons.picture_as_pdf_outlined, size: 17),
+                        label: const Text('Form 30'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                FilledButton.icon(
+                  onPressed: () => _generateAndSavePdf(
+                    context,
+                    provider: provider,
+                    tc: tc,
+                    formLabel: 'Application Packet',
+                    fileName: '${tc.applicationId}_Packet.pdf',
+                    isVerified: readiness.isFullyVerified,
+                    buildBytes: () => RtoFormGenerator.generateApplicationPacket(
+                      transferCase: tc,
+                      vehicle: vehicle,
+                      seller: seller,
+                      buyer: buyer,
+                    ),
+                  ),
+                  icon: const Icon(Icons.print_outlined),
+                  label: const Text('Generate Application Packet (PDF)'),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CheckPill extends StatelessWidget {
+  const _CheckPill(this.label, this.ok);
+
+  final String label;
+  final bool ok;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final color = ok ? scheme.secondary : scheme.primary;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(ok ? Icons.check_circle : Icons.schedule, size: 13, color: color),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: color,
             ),
           ),
         ],
