@@ -137,13 +137,15 @@ class DashboardScreen extends StatelessWidget {
                 const SizedBox(height: 18),
                 Row(
                   children: [
-                    RadialGauge(
-                      value: completionRatio,
-                      label: 'Closed',
-                      valueText: '$completionPct%',
-                      size: 112,
-                      strokeWidth: 9,
-                      accentColor: scheme.secondary,
+                    RepaintBoundary(
+                      child: RadialGauge(
+                        value: completionRatio,
+                        label: 'Closed',
+                        valueText: '$completionPct%',
+                        size: 112,
+                        strokeWidth: 9,
+                        accentColor: scheme.secondary,
+                      ),
                     ),
                     const SizedBox(width: 20),
                     Expanded(

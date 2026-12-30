@@ -36,6 +36,17 @@ class CraftProvider extends ChangeNotifier {
   List<CraftRequest> _requests = [];
   List<Vehicle> _vehicles = [];
 
+  // O(1) lookup caches and derived memoization
+  Map<int, CraftCategory> _categoryById = const {};
+  Map<int, CraftItem> _itemById = const {};
+  Map<int, CraftProject> _projectById = const {};
+  Map<int, Vehicle> _vehicleById = const {};
+  StudioStats? _statsCache;
+  List<CraftItem>? _lowStockCache;
+  List<CraftItem>? _filteredItemsCache;
+  List<CraftRequest>? _activeTransfersCache;
+  List<CraftRequest>? _pendingDocsCache;
+
   // Inventory filter state
   String _searchQuery = '';
   int? _selectedCategoryId;
@@ -61,12 +72,7 @@ class CraftProvider extends ChangeNotifier {
   List<CraftRequest> get requests => List.unmodifiable(_requests);
   List<Vehicle> get vehicles => List.unmodifiable(_vehicles);
 
-  Vehicle? vehicleById(int id) {
-    for (final v in _vehicles) {
-      if (v.id == id) return v;
-    }
-    return null;
-  }
+  Vehicle? vehicleById(int id) => _vehicleById[id];
 
   int get pendingRcVehicleCount =>
       _vehicles.where((v) => v.rcStatus != RcStatus.verified).length;
@@ -74,22 +80,26 @@ class CraftProvider extends ChangeNotifier {
   int get pendingRequestCount =>
       _requests.where((r) => r.status == RequestStatus.pending).length;
 
-  List<CraftRequest> get activeTransfers => _requests
-      .where(
-        (r) =>
-            r.status == RequestStatus.pending ||
-            r.status == RequestStatus.approved,
-      )
-      .toList();
+  List<CraftRequest> get activeTransfers {
+    return _activeTransfersCache ??= _requests
+        .where(
+          (r) =>
+              r.status == RequestStatus.pending ||
+              r.status == RequestStatus.approved,
+        )
+        .toList(growable: false);
+  }
 
-  List<CraftRequest> get pendingDocumentRequests => _requests
-      .where(
-        (r) =>
-            r.status != RequestStatus.rejected &&
-            r.status != RequestStatus.fulfilled &&
-            !r.documentsVerified,
-      )
-      .toList();
+  List<CraftRequest> get pendingDocumentRequests {
+    return _pendingDocsCache ??= _requests
+        .where(
+          (r) =>
+              r.status != RequestStatus.rejected &&
+              r.status != RequestStatus.fulfilled &&
+              !r.documentsVerified,
+        )
+        .toList(growable: false);
+  }
 
   int get completedCasesCount =>
       _requests.where((r) => r.status == RequestStatus.fulfilled).length +
@@ -148,8 +158,37 @@ class CraftProvider extends ChangeNotifier {
     _usageLogs = snapshot.usageLogs;
     _requests = snapshot.requests;
     _vehicles = snapshot.vehicles;
+    _rebuildCaches();
     _errorMessage = null;
     notifyListeners();
+  }
+
+  void _rebuildCaches() {
+    _categoryById = {
+      for (final c in _categories)
+        if (c.id != null) c.id!: c,
+    };
+    _itemById = {
+      for (final i in _items)
+        if (i.id != null) i.id!: i,
+    };
+    _projectById = {
+      for (final p in _projects)
+        if (p.id != null) p.id!: p,
+    };
+    _vehicleById = {
+      for (final v in _vehicles)
+        if (v.id != null) v.id!: v,
+    };
+    _statsCache = null;
+    _lowStockCache = null;
+    _filteredItemsCache = null;
+    _activeTransfersCache = null;
+    _pendingDocsCache = null;
+  }
+
+  void _invalidateFilterCache() {
+    _filteredItemsCache = null;
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
@@ -166,27 +205,37 @@ class CraftProvider extends ChangeNotifier {
 
   // Filters & sorting
   void setSearchQuery(String query) {
+    if (_searchQuery == query) return;
     _searchQuery = query;
+    _invalidateFilterCache();
     notifyListeners();
   }
 
   void setCategoryFilter(int? categoryId) {
+    if (_selectedCategoryId == categoryId) return;
     _selectedCategoryId = categoryId;
+    _invalidateFilterCache();
     notifyListeners();
   }
 
   void setConditionFilter(CraftCondition? condition) {
+    if (_selectedCondition == condition) return;
     _selectedCondition = condition;
+    _invalidateFilterCache();
     notifyListeners();
   }
 
   void setLowStockOnly(bool value) {
+    if (_lowStockOnly == value) return;
     _lowStockOnly = value;
+    _invalidateFilterCache();
     notifyListeners();
   }
 
   void setSort(InventorySort sort) {
+    if (_sort == sort) return;
     _sort = sort;
+    _invalidateFilterCache();
     notifyListeners();
   }
 
@@ -195,6 +244,7 @@ class CraftProvider extends ChangeNotifier {
     _selectedCategoryId = null;
     _selectedCondition = null;
     _lowStockOnly = false;
+    _invalidateFilterCache();
     notifyListeners();
   }
 
@@ -208,39 +258,25 @@ class CraftProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Lookups & derived views
-  CraftCategory? categoryById(int id) {
-    for (final c in _categories) {
-      if (c.id == id) return c;
-    }
-    return null;
-  }
+  // O(1) Lookups & memoized derived views
+  CraftCategory? categoryById(int id) => _categoryById[id];
 
-  CraftItem? itemById(int id) {
-    for (final i in _items) {
-      if (i.id == id) return i;
-    }
-    return null;
-  }
+  CraftItem? itemById(int id) => _itemById[id];
 
-  CraftProject? projectById(int id) {
-    for (final p in _projects) {
-      if (p.id == id) return p;
-    }
-    return null;
-  }
+  CraftProject? projectById(int id) => _projectById[id];
 
   int itemCountForCategory(int categoryId) {
     return _items.where((i) => i.categoryId == categoryId).length;
   }
 
   List<CraftItem> get lowStockItems {
-    final list = _items.where((i) => i.isLowStock).toList()
-      ..sort((a, b) => a.quantity.compareTo(b.quantity));
-    return list;
+    return _lowStockCache ??= (_items.where((i) => i.isLowStock).toList()
+      ..sort((a, b) => a.quantity.compareTo(b.quantity)));
   }
 
   List<CraftItem> get filteredItems {
+    final cached = _filteredItemsCache;
+    if (cached != null) return cached;
     final q = _searchQuery.trim().toLowerCase();
     final filtered = _items.where((item) {
       if (_selectedCategoryId != null && item.categoryId != _selectedCategoryId) {
@@ -274,6 +310,7 @@ class CraftProvider extends ChangeNotifier {
       case InventorySort.valueDesc:
         filtered.sort((a, b) => b.totalValue.compareTo(a.totalValue));
     }
+    _filteredItemsCache = filtered;
     return filtered;
   }
 
@@ -309,6 +346,8 @@ class CraftProvider extends ChangeNotifier {
   }
 
   StudioStats get stats {
+    final cached = _statsCache;
+    if (cached != null) return cached;
     var totalUnits = 0.0;
     var totalValue = 0.0;
     var lowCount = 0;
@@ -343,7 +382,7 @@ class CraftProvider extends ChangeNotifier {
         .where((p) => p.status == ProjectStatus.completed)
         .length;
 
-    return StudioStats(
+    final computed = StudioStats(
       totalItems: _items.length,
       totalUnits: totalUnits,
       totalValue: totalValue,
@@ -352,6 +391,8 @@ class CraftProvider extends ChangeNotifier {
       completedProjectCount: completedProjects,
       breakdown: breakdown,
     );
+    _statsCache = computed;
+    return computed;
   }
 
   // Mutations

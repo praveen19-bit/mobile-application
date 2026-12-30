@@ -251,10 +251,12 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     },
                   )
                 : ListView.separated(
+                    cacheExtent: 600,
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 170),
                     itemCount: items.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (ctx, index) => _CraftItemCard(item: items[index]),
+                    itemBuilder: (ctx, index) =>
+                        RepaintBoundary(child: _CraftItemCard(item: items[index])),
                   ),
           ),
         ],

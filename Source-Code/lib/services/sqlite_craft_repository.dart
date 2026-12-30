@@ -27,22 +27,24 @@ class SqliteCraftRepository implements CraftRepository {
   @override
   Future<StudioSnapshot> loadAll() async {
     final db = await _db;
-    final catRows = await db.query('categories', orderBy: 'name COLLATE NOCASE ASC');
-    final itemRows = await db.query('craft_items', orderBy: 'updated_at DESC');
-    final projRows = await db.query('projects', orderBy: 'updated_at DESC');
-    final linkRows = await db.query('project_materials', orderBy: 'added_at DESC');
-    final logRows = await db.query('usage_logs', orderBy: 'created_at DESC', limit: 300);
-    final reqRows = await db.query('craft_requests', orderBy: 'updated_at DESC');
-    final vehicleRows = await db.query('vehicles', orderBy: 'updated_at DESC');
+    final results = await Future.wait([
+      db.query('categories', orderBy: 'name COLLATE NOCASE ASC'),
+      db.query('craft_items', orderBy: 'updated_at DESC'),
+      db.query('projects', orderBy: 'updated_at DESC'),
+      db.query('project_materials', orderBy: 'added_at DESC'),
+      db.query('usage_logs', orderBy: 'created_at DESC', limit: 300),
+      db.query('craft_requests', orderBy: 'updated_at DESC'),
+      db.query('vehicles', orderBy: 'updated_at DESC'),
+    ]);
 
     return StudioSnapshot(
-      categories: catRows.map(CraftCategory.fromMap).toList(),
-      items: itemRows.map(CraftItem.fromMap).toList(),
-      projects: projRows.map(CraftProject.fromMap).toList(),
-      projectMaterials: linkRows.map(ProjectMaterial.fromMap).toList(),
-      usageLogs: logRows.map(UsageLog.fromMap).toList(),
-      requests: reqRows.map(CraftRequest.fromMap).toList(),
-      vehicles: vehicleRows.map(Vehicle.fromMap).toList(),
+      categories: results[0].map(CraftCategory.fromMap).toList(),
+      items: results[1].map(CraftItem.fromMap).toList(),
+      projects: results[2].map(CraftProject.fromMap).toList(),
+      projectMaterials: results[3].map(ProjectMaterial.fromMap).toList(),
+      usageLogs: results[4].map(UsageLog.fromMap).toList(),
+      requests: results[5].map(CraftRequest.fromMap).toList(),
+      vehicles: results[6].map(Vehicle.fromMap).toList(),
     );
   }
 
