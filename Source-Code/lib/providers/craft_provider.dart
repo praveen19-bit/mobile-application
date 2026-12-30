@@ -61,6 +61,30 @@ class CraftProvider extends ChangeNotifier {
   int get pendingRequestCount =>
       _requests.where((r) => r.status == RequestStatus.pending).length;
 
+  List<CraftRequest> get activeTransfers => _requests
+      .where(
+        (r) =>
+            r.status == RequestStatus.pending ||
+            r.status == RequestStatus.approved,
+      )
+      .toList();
+
+  List<CraftRequest> get pendingDocumentRequests => _requests
+      .where(
+        (r) =>
+            r.status != RequestStatus.rejected &&
+            r.status != RequestStatus.fulfilled &&
+            !r.documentsVerified,
+      )
+      .toList();
+
+  int get completedCasesCount =>
+      _requests.where((r) => r.status == RequestStatus.fulfilled).length +
+      _projects.where((p) => p.status == ProjectStatus.completed).length;
+
+  int get totalAlertCount =>
+      lowStockItems.length + pendingDocumentRequests.length;
+
   List<CraftRequest> requestsForCustomer(String customerId) {
     return _requests.where((r) => r.customerId == customerId).toList();
   }
@@ -430,6 +454,19 @@ class CraftProvider extends ChangeNotifier {
       status: status,
       agentId: agentId,
       agentName: agentName,
+    );
+    await _reload();
+  }
+
+  Future<void> setRequestDocumentsVerified({
+    required int requestId,
+    required bool verified,
+    String? missingDocs,
+  }) async {
+    await _repository.setRequestDocumentsVerified(
+      requestId: requestId,
+      verified: verified,
+      missingDocs: missingDocs,
     );
     await _reload();
   }

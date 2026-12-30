@@ -71,6 +71,11 @@ abstract class CraftRepository {
     String? agentId,
     String? agentName,
   });
+  Future<CraftRequest> setRequestDocumentsVerified({
+    required int requestId,
+    required bool verified,
+    String? missingDocs,
+  });
 
   // Maintenance & backup
   Future<void> seedSampleData();

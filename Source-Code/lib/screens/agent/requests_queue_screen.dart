@@ -155,6 +155,54 @@ class _RequestsQueueScreenState extends State<RequestsQueueScreen> {
                                 const SizedBox(height: 4),
                                 Text(req.note, style: const TextStyle(fontSize: 13)),
                               ],
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  Icon(
+                                    req.documentsVerified
+                                        ? Icons.verified_outlined
+                                        : Icons.description_outlined,
+                                    size: 15,
+                                    color: req.documentsVerified
+                                        ? scheme.secondary
+                                        : scheme.error,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Text(
+                                      req.documentsVerified
+                                          ? 'Documents verified'
+                                          : (req.missingDocs.isNotEmpty
+                                              ? 'Pending docs: ${req.missingDocs}'
+                                              : 'Documents pending verification'),
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: req.documentsVerified
+                                            ? scheme.secondary
+                                            : scheme.error,
+                                      ),
+                                    ),
+                                  ),
+                                  if (!req.documentsVerified &&
+                                      req.status != RequestStatus.rejected)
+                                    TextButton(
+                                      onPressed: () => provider
+                                          .setRequestDocumentsVerified(
+                                        requestId: req.id!,
+                                        verified: true,
+                                      ),
+                                      style: TextButton.styleFrom(
+                                        minimumSize: const Size(0, 30),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                        ),
+                                        visualDensity: VisualDensity.compact,
+                                      ),
+                                      child: const Text('Mark verified'),
+                                    ),
+                                ],
+                              ),
                               if (req.status == RequestStatus.pending ||
                                   req.status == RequestStatus.approved) ...[
                                 const SizedBox(height: 12),

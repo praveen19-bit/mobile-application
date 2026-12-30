@@ -33,6 +33,8 @@ class CraftRequest {
     this.assignedAgentId,
     this.assignedAgentName,
     this.status = RequestStatus.pending,
+    this.documentsVerified = false,
+    this.missingDocs = '',
     this.note = '',
     required this.createdAt,
     required this.updatedAt,
@@ -48,6 +50,8 @@ class CraftRequest {
   final String? assignedAgentId;
   final String? assignedAgentName;
   final RequestStatus status;
+  final bool documentsVerified;
+  final String missingDocs;
   final String note;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -63,6 +67,8 @@ class CraftRequest {
     String? assignedAgentId,
     String? assignedAgentName,
     RequestStatus? status,
+    bool? documentsVerified,
+    String? missingDocs,
     String? note,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -78,6 +84,8 @@ class CraftRequest {
       assignedAgentId: assignedAgentId ?? this.assignedAgentId,
       assignedAgentName: assignedAgentName ?? this.assignedAgentName,
       status: status ?? this.status,
+      documentsVerified: documentsVerified ?? this.documentsVerified,
+      missingDocs: missingDocs ?? this.missingDocs,
       note: note ?? this.note,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -96,6 +104,8 @@ class CraftRequest {
       'assigned_agent_id': assignedAgentId,
       'assigned_agent_name': assignedAgentName,
       'status': status.dbValue,
+      'documents_verified': documentsVerified ? 1 : 0,
+      'missing_docs': missingDocs,
       'note': note,
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),
@@ -115,6 +125,8 @@ class CraftRequest {
       assignedAgentId: map['assigned_agent_id'] as String?,
       assignedAgentName: map['assigned_agent_name'] as String?,
       status: RequestStatus.fromDb(map['status'] as String? ?? 'pending'),
+      documentsVerified: ((map['documents_verified'] as num?)?.toInt() ?? 0) == 1,
+      missingDocs: map['missing_docs'] as String? ?? '',
       note: map['note'] as String? ?? '',
       createdAt: DateTime.tryParse(map['created_at'] as String? ?? '') ?? now,
       updatedAt: DateTime.tryParse(map['updated_at'] as String? ?? '') ?? now,

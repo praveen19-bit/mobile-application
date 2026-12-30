@@ -35,6 +35,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('STUDIO TELEMETRY'), findsOneWidget);
+    expect(find.text('ACTIVE TRANSFERS'), findsOneWidget);
+    expect(find.text('PENDING DOCS'), findsOneWidget);
+    expect(find.text('COMPLETED CASES'), findsOneWidget);
+    expect(find.text('ALERTS'), findsWidgets);
+    expect(find.text('QUICK ACTIONS'), findsOneWidget);
     expect(find.text('Users'), findsOneWidget);
   });
 }

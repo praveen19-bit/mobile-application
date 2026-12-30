@@ -10,7 +10,7 @@ class DatabaseHelper {
 
   static final DatabaseHelper instance = DatabaseHelper._();
   static const String _dbName = 'used_craft_track.db';
-  static const int _dbVersion = 2;
+  static const int _dbVersion = 3;
 
   Database? _database;
 
@@ -39,6 +39,14 @@ class DatabaseHelper {
         if (oldVersion < 2) {
           await _createRequestsTable(db);
         }
+        if (oldVersion < 3 && oldVersion >= 2) {
+          await db.execute(
+            'ALTER TABLE craft_requests ADD COLUMN documents_verified INTEGER NOT NULL DEFAULT 0',
+          );
+          await db.execute(
+            "ALTER TABLE craft_requests ADD COLUMN missing_docs TEXT NOT NULL DEFAULT ''",
+          );
+        }
       },
     );
   }
@@ -56,6 +64,8 @@ class DatabaseHelper {
         assigned_agent_id TEXT,
         assigned_agent_name TEXT,
         status TEXT NOT NULL DEFAULT 'pending',
+        documents_verified INTEGER NOT NULL DEFAULT 0,
+        missing_docs TEXT NOT NULL DEFAULT '',
         note TEXT NOT NULL DEFAULT '',
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL

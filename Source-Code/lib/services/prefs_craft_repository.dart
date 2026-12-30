@@ -476,6 +476,25 @@ class InMemoryCraftRepository implements CraftRepository {
   }
 
   @override
+  Future<CraftRequest> setRequestDocumentsVerified({
+    required int requestId,
+    required bool verified,
+    String? missingDocs,
+  }) async {
+    final idx = requests.indexWhere((r) => r.id == requestId);
+    if (idx == -1) throw StateError('Request not found.');
+    final existing = requests[idx];
+    final updated = existing.copyWith(
+      documentsVerified: verified,
+      missingDocs: verified ? '' : (missingDocs ?? existing.missingDocs),
+      updatedAt: DateTime.now(),
+    );
+    requests[idx] = updated;
+    await persist();
+    return updated;
+  }
+
+  @override
   Future<void> seedSampleData() async {
     await _seed(includeSamples: true);
   }

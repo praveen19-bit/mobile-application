@@ -484,6 +484,35 @@ class SqliteCraftRepository implements CraftRepository {
   }
 
   @override
+  Future<CraftRequest> setRequestDocumentsVerified({
+    required int requestId,
+    required bool verified,
+    String? missingDocs,
+  }) async {
+    final db = await _db;
+    final rows = await db.query(
+      'craft_requests',
+      where: 'id = ?',
+      whereArgs: [requestId],
+      limit: 1,
+    );
+    if (rows.isEmpty) throw StateError('Request not found.');
+    final existing = CraftRequest.fromMap(rows.first);
+    final updated = existing.copyWith(
+      documentsVerified: verified,
+      missingDocs: verified ? '' : (missingDocs ?? existing.missingDocs),
+      updatedAt: DateTime.now(),
+    );
+    await db.update(
+      'craft_requests',
+      updated.toMap(),
+      where: 'id = ?',
+      whereArgs: [requestId],
+    );
+    return updated;
+  }
+
+  @override
   Future<void> seedSampleData() async {
     final db = await _db;
     await db.transaction((txn) async {
