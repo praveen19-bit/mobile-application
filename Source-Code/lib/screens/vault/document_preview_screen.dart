@@ -1,4 +1,4 @@
-import 'dart:typed_data';
+﻿import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:file_picker/file_picker.dart';
@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/vault_document.dart';
 import '../../providers/craft_provider.dart';
+import '../../services/document_ocr_service.dart';
 import '../../widgets/cockpit_card.dart';
 import '../../widgets/confirm_dialog.dart';
 
@@ -25,6 +26,7 @@ class _DocumentPreviewScreenState extends State<DocumentPreviewScreen> {
   Uint8List? _bytes;
   bool _loading = true;
   bool? _integrityValid;
+  OcrExtractionResult? _ocrResult;
 
   @override
   void initState() {
@@ -50,6 +52,76 @@ class _DocumentPreviewScreenState extends State<DocumentPreviewScreen> {
         _integrityValid = valid;
         _loading = false;
       });
+    }
+  }
+
+  Future<void> _runOcr({String? overrideText}) async {
+    final provider = context.read<CraftProvider>();
+    final doc = provider.documentById(widget.documentId);
+    if (doc == null) return;
+
+    final result = DocumentOcrService.scanDocument(
+      doc: doc,
+      bytes: _bytes,
+      overrideText: overrideText,
+      vehicles: provider.vehicles,
+      parties: provider.parties,
+    );
+    setState(() => _ocrResult = result);
+
+    if (result.needsReview) {
+      final remark = result.isUnreadable
+          ? 'OCR flagged unreadable: ${result.unreadableReason ?? 'Low clarity'}'
+          : 'OCR mismatch (${result.mismatches.length}): ${result.mismatches.map((m) => m.field).join(', ')}';
+      await provider.updateDocument(
+        doc.copyWith(
+          status: VaultDocStatus.rejected,
+          notes: remark,
+        ),
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Flagged for review â€” $remark')),
+        );
+      }
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('OCR check passed with no mismatches detected.'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _showManualOcrInput() async {
+    final controller = TextEditingController();
+    final submitted = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Verify OCR text'),
+        content: TextField(
+          controller: controller,
+          maxLines: 5,
+          decoration: const InputDecoration(
+            hintText:
+                'Paste OCR text (e.g. TN37CX4521 RC-TN37-2022-88412 CHASSIS ME4JF507KNT123456 ENGINE JF50ET9876543 OWNER Maya Patel)',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(controller.text),
+            child: const Text('Run check'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (submitted != null && submitted.trim().isNotEmpty) {
+      await _runOcr(overrideText: submitted);
     }
   }
 
@@ -163,7 +235,7 @@ class _DocumentPreviewScreenState extends State<DocumentPreviewScreen> {
                               const SizedBox(height: 4),
                               Text(
                                 doc.hasFileData
-                                    ? '${doc.extension.toUpperCase()} · ${doc.formattedSize} · Tap Download to open'
+                                    ? '${doc.extension.toUpperCase()} Â· ${doc.formattedSize} Â· Tap Download to open'
                                     : 'Sample metadata entry (upload a real file to preview/download)',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
@@ -201,14 +273,41 @@ class _DocumentPreviewScreenState extends State<DocumentPreviewScreen> {
                   },
                 ),
                 const SizedBox(height: 14),
-                FilledButton.icon(
-                  onPressed: () => _download(doc),
-                  icon: const Icon(Icons.download_outlined),
-                  label: const Text('Download / Save copy'),
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: () => _download(doc),
+                        icon: const Icon(Icons.download_outlined),
+                        label: const Text('Download'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: FilledButton.tonalIcon(
+                        onPressed: () => _runOcr(),
+                        icon: const Icon(Icons.document_scanner_outlined),
+                        label: const Text('Run OCR'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: _showManualOcrInput,
+                    icon: const Icon(Icons.text_snippet_outlined, size: 16),
+                    label: const Text('Paste OCR text to cross-check'),
+                  ),
                 ),
               ],
             ),
           ),
+          if (_ocrResult != null) ...[
+            const SizedBox(height: 14),
+            _OcrReportCard(result: _ocrResult!),
+          ],
           const SizedBox(height: 14),
           CockpitCard(
             padding: const EdgeInsets.all(16),
@@ -277,6 +376,128 @@ class _DocumentPreviewScreenState extends State<DocumentPreviewScreen> {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OcrReportCard extends StatelessWidget {
+  const _OcrReportCard({required this.result});
+
+  final OcrExtractionResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final pct = (result.confidence * 100).round();
+    final accent = result.needsReview ? scheme.error : scheme.secondary;
+
+    return CockpitCard(
+      padding: const EdgeInsets.all(16),
+      borderColor: accent.withValues(alpha: 0.45),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                result.needsReview
+                    ? Icons.warning_amber_rounded
+                    : Icons.verified_outlined,
+                color: accent,
+                size: 19,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                result.needsReview ? 'OCR REVIEW REQUIRED' : 'OCR VERIFIED',
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.2,
+                  color: accent,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '$pct% confidence',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: accent,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: LinearProgressIndicator(
+              value: result.confidence,
+              minHeight: 5,
+              backgroundColor: scheme.outlineVariant.withValues(alpha: 0.5),
+              valueColor: AlwaysStoppedAnimation<Color>(accent),
+            ),
+          ),
+          if (result.isUnreadable && result.unreadableReason != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              result.unreadableReason!,
+              style: TextStyle(
+                color: scheme.error,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+          if (result.mismatches.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            ...result.mismatches.map(
+              (m) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: scheme.error.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${m.field} mismatch',
+                        style: TextStyle(
+                          color: scheme.error,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 12.5,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Expected: ${m.expected} Â· Found: ${m.found}',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+          if (result.hasAnyField) ...[
+            const Divider(height: 18),
+            if (result.extractedPlate != null)
+              _MetaRow('Extracted plate', result.extractedPlate!),
+            if (result.extractedRcNumber != null)
+              _MetaRow('Extracted RC #', result.extractedRcNumber!),
+            if (result.extractedVin != null)
+              _MetaRow('Extracted VIN', result.extractedVin!),
+            if (result.extractedEngineNumber != null)
+              _MetaRow('Extracted Engine #', result.extractedEngineNumber!),
+            if (result.extractedOwnerName != null)
+              _MetaRow('Extracted Owner', result.extractedOwnerName!),
+            if (result.extractedIdNumber != null)
+              _MetaRow('Extracted ID #', result.extractedIdNumber!),
+          ],
         ],
       ),
     );
