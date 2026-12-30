@@ -1,3 +1,9 @@
 
 setup/keylogger/Windows/logs/
+backend/.env
+*.jks
+*.keystore
+**/key.properties
+Source-Code/build/
+
 
