@@ -12,6 +12,7 @@ import 'admin/user_management_screen.dart';
 import 'auth/profile_setup_screen.dart';
 import 'parties/parties_screen.dart';
 import 'settings_screen.dart';
+import 'transfers/required_docs_screen.dart';
 import 'transfers/transfers_screen.dart';
 import 'vault/document_vault_screen.dart';
 import 'vehicles/vehicles_screen.dart';
@@ -134,6 +135,17 @@ class AccountScreen extends StatelessWidget {
                   onTap: () => CraftRoute.push<void>(
                     context,
                     const VehiclesScreen(),
+                  ),
+                ),
+                const Divider(height: 1, indent: 56),
+                ListTile(
+                  leading: const Icon(Icons.checklist_rounded),
+                  title: const Text('Required documents checklist'),
+                  subtitle: const Text('By vehicle, transfer type, state & RTO'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => CraftRoute.push<void>(
+                    context,
+                    const RequiredDocsScreen(),
                   ),
                 ),
                 const Divider(height: 1, indent: 56),

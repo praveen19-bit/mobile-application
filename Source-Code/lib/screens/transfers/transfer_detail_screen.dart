@@ -6,13 +6,17 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/utils/craft_route.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/transfer_case.dart';
 import '../../models/vault_document.dart';
+import '../../models/vehicle.dart';
 import '../../providers/craft_provider.dart';
+import '../../services/document_checklist_service.dart';
 import '../../services/rto_form_generator.dart';
 import '../../widgets/cockpit_card.dart';
 import '../../widgets/confirm_dialog.dart';
+import 'required_docs_screen.dart';
 
 class TransferDetailScreen extends StatelessWidget {
   const TransferDetailScreen({super.key, required this.transferId});
@@ -101,6 +105,16 @@ class TransferDetailScreen extends StatelessWidget {
       vehicle: vehicle,
       seller: seller,
       buyer: buyer,
+    );
+    final checklist = DocumentChecklistService.buildChecklist(
+      vehicleType: vehicle?.type ?? VehicleType.car,
+      transferType: tc.transferType,
+      rtoOffice: tc.rtoOffice,
+      vehicle: vehicle,
+      seller: seller,
+      buyer: buyer,
+      transferCase: tc,
+      vaultDocuments: provider.documents,
     );
 
     return Scaffold(
@@ -330,6 +344,87 @@ class TransferDetailScreen extends StatelessWidget {
                   ),
                   icon: const Icon(Icons.print_outlined),
                   label: const Text('Generate Application Packet (PDF)'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          CockpitCard(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      'REQUIRED DOCUMENTS (${checklist.completed}/${checklist.total})',
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.2,
+                        color: scheme.primary,
+                      ),
+                    ),
+                    const Spacer(),
+                    TextButton(
+                      onPressed: () => CraftRoute.push<void>(
+                        context,
+                        RequiredDocsScreen(
+                          initialVehicleType: vehicle?.type ?? VehicleType.car,
+                          initialTransferType: tc.transferType,
+                          initialRto: tc.rtoOffice,
+                        ),
+                      ),
+                      child: const Text('Open matrix'),
+                    ),
+                  ],
+                ),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: LinearProgressIndicator(
+                    value: checklist.completionRatio,
+                    minHeight: 5,
+                    backgroundColor:
+                        scheme.outlineVariant.withValues(alpha: 0.5),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      checklist.completed == checklist.total
+                          ? scheme.secondary
+                          : scheme.primary,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ...checklist.items.map(
+                  (item) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      children: [
+                        Icon(
+                          item.status.icon,
+                          size: 16,
+                          color: item.status.color,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            item.title,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          item.status.label,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: item.status.color,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
