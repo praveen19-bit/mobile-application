@@ -7,7 +7,9 @@ import 'providers/craft_provider.dart';
 import 'screens/admin/admin_shell.dart';
 import 'screens/agent/agent_shell.dart';
 import 'screens/auth/auth_landing_screen.dart';
+import 'screens/auth/profile_setup_screen.dart';
 import 'screens/customer/customer_shell.dart';
+import 'screens/onboarding/welcome_onboarding_screen.dart';
 import 'services/auth_repository.dart';
 import 'services/craft_repository.dart';
 import 'services/local_auth_repository.dart';
@@ -97,11 +99,25 @@ class _RootRouter extends StatelessWidget {
       );
     }
 
+    if (!auth.onboardingCompleted) {
+      return const AnimatedSwitcher(
+        duration: Duration(milliseconds: 280),
+        child: WelcomeOnboardingScreen(key: ValueKey('onboarding')),
+      );
+    }
+
     final user = auth.currentUser;
     if (user == null) {
       return const AnimatedSwitcher(
         duration: Duration(milliseconds: 280),
         child: AuthLandingScreen(key: ValueKey('auth')),
+      );
+    }
+
+    if (auth.needsProfileSetup) {
+      return const AnimatedSwitcher(
+        duration: Duration(milliseconds: 280),
+        child: ProfileSetupScreen(key: ValueKey('profile_setup')),
       );
     }
 

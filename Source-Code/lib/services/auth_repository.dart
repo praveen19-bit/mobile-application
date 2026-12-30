@@ -51,6 +51,17 @@ abstract class AuthRepository {
 
   Future<void> signOut();
 
+  // Profile setup & updates
+  Future<AppUser> updateProfile({
+    required String userId,
+    required String fullName,
+    String phone = '',
+    String city = '',
+    String address = '',
+    String preferredContact = 'email',
+    bool profileCompleted = true,
+  });
+
   // Admin user & role management
   Future<List<AppUser>> listUsers();
   Future<AppUser> updateUserRole({

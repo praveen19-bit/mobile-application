@@ -88,5 +88,27 @@ void main() {
       );
       expect(updated.role, UserRole.agent);
     });
+
+    test('new user starts with incomplete profile and can update it', () async {
+      final user = await repo.registerWithEmail(
+        fullName: 'Transfer Owner',
+        email: 'owner@example.com',
+        password: 'StrongPassword#2',
+      );
+      expect(user.profileCompleted, isFalse);
+
+      final updated = await repo.updateProfile(
+        userId: user.id,
+        fullName: 'Transfer Owner Updated',
+        phone: '+15550177777',
+        city: 'Coimbatore',
+        address: '42 Race Course Rd',
+        preferredContact: 'sms',
+        profileCompleted: true,
+      );
+      expect(updated.profileCompleted, isTrue);
+      expect(updated.city, 'Coimbatore');
+      expect(updated.preferredContact, 'sms');
+    });
   });
 }

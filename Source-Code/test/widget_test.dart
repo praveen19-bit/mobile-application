@@ -5,7 +5,7 @@ import 'package:used_craft_track/services/local_auth_repository.dart';
 import 'package:used_craft_track/services/prefs_craft_repository.dart';
 
 void main() {
-  testWidgets('Routes unauthenticated users to login, then role shells',
+  testWidgets('Shows Welcome onboarding, Auth screen, then role cockpit',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
     final craftRepo = InMemoryCraftRepository(seedSamples: true);
@@ -16,7 +16,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Lands on Auth screen first
+    // First launch shows Welcome & Vehicle Transfer onboarding
+    expect(find.text('WELCOME'), findsOneWidget);
+    expect(find.text('Explore transfer services'), findsOneWidget);
+
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+
+    // Lands on Auth screen
     expect(find.text('SECURE STUDIO ACCESS'), findsOneWidget);
     expect(find.text('Continue with Phone OTP'), findsOneWidget);
     expect(find.text('Forgot password?'), findsOneWidget);

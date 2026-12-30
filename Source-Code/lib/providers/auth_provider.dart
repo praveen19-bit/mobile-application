@@ -1,15 +1,24 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/app_user.dart';
 import '../services/auth_repository.dart';
 
 class AuthProvider extends ChangeNotifier {
-  AuthProvider({required AuthRepository repository}) : _repository = repository;
+  AuthProvider({
+    required AuthRepository repository,
+    SharedPreferences? prefs,
+  })  : _repository = repository,
+        _prefs = prefs;
+
+  static const String _onboardingKey = 'used_craft_track_onboarding_done_v1';
 
   final AuthRepository _repository;
+  SharedPreferences? _prefs;
 
   bool _isInitializing = true;
   bool _isBusy = false;
+  bool _onboardingCompleted = false;
   AppUser? _currentUser;
   List<AppUser> _users = [];
   String? _error;
@@ -17,8 +26,11 @@ class AuthProvider extends ChangeNotifier {
   bool get isDemoMode => _repository.isDemoMode;
   bool get isInitializing => _isInitializing;
   bool get isBusy => _isBusy;
+  bool get onboardingCompleted => _onboardingCompleted;
   AppUser? get currentUser => _currentUser;
   bool get isAuthenticated => _currentUser != null;
+  bool get needsProfileSetup =>
+      _currentUser != null && !_currentUser!.profileCompleted;
   UserRole? get currentRole => _currentUser?.role;
   List<AppUser> get users => List.unmodifiable(_users);
   String? get error => _error;
@@ -27,6 +39,8 @@ class AuthProvider extends ChangeNotifier {
     _isInitializing = true;
     notifyListeners();
     try {
+      _prefs ??= await SharedPreferences.getInstance();
+      _onboardingCompleted = _prefs?.getBool(_onboardingKey) ?? false;
       await _repository.initialize();
       _currentUser = await _repository.restoreSession();
       if (_currentUser?.role.canManageUsers == true) {
@@ -38,6 +52,18 @@ class AuthProvider extends ChangeNotifier {
       _isInitializing = false;
       notifyListeners();
     }
+  }
+
+  Future<void> completeOnboarding() async {
+    _onboardingCompleted = true;
+    notifyListeners();
+    _prefs ??= await SharedPreferences.getInstance();
+    await _prefs?.setBool(_onboardingKey, true);
+  }
+
+  void replayOnboarding() {
+    _onboardingCompleted = false;
+    notifyListeners();
   }
 
   void clearError() {
@@ -146,6 +172,33 @@ class AuthProvider extends ChangeNotifier {
     _users = [];
     _error = null;
     notifyListeners();
+  }
+
+  Future<bool> updateProfile({
+    required String fullName,
+    String phone = '',
+    String city = '',
+    String address = '',
+    String preferredContact = 'email',
+    bool profileCompleted = true,
+  }) async {
+    final current = _currentUser;
+    if (current == null) return false;
+    final updated = await _runAuth(
+      () => _repository.updateProfile(
+        userId: current.id,
+        fullName: fullName,
+        phone: phone,
+        city: city,
+        address: address,
+        preferredContact: preferredContact,
+        profileCompleted: profileCompleted,
+      ),
+    );
+    if (updated == null) return false;
+    _currentUser = updated;
+    notifyListeners();
+    return true;
   }
 
   // Admin user management

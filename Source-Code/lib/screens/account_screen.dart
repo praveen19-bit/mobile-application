@@ -9,6 +9,7 @@ import '../widgets/cockpit_section_header.dart';
 import '../widgets/role_gate.dart';
 import 'activity_screen.dart';
 import 'admin/user_management_screen.dart';
+import 'auth/profile_setup_screen.dart';
 import 'settings_screen.dart';
 
 class AccountScreen extends StatelessWidget {
@@ -73,7 +74,14 @@ class AccountScreen extends StatelessWidget {
                         runSpacing: 4,
                         children: [
                           RoleBadge(role: user.role),
-                          if (user.phone.isNotEmpty)
+                          if (user.city.isNotEmpty)
+                            Text(
+                              user.city,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            )
+                          else if (user.phone.isNotEmpty)
                             Text(
                               user.phone,
                               style: textTheme.bodySmall?.copyWith(
@@ -84,6 +92,31 @@ class AccountScreen extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          CockpitCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.edit_outlined),
+                  title: const Text('Edit profile & address'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => CraftRoute.push<void>(
+                    context,
+                    const ProfileSetupScreen(isEditing: true),
+                  ),
+                ),
+                const Divider(height: 1, indent: 56),
+                ListTile(
+                  leading: const Icon(Icons.directions_car_outlined),
+                  title: const Text('Vehicle transfer services intro'),
+                  subtitle: const Text('Replay welcome walkthrough'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: auth.replayOnboarding,
                 ),
               ],
             ),

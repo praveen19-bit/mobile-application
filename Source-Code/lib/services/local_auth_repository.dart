@@ -329,6 +329,7 @@ class LocalAuthRepository implements AuthRepository {
       email: cleanEmail,
       phone: cleanPhone,
       role: UserRole.customer,
+      profileCompleted: false,
       isActive: true,
       isEmailVerified: true,
       isPhoneVerified: false,
@@ -508,6 +509,47 @@ class LocalAuthRepository implements AuthRepository {
   @override
   Future<void> signOut() async {
     await _saveSession(null);
+  }
+
+  @override
+  Future<AppUser> updateProfile({
+    required String userId,
+    required String fullName,
+    String phone = '',
+    String city = '',
+    String address = '',
+    String preferredContact = 'email',
+    bool profileCompleted = true,
+  }) async {
+    final record = _findById(userId);
+    if (record == null) {
+      throw const AuthException('Account not found.');
+    }
+    final cleanName = fullName.trim();
+    if (cleanName.isEmpty) {
+      throw const AuthException('Full name cannot be empty.');
+    }
+    final cleanPhone = _normalizePhone(phone);
+    if (cleanPhone.isNotEmpty) {
+      if (!RegExp(r'^\+?[0-9]{7,15}$').hasMatch(cleanPhone)) {
+        throw const AuthException('Enter a valid phone number (e.g. +15550101001).');
+      }
+      final existingPhone = _findByPhone(cleanPhone);
+      if (existingPhone != null && existingPhone.user.id != userId) {
+        throw const AuthException('That phone number is already in use.');
+      }
+    }
+
+    record.user = record.user.copyWith(
+      fullName: cleanName,
+      phone: cleanPhone,
+      city: city.trim(),
+      address: address.trim(),
+      preferredContact: preferredContact,
+      profileCompleted: profileCompleted,
+    );
+    await _saveUsers();
+    return record.user;
   }
 
   @override
