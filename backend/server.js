@@ -1,6 +1,11 @@
 import http from 'node:http';
 import crypto from 'node:crypto';
-import { pathToFileURL } from 'node:url';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PREVIEW_HTML = fs.readFileSync(path.join(__dirname, 'preview.html'), 'utf8');
 
 const PORT = Number(process.env.PORT || 8787);
 const TOKEN_SECRET =
@@ -228,6 +233,13 @@ export function createAppServer(store = createStore()) {
     };
 
     try {
+      // Interactive Web Companion Preview
+      if (req.method === 'GET' && (path === '/' || path === '/index.html')) {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end(PREVIEW_HTML);
+        return;
+      }
+
       // Health
       if (req.method === 'GET' && path === '/api/health') {
         return sendJson(res, 200, {
