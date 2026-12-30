@@ -7,6 +7,7 @@ import '../models/craft_project.dart';
 import '../models/craft_request.dart';
 import '../models/project_material.dart';
 import '../models/party_profile.dart';
+import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
 import '../models/vehicle.dart';
 import 'craft_repository.dart';
@@ -37,6 +38,7 @@ class SqliteCraftRepository implements CraftRepository {
       db.query('craft_requests', orderBy: 'updated_at DESC'),
       db.query('vehicles', orderBy: 'updated_at DESC'),
       db.query('party_profiles', orderBy: 'updated_at DESC'),
+      db.query('transfer_cases', orderBy: 'updated_at DESC'),
     ]);
 
     return StudioSnapshot(
@@ -48,6 +50,7 @@ class SqliteCraftRepository implements CraftRepository {
       requests: results[5].map(CraftRequest.fromMap).toList(),
       vehicles: results[6].map(Vehicle.fromMap).toList(),
       parties: results[7].map(PartyProfile.fromMap).toList(),
+      transferCases: results[8].map(TransferCase.fromMap).toList(),
     );
   }
 
@@ -597,6 +600,40 @@ class SqliteCraftRepository implements CraftRepository {
   }
 
   @override
+  Future<TransferCase> addTransferCase(TransferCase transferCase) async {
+    final db = await _db;
+    final now = DateTime.now();
+    final draft = transferCase.copyWith(
+      applicationId: transferCase.applicationId.trim().isEmpty
+          ? TransferCase.generateApplicationId(now)
+          : transferCase.applicationId.trim().toUpperCase(),
+      createdAt: now,
+      updatedAt: now,
+    );
+    final id = await db.insert('transfer_cases', draft.toMap());
+    return draft.copyWith(id: id);
+  }
+
+  @override
+  Future<TransferCase> updateTransferCase(TransferCase transferCase) async {
+    final db = await _db;
+    final updated = transferCase.copyWith(updatedAt: DateTime.now());
+    await db.update(
+      'transfer_cases',
+      updated.toMap(),
+      where: 'id = ?',
+      whereArgs: [transferCase.id],
+    );
+    return updated;
+  }
+
+  @override
+  Future<void> deleteTransferCase(int transferCaseId) async {
+    final db = await _db;
+    await db.delete('transfer_cases', where: 'id = ?', whereArgs: [transferCaseId]);
+  }
+
+  @override
   Future<void> seedSampleData() async {
     final db = await _db;
     await db.transaction((txn) async {
@@ -608,6 +645,7 @@ class SqliteCraftRepository implements CraftRepository {
   Future<void> clearAllData() async {
     final db = await _db;
     await db.transaction((txn) async {
+      await txn.delete('transfer_cases');
       await txn.delete('party_profiles');
       await txn.delete('vehicles');
       await txn.delete('craft_requests');
@@ -635,6 +673,7 @@ class SqliteCraftRepository implements CraftRepository {
       'craft_requests': snap.requests.map((r) => r.toMap()).toList(),
       'vehicles': snap.vehicles.map((v) => v.toMap()).toList(),
       'party_profiles': snap.parties.map((p) => p.toMap()).toList(),
+      'transfer_cases': snap.transferCases.map((t) => t.toMap()).toList(),
     };
   }
 }

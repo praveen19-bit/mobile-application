@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:used_craft_track/core/constants/craft_constants.dart';
 import 'package:used_craft_track/models/craft_item.dart';
 import 'package:used_craft_track/models/craft_project.dart';
+import 'package:used_craft_track/models/party_profile.dart';
+import 'package:used_craft_track/models/transfer_case.dart';
 import 'package:used_craft_track/models/vehicle.dart';
 import 'package:used_craft_track/services/prefs_craft_repository.dart';
 
@@ -127,6 +129,65 @@ void main() {
         () => repo.addVehicle(
           created.copyWith(id: null, regNumber: 'TN01AB1234'),
         ),
+        throwsA(isA<StateError>()),
+      );
+    });
+
+    test('creates transfer case with unique application ID', () async {
+      final now = DateTime.now();
+      final vehicle = await repo.addVehicle(
+        Vehicle(
+          type: VehicleType.car,
+          regNumber: 'MH12ZZ1111',
+          make: 'Hyundai',
+          model: 'i20',
+          year: 2022,
+          rcNumber: 'RC-1111',
+          chassisNumber: 'VIN111111',
+          engineNumber: 'ENG111111',
+          ownerName: 'Seller One',
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      final seller = await repo.addParty(
+        PartyProfile(
+          partyType: PartyType.seller,
+          fullName: 'Seller One',
+          phone: '+15550101111',
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      final buyer = await repo.addParty(
+        PartyProfile(
+          partyType: PartyType.buyer,
+          fullName: 'Buyer Two',
+          phone: '+15550102222',
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+
+      final tc = await repo.addTransferCase(
+        TransferCase(
+          applicationId: 'UCT-2026-55555',
+          vehicleId: vehicle.id!,
+          vehicleLabel: '${vehicle.regNumber} · ${vehicle.displayName}',
+          buyerId: buyer.id!,
+          buyerName: buyer.fullName,
+          sellerId: seller.id!,
+          sellerName: seller.fullName,
+          rtoOffice: 'MH-12 Pune',
+          transferType: TransferType.ownership,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      expect(tc.applicationId, 'UCT-2026-55555');
+
+      expect(
+        () => repo.addTransferCase(tc.copyWith(id: null)),
         throwsA(isA<StateError>()),
       );
     });

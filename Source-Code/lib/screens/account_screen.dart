@@ -12,6 +12,7 @@ import 'admin/user_management_screen.dart';
 import 'auth/profile_setup_screen.dart';
 import 'parties/parties_screen.dart';
 import 'settings_screen.dart';
+import 'transfers/transfers_screen.dart';
 import 'vehicles/vehicles_screen.dart';
 
 class AccountScreen extends StatelessWidget {
@@ -110,6 +111,17 @@ class AccountScreen extends StatelessWidget {
                   onTap: () => CraftRoute.push<void>(
                     context,
                     const ProfileSetupScreen(isEditing: true),
+                  ),
+                ),
+                const Divider(height: 1, indent: 56),
+                ListTile(
+                  leading: const Icon(Icons.swap_horiz_rounded),
+                  title: const Text('Transfer cases'),
+                  subtitle: const Text('Vehicle, buyer, seller, RTO & App ID'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => CraftRoute.push<void>(
+                    context,
+                    const TransfersScreen(),
                   ),
                 ),
                 const Divider(height: 1, indent: 56),

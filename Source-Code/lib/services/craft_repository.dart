@@ -4,6 +4,7 @@ import '../models/craft_project.dart';
 import '../models/craft_request.dart';
 import '../models/project_material.dart';
 import '../models/party_profile.dart';
+import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
 import '../models/vehicle.dart';
 import '../core/constants/craft_constants.dart';
@@ -18,6 +19,7 @@ class StudioSnapshot {
     required this.requests,
     required this.vehicles,
     required this.parties,
+    required this.transferCases,
   });
 
   final List<CraftCategory> categories;
@@ -28,6 +30,7 @@ class StudioSnapshot {
   final List<CraftRequest> requests;
   final List<Vehicle> vehicles;
   final List<PartyProfile> parties;
+  final List<TransferCase> transferCases;
 }
 
 abstract class CraftRepository {
@@ -92,6 +95,11 @@ abstract class CraftRepository {
   Future<PartyProfile> addParty(PartyProfile party);
   Future<PartyProfile> updateParty(PartyProfile party);
   Future<void> deleteParty(int partyId);
+
+  // Transfer cases
+  Future<TransferCase> addTransferCase(TransferCase transferCase);
+  Future<TransferCase> updateTransferCase(TransferCase transferCase);
+  Future<void> deleteTransferCase(int transferCaseId);
 
   // Maintenance & backup
   Future<void> seedSampleData();

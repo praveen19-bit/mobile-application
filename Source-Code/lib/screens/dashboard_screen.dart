@@ -17,8 +17,9 @@ import 'agent/requests_queue_screen.dart';
 import 'item_detail_screen.dart';
 import 'parties/parties_screen.dart';
 import 'settings_screen.dart';
+import 'transfers/create_transfer_case_screen.dart';
+import 'transfers/transfers_screen.dart';
 import 'vehicles/register_vehicle_screen.dart';
-import 'vehicles/vehicles_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({
@@ -262,23 +263,23 @@ class DashboardScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: QuickActionPill(
-                  icon: Icons.directions_car_outlined,
-                  label: 'Register vehicle',
+                  icon: Icons.swap_horiz_rounded,
+                  label: 'New transfer',
                   isPrimary: true,
                   onTap: () => CraftRoute.push<void>(
                     context,
-                    const RegisterVehicleScreen(),
+                    const CreateTransferCaseScreen(),
                   ),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: QuickActionPill(
-                  icon: Icons.garage_outlined,
-                  label: 'Vehicles (${provider.vehicles.length})',
+                  icon: Icons.folder_open_outlined,
+                  label: 'Cases (${provider.transferCases.length})',
                   onTap: () => CraftRoute.push<void>(
                     context,
-                    const VehiclesScreen(),
+                    const TransfersScreen(),
                   ),
                 ),
               ),
@@ -289,11 +290,11 @@ class DashboardScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: QuickActionPill(
-                  icon: Icons.fact_check_outlined,
-                  label: 'Verify docs',
+                  icon: Icons.directions_car_outlined,
+                  label: 'Register vehicle',
                   onTap: () => CraftRoute.push<void>(
                     context,
-                    const RequestsQueueScreen(),
+                    const RegisterVehicleScreen(),
                   ),
                 ),
               ),

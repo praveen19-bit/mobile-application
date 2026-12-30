@@ -5,6 +5,7 @@ import '../models/craft_project.dart';
 import '../models/craft_request.dart';
 import '../models/party_profile.dart';
 import '../models/project_material.dart';
+import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
 import '../models/vehicle.dart';
 
@@ -388,6 +389,32 @@ abstract final class SeedData {
         notes: 'Prefers SMS updates for handover.',
         createdAt: now.subtract(const Duration(days: 4)),
         updatedAt: now.subtract(const Duration(hours: 5)),
+      ),
+    ];
+  }
+
+  static List<TransferCase> sampleTransferCases(
+    List<Vehicle> vehicles,
+    List<PartyProfile> parties,
+    DateTime now,
+  ) {
+    if (vehicles.length < 2 || parties.length < 2) return const [];
+    return [
+      TransferCase(
+        applicationId: 'UCT-${now.year}-40812',
+        vehicleId: vehicles[1].id!,
+        vehicleLabel: '${vehicles[1].regNumber} · ${vehicles[1].displayName}',
+        buyerId: parties[1].id!,
+        buyerName: parties[1].fullName,
+        sellerId: parties[0].id!,
+        sellerName: parties[0].fullName,
+        rtoOffice: 'MH-12 Pune',
+        transferType: TransferType.ownership,
+        status: TransferCaseStatus.docsVerified,
+        feeAmount: 2500,
+        notes: 'Form 29 & 30 signed; awaiting RTO slot.',
+        createdAt: now.subtract(const Duration(days: 2)),
+        updatedAt: now.subtract(const Duration(hours: 4)),
       ),
     ];
   }

@@ -4,6 +4,7 @@ import 'package:sqflite/sqflite.dart';
 import '../models/craft_item.dart';
 import '../models/craft_project.dart';
 import '../models/party_profile.dart';
+import '../models/transfer_case.dart';
 import '../models/vehicle.dart';
 import 'seed_data.dart';
 
@@ -12,7 +13,7 @@ class DatabaseHelper {
 
   static final DatabaseHelper instance = DatabaseHelper._();
   static const String _dbName = 'used_craft_track.db';
-  static const int _dbVersion = 5;
+  static const int _dbVersion = 6;
 
   Database? _database;
 
@@ -55,7 +56,35 @@ class DatabaseHelper {
         if (oldVersion < 5) {
           await _createPartiesTable(db);
         }
+        if (oldVersion < 6) {
+          await _createTransferCasesTable(db);
+        }
       },
+    );
+  }
+
+  Future<void> _createTransferCasesTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS transfer_cases (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        application_id TEXT NOT NULL UNIQUE,
+        vehicle_id INTEGER NOT NULL,
+        vehicle_label TEXT NOT NULL,
+        buyer_id INTEGER NOT NULL,
+        buyer_name TEXT NOT NULL,
+        seller_id INTEGER NOT NULL,
+        seller_name TEXT NOT NULL,
+        rto_office TEXT NOT NULL,
+        transfer_type TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'initiated',
+        fee_amount REAL NOT NULL DEFAULT 0,
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_transfer_cases_status ON transfer_cases(status)',
     );
   }
 
@@ -219,6 +248,7 @@ class DatabaseHelper {
     await _createRequestsTable(db);
     await _createVehiclesTable(db);
     await _createPartiesTable(db);
+    await _createTransferCasesTable(db);
   }
 
   Future<void> seedDefaults(DatabaseExecutor db, {required bool includeSamples}) async {
@@ -265,16 +295,32 @@ class DatabaseHelper {
       await db.insert('craft_requests', req.toMap());
     }
 
+    final insertedVehicles = <Vehicle>[];
     for (final vehicle in SeedData.sampleVehicles(now)) {
-      await db.insert(
+      final id = await db.insert(
         'vehicles',
         vehicle.toMap(),
         conflictAlgorithm: ConflictAlgorithm.ignore,
       );
+      if (id > 0) insertedVehicles.add(vehicle.copyWith(id: id));
     }
 
+    final insertedParties = <PartyProfile>[];
     for (final party in SeedData.sampleParties(now)) {
-      await db.insert('party_profiles', party.toMap());
+      final id = await db.insert('party_profiles', party.toMap());
+      insertedParties.add(party.copyWith(id: id));
+    }
+
+    for (final tc in SeedData.sampleTransferCases(
+      insertedVehicles,
+      insertedParties,
+      now,
+    )) {
+      await db.insert(
+        'transfer_cases',
+        tc.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
     }
   }
 }

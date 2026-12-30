@@ -9,6 +9,7 @@ import '../models/craft_request.dart';
 import '../models/project_material.dart';
 import '../models/studio_stats.dart';
 import '../models/party_profile.dart';
+import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
 import '../models/vehicle.dart';
 import '../services/craft_repository.dart';
@@ -37,6 +38,7 @@ class CraftProvider extends ChangeNotifier {
   List<CraftRequest> _requests = [];
   List<Vehicle> _vehicles = [];
   List<PartyProfile> _parties = [];
+  List<TransferCase> _transferCases = [];
 
   // O(1) lookup caches and derived memoization
   Map<int, CraftCategory> _categoryById = const {};
@@ -44,6 +46,7 @@ class CraftProvider extends ChangeNotifier {
   Map<int, CraftProject> _projectById = const {};
   Map<int, Vehicle> _vehicleById = const {};
   Map<int, PartyProfile> _partyById = const {};
+  Map<int, TransferCase> _transferById = const {};
   StudioStats? _statsCache;
   List<CraftItem>? _lowStockCache;
   List<CraftItem>? _filteredItemsCache;
@@ -75,9 +78,23 @@ class CraftProvider extends ChangeNotifier {
   List<CraftRequest> get requests => List.unmodifiable(_requests);
   List<Vehicle> get vehicles => List.unmodifiable(_vehicles);
   List<PartyProfile> get parties => List.unmodifiable(_parties);
+  List<TransferCase> get transferCases => List.unmodifiable(_transferCases);
 
   Vehicle? vehicleById(int id) => _vehicleById[id];
   PartyProfile? partyById(int id) => _partyById[id];
+  TransferCase? transferById(int id) => _transferById[id];
+
+  int get activeTransferCaseCount => _transferCases
+      .where(
+        (t) =>
+            t.status != TransferCaseStatus.completed &&
+            t.status != TransferCaseStatus.cancelled,
+      )
+      .length;
+
+  int get completedTransferCaseCount => _transferCases
+      .where((t) => t.status == TransferCaseStatus.completed)
+      .length;
 
   int get pendingRcVehicleCount =>
       _vehicles.where((v) => v.rcStatus != RcStatus.verified).length;
@@ -107,6 +124,7 @@ class CraftProvider extends ChangeNotifier {
   }
 
   int get completedCasesCount =>
+      completedTransferCaseCount +
       _requests.where((r) => r.status == RequestStatus.fulfilled).length +
       _projects.where((p) => p.status == ProjectStatus.completed).length;
 
@@ -164,6 +182,7 @@ class CraftProvider extends ChangeNotifier {
     _requests = snapshot.requests;
     _vehicles = snapshot.vehicles;
     _parties = snapshot.parties;
+    _transferCases = snapshot.transferCases;
     _rebuildCaches();
     _errorMessage = null;
     notifyListeners();
@@ -189,6 +208,10 @@ class CraftProvider extends ChangeNotifier {
     _partyById = {
       for (final p in _parties)
         if (p.id != null) p.id!: p,
+    };
+    _transferById = {
+      for (final t in _transferCases)
+        if (t.id != null) t.id!: t,
     };
     _statsCache = null;
     _lowStockCache = null;
@@ -565,6 +588,22 @@ class CraftProvider extends ChangeNotifier {
 
   Future<void> deleteParty(int partyId) async {
     await _repository.deleteParty(partyId);
+    await _reload();
+  }
+
+  Future<TransferCase> addTransferCase(TransferCase tc) async {
+    final created = await _repository.addTransferCase(tc);
+    await _reload();
+    return created;
+  }
+
+  Future<void> updateTransferCase(TransferCase tc) async {
+    await _repository.updateTransferCase(tc);
+    await _reload();
+  }
+
+  Future<void> deleteTransferCase(int id) async {
+    await _repository.deleteTransferCase(id);
     await _reload();
   }
 

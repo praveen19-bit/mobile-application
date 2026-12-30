@@ -9,6 +9,7 @@ import '../models/craft_project.dart';
 import '../models/craft_request.dart';
 import '../models/project_material.dart';
 import '../models/party_profile.dart';
+import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
 import '../models/vehicle.dart';
 import 'craft_repository.dart';
@@ -28,6 +29,7 @@ class InMemoryCraftRepository implements CraftRepository {
   List<CraftRequest> requests = [];
   List<Vehicle> vehicles = [];
   List<PartyProfile> parties = [];
+  List<TransferCase> transferCases = [];
 
   int _genId() => _nextId++;
 
@@ -58,6 +60,9 @@ class InMemoryCraftRepository implements CraftRepository {
     parties = ((data['party_profiles'] as List<Object?>?) ?? [])
         .map((e) => PartyProfile.fromMap(Map<String, Object?>.from(e! as Map)))
         .toList();
+    transferCases = ((data['transfer_cases'] as List<Object?>?) ?? [])
+        .map((e) => TransferCase.fromMap(Map<String, Object?>.from(e! as Map)))
+        .toList();
     _nextId = (data['next_id'] as num?)?.toInt() ?? _computeNextId();
   }
 
@@ -86,6 +91,9 @@ class InMemoryCraftRepository implements CraftRepository {
     }
     for (final p in parties) {
       if ((p.id ?? 0) > maxId) maxId = p.id!;
+    }
+    for (final t in transferCases) {
+      if ((t.id ?? 0) > maxId) maxId = t.id!;
     }
     return maxId + 1;
   }
@@ -146,13 +154,26 @@ class InMemoryCraftRepository implements CraftRepository {
       for (final req in SeedData.sampleRequests(createdItems, now)) {
         requests.add(req.copyWith(id: _genId()));
       }
+      final createdVehicles = <Vehicle>[];
       for (final vehicle in SeedData.sampleVehicles(now)) {
         if (!vehicles.any((v) => v.regNumber == vehicle.regNumber)) {
-          vehicles.add(vehicle.copyWith(id: _genId()));
+          final saved = vehicle.copyWith(id: _genId());
+          vehicles.add(saved);
+          createdVehicles.add(saved);
         }
       }
+      final createdParties = <PartyProfile>[];
       for (final party in SeedData.sampleParties(now)) {
-        parties.add(party.copyWith(id: _genId()));
+        final saved = party.copyWith(id: _genId());
+        parties.add(saved);
+        createdParties.add(saved);
+      }
+      for (final tc in SeedData.sampleTransferCases(
+        createdVehicles,
+        createdParties,
+        now,
+      )) {
+        transferCases.add(tc.copyWith(id: _genId()));
       }
     }
     await persist();
@@ -176,6 +197,8 @@ class InMemoryCraftRepository implements CraftRepository {
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     final sortedParties = [...parties]
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final sortedCases = [...transferCases]
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
 
     return StudioSnapshot(
       categories: sortedCategories,
@@ -186,6 +209,7 @@ class InMemoryCraftRepository implements CraftRepository {
       requests: sortedRequests,
       vehicles: sortedVehicles,
       parties: sortedParties,
+      transferCases: sortedCases,
     );
   }
 
@@ -599,6 +623,41 @@ class InMemoryCraftRepository implements CraftRepository {
   }
 
   @override
+  Future<TransferCase> addTransferCase(TransferCase transferCase) async {
+    final appId = transferCase.applicationId.trim().isEmpty
+        ? TransferCase.generateApplicationId()
+        : transferCase.applicationId.trim().toUpperCase();
+    if (transferCases.any((t) => t.applicationId == appId)) {
+      throw StateError('Application ID "$appId" already exists.');
+    }
+    final now = DateTime.now();
+    final created = transferCase.copyWith(
+      id: _genId(),
+      applicationId: appId,
+      createdAt: now,
+      updatedAt: now,
+    );
+    transferCases.add(created);
+    await persist();
+    return created;
+  }
+
+  @override
+  Future<TransferCase> updateTransferCase(TransferCase transferCase) async {
+    final idx = transferCases.indexWhere((t) => t.id == transferCase.id);
+    final updated = transferCase.copyWith(updatedAt: DateTime.now());
+    if (idx != -1) transferCases[idx] = updated;
+    await persist();
+    return updated;
+  }
+
+  @override
+  Future<void> deleteTransferCase(int transferCaseId) async {
+    transferCases.removeWhere((t) => t.id == transferCaseId);
+    await persist();
+  }
+
+  @override
   Future<void> seedSampleData() async {
     await _seed(includeSamples: true);
   }
@@ -613,6 +672,7 @@ class InMemoryCraftRepository implements CraftRepository {
     requests.clear();
     vehicles.clear();
     parties.clear();
+    transferCases.clear();
     _nextId = 1;
     await _seed(includeSamples: false);
   }
@@ -632,6 +692,7 @@ class InMemoryCraftRepository implements CraftRepository {
       'craft_requests': requests.map((r) => r.toMap()).toList(),
       'vehicles': vehicles.map((v) => v.toMap()).toList(),
       'party_profiles': parties.map((p) => p.toMap()).toList(),
+      'transfer_cases': transferCases.map((t) => t.toMap()).toList(),
     };
   }
 }
