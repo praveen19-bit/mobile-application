@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../models/party_profile.dart';
 import '../../models/transfer_case.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/craft_provider.dart';
 import '../../widgets/cockpit_card.dart';
 
@@ -106,6 +107,7 @@ class _CreateTransferCaseScreenState extends State<CreateTransferCaseScreen> {
           createdAt: now,
           updatedAt: now,
         ),
+        actorName: context.read<AuthProvider>().currentUser?.fullName ?? 'Agent',
       );
       if (mounted) Navigator.of(context).pop();
     } catch (e) {

@@ -24,9 +24,10 @@ enum TransferType {
 }
 
 enum TransferCaseStatus {
-  initiated('initiated', 'Initiated', Color(0xFF60A5FA)),
-  docsVerified('docs_verified', 'Docs Verified', Color(0xFFF59E0B)),
-  rtoSubmitted('rto_submitted', 'RTO Submitted', Color(0xFFA78BFA)),
+  initiated('initiated', 'Case Created', Color(0xFF60A5FA)),
+  docsVerified('docs_verified', 'Verification', Color(0xFFF59E0B)),
+  rtoSubmitted('rto_submitted', 'Submitted', Color(0xFFA78BFA)),
+  rtoProcessing('rto_processing', 'RTO Processing', Color(0xFF38BDF8)),
   completed('completed', 'Completed', Color(0xFF34D399)),
   cancelled('cancelled', 'Cancelled', Color(0xFFF87171));
 
@@ -36,10 +37,27 @@ enum TransferCaseStatus {
   final String label;
   final Color color;
 
+  static const List<TransferCaseStatus> pipeline = [
+    TransferCaseStatus.initiated,
+    TransferCaseStatus.docsVerified,
+    TransferCaseStatus.rtoSubmitted,
+    TransferCaseStatus.rtoProcessing,
+    TransferCaseStatus.completed,
+  ];
+
+  int get stageIndex => pipeline.indexOf(this);
+
+  TransferCaseStatus? get nextStage {
+    final idx = stageIndex;
+    if (idx < 0 || idx >= pipeline.length - 1) return null;
+    return pipeline[idx + 1];
+  }
+
   double get progress => switch (this) {
-        TransferCaseStatus.initiated => 0.2,
-        TransferCaseStatus.docsVerified => 0.5,
-        TransferCaseStatus.rtoSubmitted => 0.8,
+        TransferCaseStatus.initiated => 0.15,
+        TransferCaseStatus.docsVerified => 0.38,
+        TransferCaseStatus.rtoSubmitted => 0.60,
+        TransferCaseStatus.rtoProcessing => 0.82,
         TransferCaseStatus.completed => 1.0,
         TransferCaseStatus.cancelled => 0.0,
       };
@@ -48,6 +66,45 @@ enum TransferCaseStatus {
     return TransferCaseStatus.values.firstWhere(
       (s) => s.dbValue == value,
       orElse: () => TransferCaseStatus.initiated,
+    );
+  }
+}
+
+class TransferCaseEvent {
+  const TransferCaseEvent({
+    this.id,
+    required this.transferCaseId,
+    required this.stage,
+    required this.actorName,
+    this.note = '',
+    required this.createdAt,
+  });
+
+  final int? id;
+  final int transferCaseId;
+  final TransferCaseStatus stage;
+  final String actorName;
+  final String note;
+  final DateTime createdAt;
+
+  Map<String, Object?> toMap() => {
+        if (id != null) 'id': id,
+        'transfer_case_id': transferCaseId,
+        'stage': stage.dbValue,
+        'actor_name': actorName,
+        'note': note,
+        'created_at': createdAt.toIso8601String(),
+      };
+
+  factory TransferCaseEvent.fromMap(Map<String, Object?> map) {
+    return TransferCaseEvent(
+      id: (map['id'] as num?)?.toInt(),
+      transferCaseId: (map['transfer_case_id'] as num).toInt(),
+      stage: TransferCaseStatus.fromDb(map['stage'] as String? ?? 'initiated'),
+      actorName: map['actor_name'] as String? ?? 'System',
+      note: map['note'] as String? ?? '',
+      createdAt: DateTime.tryParse(map['created_at'] as String? ?? '') ??
+          DateTime.now(),
     );
   }
 }

@@ -24,6 +24,7 @@ class StudioSnapshot {
     required this.parties,
     required this.transferCases,
     required this.documents,
+    required this.transferEvents,
   });
 
   final List<CraftCategory> categories;
@@ -36,6 +37,7 @@ class StudioSnapshot {
   final List<PartyProfile> parties;
   final List<TransferCase> transferCases;
   final List<VaultDocument> documents;
+  final List<TransferCaseEvent> transferEvents;
 }
 
 abstract class CraftRepository {
@@ -102,8 +104,15 @@ abstract class CraftRepository {
   Future<void> deleteParty(int partyId);
 
   // Transfer cases
-  Future<TransferCase> addTransferCase(TransferCase transferCase);
-  Future<TransferCase> updateTransferCase(TransferCase transferCase);
+  Future<TransferCase> addTransferCase(
+    TransferCase transferCase, {
+    String actorName = 'System',
+  });
+  Future<TransferCase> updateTransferCase(
+    TransferCase transferCase, {
+    String actorName = 'System',
+    String stageNote = '',
+  });
   Future<void> deleteTransferCase(int transferCaseId);
 
   // Secure document vault (metadata cached separately from file bytes)

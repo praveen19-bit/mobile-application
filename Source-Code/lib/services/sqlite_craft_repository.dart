@@ -62,6 +62,7 @@ class SqliteCraftRepository implements CraftRepository {
         ],
         orderBy: 'updated_at DESC',
       ),
+      db.query('transfer_case_events', orderBy: 'created_at ASC'),
     ]);
 
     return StudioSnapshot(
@@ -75,6 +76,7 @@ class SqliteCraftRepository implements CraftRepository {
       parties: results[7].map(PartyProfile.fromMap).toList(),
       transferCases: results[8].map(TransferCase.fromMap).toList(),
       documents: results[9].map(VaultDocument.fromMap).toList(),
+      transferEvents: results[10].map(TransferCaseEvent.fromMap).toList(),
     );
   }
 
@@ -624,31 +626,77 @@ class SqliteCraftRepository implements CraftRepository {
   }
 
   @override
-  Future<TransferCase> addTransferCase(TransferCase transferCase) async {
+  Future<TransferCase> addTransferCase(
+    TransferCase transferCase, {
+    String actorName = 'System',
+  }) async {
     final db = await _db;
-    final now = DateTime.now();
-    final draft = transferCase.copyWith(
-      applicationId: transferCase.applicationId.trim().isEmpty
-          ? TransferCase.generateApplicationId(now)
-          : transferCase.applicationId.trim().toUpperCase(),
-      createdAt: now,
-      updatedAt: now,
-    );
-    final id = await db.insert('transfer_cases', draft.toMap());
-    return draft.copyWith(id: id);
+    return db.transaction((txn) async {
+      final now = DateTime.now();
+      final draft = transferCase.copyWith(
+        applicationId: transferCase.applicationId.trim().isEmpty
+            ? TransferCase.generateApplicationId(now)
+            : transferCase.applicationId.trim().toUpperCase(),
+        createdAt: now,
+        updatedAt: now,
+      );
+      final id = await txn.insert('transfer_cases', draft.toMap());
+      await txn.insert(
+        'transfer_case_events',
+        TransferCaseEvent(
+          transferCaseId: id,
+          stage: draft.status,
+          actorName: actorName,
+          note: 'Case created for ${draft.rtoOffice}',
+          createdAt: now,
+        ).toMap(),
+      );
+      return draft.copyWith(id: id);
+    });
   }
 
   @override
-  Future<TransferCase> updateTransferCase(TransferCase transferCase) async {
+  Future<TransferCase> updateTransferCase(
+    TransferCase transferCase, {
+    String actorName = 'System',
+    String stageNote = '',
+  }) async {
     final db = await _db;
-    final updated = transferCase.copyWith(updatedAt: DateTime.now());
-    await db.update(
-      'transfer_cases',
-      updated.toMap(),
-      where: 'id = ?',
-      whereArgs: [transferCase.id],
-    );
-    return updated;
+    return db.transaction((txn) async {
+      final existingRows = await txn.query(
+        'transfer_cases',
+        columns: ['status'],
+        where: 'id = ?',
+        whereArgs: [transferCase.id],
+        limit: 1,
+      );
+      final now = DateTime.now();
+      final updated = transferCase.copyWith(updatedAt: now);
+      await txn.update(
+        'transfer_cases',
+        updated.toMap(),
+        where: 'id = ?',
+        whereArgs: [transferCase.id],
+      );
+      final prevStatus = existingRows.isNotEmpty
+          ? existingRows.first['status'] as String?
+          : null;
+      if (prevStatus != updated.status.dbValue || stageNote.isNotEmpty) {
+        await txn.insert(
+          'transfer_case_events',
+          TransferCaseEvent(
+            transferCaseId: updated.id!,
+            stage: updated.status,
+            actorName: actorName,
+            note: stageNote.isNotEmpty
+                ? stageNote
+                : 'Stage updated to ${updated.status.label}',
+            createdAt: now,
+          ).toMap(),
+        );
+      }
+      return updated;
+    });
   }
 
   @override
@@ -722,6 +770,7 @@ class SqliteCraftRepository implements CraftRepository {
     final db = await _db;
     await db.transaction((txn) async {
       await txn.delete('vault_documents');
+      await txn.delete('transfer_case_events');
       await txn.delete('transfer_cases');
       await txn.delete('party_profiles');
       await txn.delete('vehicles');

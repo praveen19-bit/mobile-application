@@ -33,6 +33,7 @@ class InMemoryCraftRepository implements CraftRepository {
   List<PartyProfile> parties = [];
   List<TransferCase> transferCases = [];
   List<VaultDocument> documents = [];
+  List<TransferCaseEvent> transferEvents = [];
   final Map<int, Uint8List> _docBytes = {};
 
   int _genId() => _nextId++;
@@ -69,6 +70,9 @@ class InMemoryCraftRepository implements CraftRepository {
         .toList();
     documents = ((data['vault_documents'] as List<Object?>?) ?? [])
         .map((e) => VaultDocument.fromMap(Map<String, Object?>.from(e! as Map)))
+        .toList();
+    transferEvents = ((data['transfer_case_events'] as List<Object?>?) ?? [])
+        .map((e) => TransferCaseEvent.fromMap(Map<String, Object?>.from(e! as Map)))
         .toList();
     _nextId = (data['next_id'] as num?)?.toInt() ?? _computeNextId();
   }
@@ -183,7 +187,28 @@ class InMemoryCraftRepository implements CraftRepository {
         createdParties,
         now,
       )) {
-        transferCases.add(tc.copyWith(id: _genId()));
+        final id = _genId();
+        transferCases.add(tc.copyWith(id: id));
+        transferEvents.add(
+          TransferCaseEvent(
+            id: _genId(),
+            transferCaseId: id,
+            stage: TransferCaseStatus.initiated,
+            actorName: 'Devon Brooks',
+            note: 'Application ${tc.applicationId} created for ${tc.rtoOffice}',
+            createdAt: tc.createdAt,
+          ),
+        );
+        transferEvents.add(
+          TransferCaseEvent(
+            id: _genId(),
+            transferCaseId: id,
+            stage: TransferCaseStatus.docsVerified,
+            actorName: 'Devon Brooks',
+            note: 'RC, Form 29 & Form 30 checked and verified',
+            createdAt: tc.updatedAt,
+          ),
+        );
       }
       for (final doc in SeedData.sampleVaultDocuments(now)) {
         documents.add(doc.copyWith(id: _genId()));
@@ -214,6 +239,8 @@ class InMemoryCraftRepository implements CraftRepository {
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     final sortedDocs = [...documents]
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final sortedEvents = [...transferEvents]
+      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
 
     return StudioSnapshot(
       categories: sortedCategories,
@@ -226,6 +253,7 @@ class InMemoryCraftRepository implements CraftRepository {
       parties: sortedParties,
       transferCases: sortedCases,
       documents: sortedDocs,
+      transferEvents: sortedEvents,
     );
   }
 
@@ -639,7 +667,10 @@ class InMemoryCraftRepository implements CraftRepository {
   }
 
   @override
-  Future<TransferCase> addTransferCase(TransferCase transferCase) async {
+  Future<TransferCase> addTransferCase(
+    TransferCase transferCase, {
+    String actorName = 'System',
+  }) async {
     final appId = transferCase.applicationId.trim().isEmpty
         ? TransferCase.generateApplicationId()
         : transferCase.applicationId.trim().toUpperCase();
@@ -654,15 +685,45 @@ class InMemoryCraftRepository implements CraftRepository {
       updatedAt: now,
     );
     transferCases.add(created);
+    transferEvents.add(
+      TransferCaseEvent(
+        id: _genId(),
+        transferCaseId: created.id!,
+        stage: created.status,
+        actorName: actorName,
+        note: 'Case created for ${created.rtoOffice}',
+        createdAt: now,
+      ),
+    );
     await persist();
     return created;
   }
 
   @override
-  Future<TransferCase> updateTransferCase(TransferCase transferCase) async {
+  Future<TransferCase> updateTransferCase(
+    TransferCase transferCase, {
+    String actorName = 'System',
+    String stageNote = '',
+  }) async {
     final idx = transferCases.indexWhere((t) => t.id == transferCase.id);
-    final updated = transferCase.copyWith(updatedAt: DateTime.now());
+    final now = DateTime.now();
+    final updated = transferCase.copyWith(updatedAt: now);
+    final prevStatus = idx != -1 ? transferCases[idx].status : null;
     if (idx != -1) transferCases[idx] = updated;
+    if (prevStatus != updated.status || stageNote.isNotEmpty) {
+      transferEvents.add(
+        TransferCaseEvent(
+          id: _genId(),
+          transferCaseId: updated.id!,
+          stage: updated.status,
+          actorName: actorName,
+          note: stageNote.isNotEmpty
+              ? stageNote
+              : 'Stage updated to ${updated.status.label}',
+          createdAt: now,
+        ),
+      );
+    }
     await persist();
     return updated;
   }
@@ -670,6 +731,7 @@ class InMemoryCraftRepository implements CraftRepository {
   @override
   Future<void> deleteTransferCase(int transferCaseId) async {
     transferCases.removeWhere((t) => t.id == transferCaseId);
+    transferEvents.removeWhere((e) => e.transferCaseId == transferCaseId);
     await persist();
   }
 
@@ -728,6 +790,7 @@ class InMemoryCraftRepository implements CraftRepository {
     vehicles.clear();
     parties.clear();
     transferCases.clear();
+    transferEvents.clear();
     documents.clear();
     _docBytes.clear();
     _nextId = 1;
@@ -751,6 +814,7 @@ class InMemoryCraftRepository implements CraftRepository {
       'party_profiles': parties.map((p) => p.toMap()).toList(),
       'transfer_cases': transferCases.map((t) => t.toMap()).toList(),
       'vault_documents': documents.map((d) => d.toMetadataMap()).toList(),
+      'transfer_case_events': transferEvents.map((e) => e.toMap()).toList(),
     };
   }
 }

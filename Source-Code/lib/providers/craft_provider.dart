@@ -43,6 +43,7 @@ class CraftProvider extends ChangeNotifier {
   List<PartyProfile> _parties = [];
   List<TransferCase> _transferCases = [];
   List<VaultDocument> _documents = [];
+  List<TransferCaseEvent> _transferEvents = [];
 
   // O(1) lookup caches and derived memoization
   Map<int, CraftCategory> _categoryById = const {};
@@ -85,6 +86,12 @@ class CraftProvider extends ChangeNotifier {
   List<PartyProfile> get parties => List.unmodifiable(_parties);
   List<TransferCase> get transferCases => List.unmodifiable(_transferCases);
   List<VaultDocument> get documents => List.unmodifiable(_documents);
+
+  List<TransferCaseEvent> eventsForTransferCase(int transferCaseId) {
+    return _transferEvents
+        .where((e) => e.transferCaseId == transferCaseId)
+        .toList(growable: false);
+  }
 
   Vehicle? vehicleById(int id) => _vehicleById[id];
   PartyProfile? partyById(int id) => _partyById[id];
@@ -191,6 +198,7 @@ class CraftProvider extends ChangeNotifier {
     _parties = snapshot.parties;
     _transferCases = snapshot.transferCases;
     _documents = snapshot.documents;
+    _transferEvents = snapshot.transferEvents;
     _rebuildCaches();
     _errorMessage = null;
     notifyListeners();
@@ -603,14 +611,25 @@ class CraftProvider extends ChangeNotifier {
     await _reload();
   }
 
-  Future<TransferCase> addTransferCase(TransferCase tc) async {
-    final created = await _repository.addTransferCase(tc);
+  Future<TransferCase> addTransferCase(
+    TransferCase tc, {
+    String actorName = 'System',
+  }) async {
+    final created = await _repository.addTransferCase(tc, actorName: actorName);
     await _reload();
     return created;
   }
 
-  Future<void> updateTransferCase(TransferCase tc) async {
-    await _repository.updateTransferCase(tc);
+  Future<void> updateTransferCase(
+    TransferCase tc, {
+    String actorName = 'System',
+    String stageNote = '',
+  }) async {
+    await _repository.updateTransferCase(
+      tc,
+      actorName: actorName,
+      stageNote: stageNote,
+    );
     await _reload();
   }
 

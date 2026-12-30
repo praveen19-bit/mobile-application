@@ -14,7 +14,7 @@ class DatabaseHelper {
 
   static final DatabaseHelper instance = DatabaseHelper._();
   static const String _dbName = 'used_craft_track.db';
-  static const int _dbVersion = 7;
+  static const int _dbVersion = 8;
 
   Database? _database;
 
@@ -63,7 +63,27 @@ class DatabaseHelper {
         if (oldVersion < 7) {
           await _createVaultTable(db);
         }
+        if (oldVersion < 8) {
+          await _createTransferEventsTable(db);
+        }
       },
+    );
+  }
+
+  Future<void> _createTransferEventsTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS transfer_case_events (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        transfer_case_id INTEGER NOT NULL,
+        stage TEXT NOT NULL,
+        actor_name TEXT NOT NULL DEFAULT 'System',
+        note TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        FOREIGN KEY (transfer_case_id) REFERENCES transfer_cases(id) ON DELETE CASCADE
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_transfer_events_case ON transfer_case_events(transfer_case_id, created_at DESC)',
     );
   }
 
@@ -278,6 +298,7 @@ class DatabaseHelper {
     await _createPartiesTable(db);
     await _createTransferCasesTable(db);
     await _createVaultTable(db);
+    await _createTransferEventsTable(db);
   }
 
   Future<void> seedDefaults(DatabaseExecutor db, {required bool includeSamples}) async {
@@ -345,11 +366,33 @@ class DatabaseHelper {
       insertedParties,
       now,
     )) {
-      await db.insert(
+      final id = await db.insert(
         'transfer_cases',
         tc.toMap(),
         conflictAlgorithm: ConflictAlgorithm.ignore,
       );
+      if (id > 0) {
+        await db.insert(
+          'transfer_case_events',
+          TransferCaseEvent(
+            transferCaseId: id,
+            stage: TransferCaseStatus.initiated,
+            actorName: 'Devon Brooks',
+            note: 'Application ${tc.applicationId} created for ${tc.rtoOffice}',
+            createdAt: tc.createdAt,
+          ).toMap(),
+        );
+        await db.insert(
+          'transfer_case_events',
+          TransferCaseEvent(
+            transferCaseId: id,
+            stage: TransferCaseStatus.docsVerified,
+            actorName: 'Devon Brooks',
+            note: 'RC, Form 29 & Form 30 checked and verified',
+            createdAt: tc.updatedAt,
+          ).toMap(),
+        );
+      }
     }
 
     for (final doc in SeedData.sampleVaultDocuments(now)) {

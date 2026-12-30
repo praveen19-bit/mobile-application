@@ -189,6 +189,30 @@ void main() {
       );
       expect(tc.applicationId, 'UCT-2026-55555');
 
+      await repo.updateTransferCase(
+        tc.copyWith(status: TransferCaseStatus.docsVerified),
+        actorName: 'Agent A',
+        stageNote: 'Docs checked',
+      );
+      await repo.updateTransferCase(
+        tc.copyWith(status: TransferCaseStatus.rtoSubmitted),
+        actorName: 'Agent A',
+      );
+      await repo.updateTransferCase(
+        tc.copyWith(status: TransferCaseStatus.rtoProcessing),
+        actorName: 'RTO Desk',
+      );
+      await repo.updateTransferCase(
+        tc.copyWith(status: TransferCaseStatus.completed),
+        actorName: 'Admin',
+        stageNote: 'RC issued',
+      );
+      final snap = await repo.loadAll();
+      final events =
+          snap.transferEvents.where((e) => e.transferCaseId == tc.id).toList();
+      expect(events.length, 5);
+      expect(events.last.stage, TransferCaseStatus.completed);
+
       expect(
         () => repo.addTransferCase(tc.copyWith(id: null)),
         throwsA(isA<StateError>()),

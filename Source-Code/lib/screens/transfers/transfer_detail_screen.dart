@@ -11,9 +11,11 @@ import '../../core/utils/formatters.dart';
 import '../../models/transfer_case.dart';
 import '../../models/vault_document.dart';
 import '../../models/vehicle.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/craft_provider.dart';
 import '../../services/document_checklist_service.dart';
 import '../../services/rto_form_generator.dart';
+import '../../widgets/case_lifecycle_timeline.dart';
 import '../../widgets/cockpit_card.dart';
 import '../../widgets/confirm_dialog.dart';
 import 'required_docs_screen.dart';
@@ -22,6 +24,47 @@ class TransferDetailScreen extends StatelessWidget {
   const TransferDetailScreen({super.key, required this.transferId});
 
   final int transferId;
+
+  Future<void> _advanceStage(
+    BuildContext context, {
+    required CraftProvider provider,
+    required TransferCase tc,
+    required TransferCaseStatus nextStage,
+  }) async {
+    final noteController = TextEditingController();
+    final confirmedNote = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Move to ${nextStage.label}?'),
+        content: TextField(
+          controller: noteController,
+          maxLines: 2,
+          decoration: InputDecoration(
+            labelText: 'Stage note (optional)',
+            hintText: 'e.g. Verified at counter / Token #A42',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(noteController.text.trim()),
+            child: const Text('Update stage'),
+          ),
+        ],
+      ),
+    );
+    noteController.dispose();
+    if (confirmedNote == null || !context.mounted) return;
+    final actor = context.read<AuthProvider>().currentUser?.fullName ?? 'Agent';
+    await provider.updateTransferCase(
+      tc.copyWith(status: nextStage),
+      actorName: actor,
+      stageNote: confirmedNote,
+    );
+  }
 
   Future<void> _generateAndSavePdf(
     BuildContext context, {
@@ -116,6 +159,10 @@ class TransferDetailScreen extends StatelessWidget {
       transferCase: tc,
       vaultDocuments: provider.documents,
     );
+    final events = provider.eventsForTransferCase(tc.id!);
+    final nextStage = tc.status.nextStage;
+    final actorName =
+        context.read<AuthProvider>().currentUser?.fullName ?? 'Agent';
 
     return Scaffold(
       appBar: AppBar(
@@ -194,13 +241,36 @@ class TransferDetailScreen extends StatelessWidget {
                     return ChoiceChip(
                       label: Text(s.label),
                       selected: tc.status == s,
-                      onSelected: (_) =>
-                          provider.updateTransferCase(tc.copyWith(status: s)),
+                      onSelected: (_) => provider.updateTransferCase(
+                        tc.copyWith(status: s),
+                        actorName: actorName,
+                      ),
                     );
                   }).toList(),
                 ),
+                if (nextStage != null) ...[
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: () => _advanceStage(
+                        context,
+                        provider: provider,
+                        tc: tc,
+                        nextStage: nextStage,
+                      ),
+                      icon: const Icon(Icons.arrow_forward),
+                      label: Text('Advance to ${nextStage.label}'),
+                    ),
+                  ),
+                ],
               ],
             ),
+          ),
+          const SizedBox(height: 14),
+          CaseLifecycleTimeline(
+            currentStatus: tc.status,
+            events: events,
           ),
           const SizedBox(height: 14),
           CockpitCard(
