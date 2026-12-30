@@ -4,6 +4,7 @@ import '../models/craft_item.dart';
 import '../models/craft_project.dart';
 import '../models/craft_request.dart';
 import '../models/party_profile.dart';
+import '../models/payment_transaction.dart';
 import '../models/project_material.dart';
 import '../models/rto_appointment.dart';
 import '../models/transfer_case.dart';
@@ -483,6 +484,42 @@ abstract final class SeedData {
         counterNote: 'Counter 3 · Ownership Transfer Desk',
         createdAt: now.subtract(const Duration(hours: 5)),
         updatedAt: now.subtract(const Duration(hours: 5)),
+      ),
+    ];
+  }
+
+  static List<PaymentTransaction> samplePayments(DateTime now) {
+    return [
+      PaymentTransaction(
+        orderId: 'order_sampleRzp001',
+        paymentId: 'pay_sampleRzp001',
+        receiptNumber: 'RCPT-${now.year}-10421',
+        applicationId: 'UCT-${now.year}-40812',
+        customerName: 'Maya Patel',
+        serviceLabel: 'Ownership Transfer & RTO Filing',
+        amountInr: 2500,
+        method: PaymentMethod.upi,
+        status: PaymentStatus.paid,
+        isTestMode: true,
+        createdAt: now.subtract(const Duration(days: 2)),
+        updatedAt: now.subtract(const Duration(days: 2)),
+      ),
+      PaymentTransaction(
+        orderId: 'order_sampleRzp002',
+        paymentId: 'pay_sampleRzp002',
+        receiptNumber: 'RCPT-${now.year}-10422',
+        applicationId: 'TN37CX4521',
+        customerName: 'Maya Patel',
+        serviceLabel: 'Document Verification & Courier',
+        amountInr: 800,
+        refundedAmountInr: 300,
+        method: PaymentMethod.card,
+        status: PaymentStatus.partiallyRefunded,
+        refundId: 'rfnd_sampleRzp002',
+        refundReason: 'Pickup waived (self-drop at RTO)',
+        isTestMode: true,
+        createdAt: now.subtract(const Duration(days: 5)),
+        updatedAt: now.subtract(const Duration(days: 3)),
       ),
     ];
   }

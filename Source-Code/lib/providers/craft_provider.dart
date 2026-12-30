@@ -11,6 +11,7 @@ import '../models/craft_request.dart';
 import '../models/project_material.dart';
 import '../models/studio_stats.dart';
 import '../models/party_profile.dart';
+import '../models/payment_transaction.dart';
 import '../models/rto_appointment.dart';
 import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
@@ -46,6 +47,7 @@ class CraftProvider extends ChangeNotifier {
   List<VaultDocument> _documents = [];
   List<TransferCaseEvent> _transferEvents = [];
   List<RtoAppointment> _appointments = [];
+  List<PaymentTransaction> _payments = [];
 
   // O(1) lookup caches and derived memoization
   Map<int, CraftCategory> _categoryById = const {};
@@ -89,6 +91,14 @@ class CraftProvider extends ChangeNotifier {
   List<TransferCase> get transferCases => List.unmodifiable(_transferCases);
   List<VaultDocument> get documents => List.unmodifiable(_documents);
   List<RtoAppointment> get appointments => List.unmodifiable(_appointments);
+  List<PaymentTransaction> get payments => List.unmodifiable(_payments);
+
+  double get totalCollectedInr => _payments
+      .where((p) => p.status != PaymentStatus.failed && p.status != PaymentStatus.pending)
+      .fold(0.0, (sum, p) => sum + p.amountInr);
+
+  double get totalRefundedInr =>
+      _payments.fold(0.0, (sum, p) => sum + p.refundedAmountInr);
 
   List<RtoAppointment> get upcomingAppointments =>
       _appointments.where((a) => a.isActive).toList(growable: false);
@@ -206,6 +216,7 @@ class CraftProvider extends ChangeNotifier {
     _documents = snapshot.documents;
     _transferEvents = snapshot.transferEvents;
     _appointments = snapshot.appointments;
+    _payments = snapshot.payments;
     _rebuildCaches();
     _errorMessage = null;
     notifyListeners();
@@ -707,6 +718,17 @@ class CraftProvider extends ChangeNotifier {
         reminderEnabled: false,
       ),
     );
+    await _reload();
+  }
+
+  Future<PaymentTransaction> addPayment(PaymentTransaction payment) async {
+    final created = await _repository.addPayment(payment);
+    await _reload();
+    return created;
+  }
+
+  Future<void> updatePayment(PaymentTransaction payment) async {
+    await _repository.updatePayment(payment);
     await _reload();
   }
 

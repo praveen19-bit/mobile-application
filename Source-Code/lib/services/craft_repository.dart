@@ -6,6 +6,7 @@ import '../models/craft_project.dart';
 import '../models/craft_request.dart';
 import '../models/project_material.dart';
 import '../models/party_profile.dart';
+import '../models/payment_transaction.dart';
 import '../models/rto_appointment.dart';
 import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
@@ -27,6 +28,7 @@ class StudioSnapshot {
     required this.documents,
     required this.transferEvents,
     required this.appointments,
+    required this.payments,
   });
 
   final List<CraftCategory> categories;
@@ -41,6 +43,7 @@ class StudioSnapshot {
   final List<VaultDocument> documents;
   final List<TransferCaseEvent> transferEvents;
   final List<RtoAppointment> appointments;
+  final List<PaymentTransaction> payments;
 }
 
 abstract class CraftRepository {
@@ -128,6 +131,10 @@ abstract class CraftRepository {
   Future<RtoAppointment> addAppointment(RtoAppointment appointment);
   Future<RtoAppointment> updateAppointment(RtoAppointment appointment);
   Future<void> deleteAppointment(int appointmentId);
+
+  // Payments, receipts & refunds (Razorpay)
+  Future<PaymentTransaction> addPayment(PaymentTransaction payment);
+  Future<PaymentTransaction> updatePayment(PaymentTransaction payment);
 
   // Maintenance & backup
   Future<void> seedSampleData();

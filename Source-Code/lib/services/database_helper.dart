@@ -4,6 +4,7 @@ import 'package:sqflite/sqflite.dart';
 import '../models/craft_item.dart';
 import '../models/craft_project.dart';
 import '../models/party_profile.dart';
+import '../models/payment_transaction.dart';
 import '../models/rto_appointment.dart';
 import '../models/transfer_case.dart';
 import '../models/vault_document.dart';
@@ -15,7 +16,7 @@ class DatabaseHelper {
 
   static final DatabaseHelper instance = DatabaseHelper._();
   static const String _dbName = 'used_craft_track.db';
-  static const int _dbVersion = 9;
+  static const int _dbVersion = 10;
 
   Database? _database;
 
@@ -70,7 +71,38 @@ class DatabaseHelper {
         if (oldVersion < 9) {
           await _createAppointmentsTable(db);
         }
+        if (oldVersion < 10) {
+          await _createPaymentsTable(db);
+        }
       },
+    );
+  }
+
+  Future<void> _createPaymentsTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS payment_transactions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        order_id TEXT NOT NULL,
+        payment_id TEXT NOT NULL,
+        receipt_number TEXT NOT NULL UNIQUE,
+        transfer_case_id INTEGER,
+        application_id TEXT NOT NULL,
+        customer_name TEXT NOT NULL,
+        service_label TEXT NOT NULL,
+        amount_inr REAL NOT NULL,
+        refunded_amount_inr REAL NOT NULL DEFAULT 0,
+        currency TEXT NOT NULL DEFAULT 'INR',
+        method TEXT NOT NULL DEFAULT 'upi',
+        status TEXT NOT NULL DEFAULT 'paid',
+        refund_id TEXT NOT NULL DEFAULT '',
+        refund_reason TEXT NOT NULL DEFAULT '',
+        is_test_mode INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_payments_status ON payment_transactions(status, created_at DESC)',
     );
   }
 
@@ -329,6 +361,7 @@ class DatabaseHelper {
     await _createVaultTable(db);
     await _createTransferEventsTable(db);
     await _createAppointmentsTable(db);
+    await _createPaymentsTable(db);
   }
 
   Future<void> seedDefaults(DatabaseExecutor db, {required bool includeSamples}) async {
@@ -431,6 +464,14 @@ class DatabaseHelper {
 
     for (final appt in SeedData.sampleAppointments(now)) {
       await db.insert('rto_appointments', appt.toMap());
+    }
+
+    for (final txn in SeedData.samplePayments(now)) {
+      await db.insert(
+        'payment_transactions',
+        txn.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
     }
   }
 }

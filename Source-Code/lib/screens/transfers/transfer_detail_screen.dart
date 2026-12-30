@@ -18,6 +18,7 @@ import '../../services/rto_form_generator.dart';
 import '../../widgets/case_lifecycle_timeline.dart';
 import '../../widgets/cockpit_card.dart';
 import '../../widgets/confirm_dialog.dart';
+import '../payments/checkout_screen.dart';
 import '../rto/schedule_visit_screen.dart';
 import 'required_docs_screen.dart';
 
@@ -266,16 +267,30 @@ class TransferDetailScreen extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: () => CraftRoute.push<void>(
-                      context,
-                      ScheduleVisitScreen(initialCase: tc),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => CraftRoute.push<void>(
+                          context,
+                          ScheduleVisitScreen(initialCase: tc),
+                        ),
+                        icon: const Icon(Icons.event_available_outlined, size: 17),
+                        label: const Text('RTO visit'),
+                      ),
                     ),
-                    icon: const Icon(Icons.event_available_outlined, size: 18),
-                    label: const Text('Schedule RTO visit'),
-                  ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => CraftRoute.push<void>(
+                          context,
+                          CheckoutScreen(initialCase: tc),
+                        ),
+                        icon: const Icon(Icons.payment, size: 17),
+                        label: const Text('Pay fee'),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

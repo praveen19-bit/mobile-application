@@ -10,6 +10,7 @@ import '../models/craft_project.dart';
 import '../models/craft_request.dart';
 import '../models/project_material.dart';
 import '../models/party_profile.dart';
+import '../models/payment_transaction.dart';
 import '../models/rto_appointment.dart';
 import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
@@ -65,6 +66,7 @@ class SqliteCraftRepository implements CraftRepository {
       ),
       db.query('transfer_case_events', orderBy: 'created_at ASC'),
       db.query('rto_appointments', orderBy: 'visit_date ASC'),
+      db.query('payment_transactions', orderBy: 'created_at DESC'),
     ]);
 
     return StudioSnapshot(
@@ -80,6 +82,7 @@ class SqliteCraftRepository implements CraftRepository {
       documents: results[9].map(VaultDocument.fromMap).toList(),
       transferEvents: results[10].map(TransferCaseEvent.fromMap).toList(),
       appointments: results[11].map(RtoAppointment.fromMap).toList(),
+      payments: results[12].map(PaymentTransaction.fromMap).toList(),
     );
   }
 
@@ -789,6 +792,28 @@ class SqliteCraftRepository implements CraftRepository {
   }
 
   @override
+  Future<PaymentTransaction> addPayment(PaymentTransaction payment) async {
+    final db = await _db;
+    final now = DateTime.now();
+    final draft = payment.copyWith(createdAt: now, updatedAt: now);
+    final id = await db.insert('payment_transactions', draft.toMap());
+    return draft.copyWith(id: id);
+  }
+
+  @override
+  Future<PaymentTransaction> updatePayment(PaymentTransaction payment) async {
+    final db = await _db;
+    final updated = payment.copyWith(updatedAt: DateTime.now());
+    await db.update(
+      'payment_transactions',
+      updated.toMap(),
+      where: 'id = ?',
+      whereArgs: [payment.id],
+    );
+    return updated;
+  }
+
+  @override
   Future<void> seedSampleData() async {
     final db = await _db;
     await db.transaction((txn) async {
@@ -800,6 +825,7 @@ class SqliteCraftRepository implements CraftRepository {
   Future<void> clearAllData() async {
     final db = await _db;
     await db.transaction((txn) async {
+      await txn.delete('payment_transactions');
       await txn.delete('rto_appointments');
       await txn.delete('vault_documents');
       await txn.delete('transfer_case_events');
@@ -834,6 +860,7 @@ class SqliteCraftRepository implements CraftRepository {
       'transfer_cases': snap.transferCases.map((t) => t.toMap()).toList(),
       'vault_documents': snap.documents.map((d) => d.toMetadataMap()).toList(),
       'rto_appointments': snap.appointments.map((a) => a.toMap()).toList(),
+      'payment_transactions': snap.payments.map((p) => p.toMap()).toList(),
     };
   }
 }

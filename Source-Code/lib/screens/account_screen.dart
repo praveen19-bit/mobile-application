@@ -11,6 +11,7 @@ import 'activity_screen.dart';
 import 'admin/user_management_screen.dart';
 import 'auth/profile_setup_screen.dart';
 import 'parties/parties_screen.dart';
+import 'payments/payments_screen.dart';
 import 'rto/rto_appointments_screen.dart';
 import 'settings_screen.dart';
 import 'transfers/required_docs_screen.dart';
@@ -136,6 +137,17 @@ class AccountScreen extends StatelessWidget {
                   onTap: () => CraftRoute.push<void>(
                     context,
                     const VehiclesScreen(),
+                  ),
+                ),
+                const Divider(height: 1, indent: 56),
+                ListTile(
+                  leading: const Icon(Icons.payments_outlined),
+                  title: const Text('Payments & receipts (Razorpay)'),
+                  subtitle: const Text('Service fees, PDF receipts, refunds & history'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => CraftRoute.push<void>(
+                    context,
+                    const PaymentsScreen(),
                   ),
                 ),
                 const Divider(height: 1, indent: 56),
