@@ -4,6 +4,7 @@ import '../models/craft_project.dart';
 import '../models/craft_request.dart';
 import '../models/project_material.dart';
 import '../models/usage_log.dart';
+import '../models/vehicle.dart';
 import '../core/constants/craft_constants.dart';
 
 class StudioSnapshot {
@@ -14,6 +15,7 @@ class StudioSnapshot {
     required this.projectMaterials,
     required this.usageLogs,
     required this.requests,
+    required this.vehicles,
   });
 
   final List<CraftCategory> categories;
@@ -22,6 +24,7 @@ class StudioSnapshot {
   final List<ProjectMaterial> projectMaterials;
   final List<UsageLog> usageLogs;
   final List<CraftRequest> requests;
+  final List<Vehicle> vehicles;
 }
 
 abstract class CraftRepository {
@@ -76,6 +79,11 @@ abstract class CraftRepository {
     required bool verified,
     String? missingDocs,
   });
+
+  // Registered vehicles & RC identification
+  Future<Vehicle> addVehicle(Vehicle vehicle);
+  Future<Vehicle> updateVehicle(Vehicle vehicle);
+  Future<void> deleteVehicle(int vehicleId);
 
   // Maintenance & backup
   Future<void> seedSampleData();

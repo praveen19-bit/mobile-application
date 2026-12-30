@@ -7,6 +7,7 @@ import '../models/craft_project.dart';
 import '../models/craft_request.dart';
 import '../models/project_material.dart';
 import '../models/usage_log.dart';
+import '../models/vehicle.dart';
 import 'craft_repository.dart';
 import 'database_helper.dart';
 
@@ -32,6 +33,7 @@ class SqliteCraftRepository implements CraftRepository {
     final linkRows = await db.query('project_materials', orderBy: 'added_at DESC');
     final logRows = await db.query('usage_logs', orderBy: 'created_at DESC', limit: 300);
     final reqRows = await db.query('craft_requests', orderBy: 'updated_at DESC');
+    final vehicleRows = await db.query('vehicles', orderBy: 'updated_at DESC');
 
     return StudioSnapshot(
       categories: catRows.map(CraftCategory.fromMap).toList(),
@@ -40,6 +42,7 @@ class SqliteCraftRepository implements CraftRepository {
       projectMaterials: linkRows.map(ProjectMaterial.fromMap).toList(),
       usageLogs: logRows.map(UsageLog.fromMap).toList(),
       requests: reqRows.map(CraftRequest.fromMap).toList(),
+      vehicles: vehicleRows.map(Vehicle.fromMap).toList(),
     );
   }
 
@@ -513,6 +516,47 @@ class SqliteCraftRepository implements CraftRepository {
   }
 
   @override
+  Future<Vehicle> addVehicle(Vehicle vehicle) async {
+    final db = await _db;
+    final now = DateTime.now();
+    final draft = vehicle.copyWith(
+      regNumber: vehicle.regNumber.trim().toUpperCase(),
+      rcNumber: vehicle.rcNumber.trim().toUpperCase(),
+      chassisNumber: vehicle.chassisNumber.trim().toUpperCase(),
+      engineNumber: vehicle.engineNumber.trim().toUpperCase(),
+      createdAt: now,
+      updatedAt: now,
+    );
+    final id = await db.insert('vehicles', draft.toMap());
+    return draft.copyWith(id: id);
+  }
+
+  @override
+  Future<Vehicle> updateVehicle(Vehicle vehicle) async {
+    final db = await _db;
+    final updated = vehicle.copyWith(
+      regNumber: vehicle.regNumber.trim().toUpperCase(),
+      rcNumber: vehicle.rcNumber.trim().toUpperCase(),
+      chassisNumber: vehicle.chassisNumber.trim().toUpperCase(),
+      engineNumber: vehicle.engineNumber.trim().toUpperCase(),
+      updatedAt: DateTime.now(),
+    );
+    await db.update(
+      'vehicles',
+      updated.toMap(),
+      where: 'id = ?',
+      whereArgs: [vehicle.id],
+    );
+    return updated;
+  }
+
+  @override
+  Future<void> deleteVehicle(int vehicleId) async {
+    final db = await _db;
+    await db.delete('vehicles', where: 'id = ?', whereArgs: [vehicleId]);
+  }
+
+  @override
   Future<void> seedSampleData() async {
     final db = await _db;
     await db.transaction((txn) async {
@@ -524,6 +568,7 @@ class SqliteCraftRepository implements CraftRepository {
   Future<void> clearAllData() async {
     final db = await _db;
     await db.transaction((txn) async {
+      await txn.delete('vehicles');
       await txn.delete('craft_requests');
       await txn.delete('usage_logs');
       await txn.delete('project_materials');
@@ -547,6 +592,7 @@ class SqliteCraftRepository implements CraftRepository {
       'project_materials': snap.projectMaterials.map((m) => m.toMap()).toList(),
       'usage_logs': snap.usageLogs.map((l) => l.toMap()).toList(),
       'craft_requests': snap.requests.map((r) => r.toMap()).toList(),
+      'vehicles': snap.vehicles.map((v) => v.toMap()).toList(),
     };
   }
 }

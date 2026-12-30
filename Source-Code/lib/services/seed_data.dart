@@ -5,6 +5,7 @@ import '../models/craft_project.dart';
 import '../models/craft_request.dart';
 import '../models/project_material.dart';
 import '../models/usage_log.dart';
+import '../models/vehicle.dart';
 
 abstract final class SeedData {
   static List<CraftCategory> defaultCategories() {
@@ -285,6 +286,68 @@ abstract final class SeedData {
         note: 'All transfer documents verified and completed.',
         createdAt: now.subtract(const Duration(days: 4)),
         updatedAt: now.subtract(const Duration(days: 2)),
+      ),
+    ];
+  }
+
+  static List<Vehicle> sampleVehicles(DateTime now) {
+    return [
+      Vehicle(
+        type: VehicleType.twoWheeler,
+        regNumber: 'TN37CX4521',
+        make: 'Honda',
+        model: 'Activa 6G',
+        year: 2022,
+        rcNumber: 'RC-TN37-2022-88412',
+        chassisNumber: 'ME4JF507KNT123456',
+        engineNumber: 'JF50ET9876543',
+        fuelType: FuelType.petrol,
+        ownerName: 'Maya Patel',
+        ownerPhone: '+15550101001',
+        rcExpiryDate: now.add(const Duration(days: 365 * 11)),
+        insuranceExpiryDate: now.add(const Duration(days: 140)),
+        rcStatus: RcStatus.verified,
+        notes: 'Single owner scooter, Form 29 & 30 ready.',
+        createdAt: now.subtract(const Duration(days: 8)),
+        updatedAt: now.subtract(const Duration(days: 1)),
+      ),
+      Vehicle(
+        type: VehicleType.car,
+        regNumber: 'MH12AB9044',
+        make: 'Hyundai',
+        model: 'i20 Sportz',
+        year: 2021,
+        rcNumber: 'RC-MH12-2021-44109',
+        chassisNumber: 'MALBM51BLMM234567',
+        engineNumber: 'G4LAEM4567890',
+        fuelType: FuelType.petrol,
+        ownerName: 'Rohan Mehta',
+        ownerPhone: '+15550102200',
+        rcExpiryDate: now.add(const Duration(days: 365 * 10)),
+        insuranceExpiryDate: now.add(const Duration(days: 22)),
+        rcStatus: RcStatus.pending,
+        notes: 'Awaiting original NOC & buyer ID verification.',
+        createdAt: now.subtract(const Duration(days: 5)),
+        updatedAt: now.subtract(const Duration(hours: 6)),
+      ),
+      Vehicle(
+        type: VehicleType.commercial,
+        regNumber: 'KA01AG7712',
+        make: 'Tata',
+        model: 'Ace Gold',
+        year: 2020,
+        rcNumber: 'RC-KA01-2020-33918',
+        chassisNumber: 'MAT445123KPG67890',
+        engineNumber: '275IDI0698765',
+        fuelType: FuelType.diesel,
+        ownerName: 'Apex Craft Logistics',
+        ownerPhone: '+15550103300',
+        rcExpiryDate: now.add(const Duration(days: 18)),
+        insuranceExpiryDate: now.add(const Duration(days: 90)),
+        rcStatus: RcStatus.pending,
+        notes: 'Commercial fitness certificate renewal due soon.',
+        createdAt: now.subtract(const Duration(days: 3)),
+        updatedAt: now.subtract(const Duration(hours: 2)),
       ),
     ];
   }

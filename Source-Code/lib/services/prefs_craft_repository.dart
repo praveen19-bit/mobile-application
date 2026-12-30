@@ -9,6 +9,7 @@ import '../models/craft_project.dart';
 import '../models/craft_request.dart';
 import '../models/project_material.dart';
 import '../models/usage_log.dart';
+import '../models/vehicle.dart';
 import 'craft_repository.dart';
 import 'seed_data.dart';
 
@@ -24,6 +25,7 @@ class InMemoryCraftRepository implements CraftRepository {
   List<ProjectMaterial> projectMaterials = [];
   List<UsageLog> usageLogs = [];
   List<CraftRequest> requests = [];
+  List<Vehicle> vehicles = [];
 
   int _genId() => _nextId++;
 
@@ -48,6 +50,9 @@ class InMemoryCraftRepository implements CraftRepository {
     requests = ((data['craft_requests'] as List<Object?>?) ?? [])
         .map((e) => CraftRequest.fromMap(Map<String, Object?>.from(e! as Map)))
         .toList();
+    vehicles = ((data['vehicles'] as List<Object?>?) ?? [])
+        .map((e) => Vehicle.fromMap(Map<String, Object?>.from(e! as Map)))
+        .toList();
     _nextId = (data['next_id'] as num?)?.toInt() ?? _computeNextId();
   }
 
@@ -70,6 +75,9 @@ class InMemoryCraftRepository implements CraftRepository {
     }
     for (final r in requests) {
       if ((r.id ?? 0) > maxId) maxId = r.id!;
+    }
+    for (final v in vehicles) {
+      if ((v.id ?? 0) > maxId) maxId = v.id!;
     }
     return maxId + 1;
   }
@@ -130,6 +138,11 @@ class InMemoryCraftRepository implements CraftRepository {
       for (final req in SeedData.sampleRequests(createdItems, now)) {
         requests.add(req.copyWith(id: _genId()));
       }
+      for (final vehicle in SeedData.sampleVehicles(now)) {
+        if (!vehicles.any((v) => v.regNumber == vehicle.regNumber)) {
+          vehicles.add(vehicle.copyWith(id: _genId()));
+        }
+      }
     }
     await persist();
   }
@@ -148,6 +161,8 @@ class InMemoryCraftRepository implements CraftRepository {
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     final sortedRequests = [...requests]
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final sortedVehicles = [...vehicles]
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
 
     return StudioSnapshot(
       categories: sortedCategories,
@@ -156,6 +171,7 @@ class InMemoryCraftRepository implements CraftRepository {
       projectMaterials: sortedLinks,
       usageLogs: sortedLogs,
       requests: sortedRequests,
+      vehicles: sortedVehicles,
     );
   }
 
@@ -495,6 +511,48 @@ class InMemoryCraftRepository implements CraftRepository {
   }
 
   @override
+  Future<Vehicle> addVehicle(Vehicle vehicle) async {
+    final reg = vehicle.regNumber.trim().toUpperCase();
+    if (vehicles.any((v) => v.regNumber.toUpperCase() == reg)) {
+      throw StateError('Registration number "$reg" is already registered.');
+    }
+    final now = DateTime.now();
+    final created = vehicle.copyWith(
+      id: _genId(),
+      regNumber: reg,
+      rcNumber: vehicle.rcNumber.trim().toUpperCase(),
+      chassisNumber: vehicle.chassisNumber.trim().toUpperCase(),
+      engineNumber: vehicle.engineNumber.trim().toUpperCase(),
+      createdAt: now,
+      updatedAt: now,
+    );
+    vehicles.add(created);
+    await persist();
+    return created;
+  }
+
+  @override
+  Future<Vehicle> updateVehicle(Vehicle vehicle) async {
+    final idx = vehicles.indexWhere((v) => v.id == vehicle.id);
+    final updated = vehicle.copyWith(
+      regNumber: vehicle.regNumber.trim().toUpperCase(),
+      rcNumber: vehicle.rcNumber.trim().toUpperCase(),
+      chassisNumber: vehicle.chassisNumber.trim().toUpperCase(),
+      engineNumber: vehicle.engineNumber.trim().toUpperCase(),
+      updatedAt: DateTime.now(),
+    );
+    if (idx != -1) vehicles[idx] = updated;
+    await persist();
+    return updated;
+  }
+
+  @override
+  Future<void> deleteVehicle(int vehicleId) async {
+    vehicles.removeWhere((v) => v.id == vehicleId);
+    await persist();
+  }
+
+  @override
   Future<void> seedSampleData() async {
     await _seed(includeSamples: true);
   }
@@ -507,6 +565,7 @@ class InMemoryCraftRepository implements CraftRepository {
     projectMaterials.clear();
     usageLogs.clear();
     requests.clear();
+    vehicles.clear();
     _nextId = 1;
     await _seed(includeSamples: false);
   }
@@ -524,6 +583,7 @@ class InMemoryCraftRepository implements CraftRepository {
       'project_materials': projectMaterials.map((m) => m.toMap()).toList(),
       'usage_logs': usageLogs.map((l) => l.toMap()).toList(),
       'craft_requests': requests.map((r) => r.toMap()).toList(),
+      'vehicles': vehicles.map((v) => v.toMap()).toList(),
     };
   }
 }

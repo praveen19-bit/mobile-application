@@ -9,6 +9,7 @@ import '../models/craft_request.dart';
 import '../models/project_material.dart';
 import '../models/studio_stats.dart';
 import '../models/usage_log.dart';
+import '../models/vehicle.dart';
 import '../services/craft_repository.dart';
 
 class CraftProvider extends ChangeNotifier {
@@ -33,6 +34,7 @@ class CraftProvider extends ChangeNotifier {
   List<ProjectMaterial> _projectMaterials = [];
   List<UsageLog> _usageLogs = [];
   List<CraftRequest> _requests = [];
+  List<Vehicle> _vehicles = [];
 
   // Inventory filter state
   String _searchQuery = '';
@@ -57,6 +59,17 @@ class CraftProvider extends ChangeNotifier {
   List<ProjectMaterial> get projectMaterials => List.unmodifiable(_projectMaterials);
   List<UsageLog> get usageLogs => List.unmodifiable(_usageLogs);
   List<CraftRequest> get requests => List.unmodifiable(_requests);
+  List<Vehicle> get vehicles => List.unmodifiable(_vehicles);
+
+  Vehicle? vehicleById(int id) {
+    for (final v in _vehicles) {
+      if (v.id == id) return v;
+    }
+    return null;
+  }
+
+  int get pendingRcVehicleCount =>
+      _vehicles.where((v) => v.rcStatus != RcStatus.verified).length;
 
   int get pendingRequestCount =>
       _requests.where((r) => r.status == RequestStatus.pending).length;
@@ -134,6 +147,7 @@ class CraftProvider extends ChangeNotifier {
     _projectMaterials = snapshot.projectMaterials;
     _usageLogs = snapshot.usageLogs;
     _requests = snapshot.requests;
+    _vehicles = snapshot.vehicles;
     _errorMessage = null;
     notifyListeners();
   }
@@ -468,6 +482,22 @@ class CraftProvider extends ChangeNotifier {
       verified: verified,
       missingDocs: missingDocs,
     );
+    await _reload();
+  }
+
+  Future<Vehicle> addVehicle(Vehicle vehicle) async {
+    final created = await _repository.addVehicle(vehicle);
+    await _reload();
+    return created;
+  }
+
+  Future<void> updateVehicle(Vehicle vehicle) async {
+    await _repository.updateVehicle(vehicle);
+    await _reload();
+  }
+
+  Future<void> deleteVehicle(int vehicleId) async {
+    await _repository.deleteVehicle(vehicleId);
     await _reload();
   }
 

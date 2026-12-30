@@ -11,6 +11,7 @@ import 'activity_screen.dart';
 import 'admin/user_management_screen.dart';
 import 'auth/profile_setup_screen.dart';
 import 'settings_screen.dart';
+import 'vehicles/vehicles_screen.dart';
 
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key});
@@ -113,6 +114,17 @@ class AccountScreen extends StatelessWidget {
                 const Divider(height: 1, indent: 56),
                 ListTile(
                   leading: const Icon(Icons.directions_car_outlined),
+                  title: const Text('Registered vehicles & RC'),
+                  subtitle: const Text('Two-wheelers, cars & commercial fleet'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => CraftRoute.push<void>(
+                    context,
+                    const VehiclesScreen(),
+                  ),
+                ),
+                const Divider(height: 1, indent: 56),
+                ListTile(
+                  leading: const Icon(Icons.auto_stories_outlined),
                   title: const Text('Vehicle transfer services intro'),
                   subtitle: const Text('Replay welcome walkthrough'),
                   trailing: const Icon(Icons.chevron_right),

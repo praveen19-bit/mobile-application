@@ -3,6 +3,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../models/craft_item.dart';
 import '../models/craft_project.dart';
+import '../models/vehicle.dart';
 import 'seed_data.dart';
 
 class DatabaseHelper {
@@ -10,7 +11,7 @@ class DatabaseHelper {
 
   static final DatabaseHelper instance = DatabaseHelper._();
   static const String _dbName = 'used_craft_track.db';
-  static const int _dbVersion = 3;
+  static const int _dbVersion = 4;
 
   Database? _database;
 
@@ -47,7 +48,38 @@ class DatabaseHelper {
             "ALTER TABLE craft_requests ADD COLUMN missing_docs TEXT NOT NULL DEFAULT ''",
           );
         }
+        if (oldVersion < 4) {
+          await _createVehiclesTable(db);
+        }
       },
+    );
+  }
+
+  Future<void> _createVehiclesTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS vehicles (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        vehicle_type TEXT NOT NULL,
+        reg_number TEXT NOT NULL UNIQUE,
+        make TEXT NOT NULL,
+        model TEXT NOT NULL,
+        year INTEGER NOT NULL,
+        rc_number TEXT NOT NULL,
+        chassis_number TEXT NOT NULL,
+        engine_number TEXT NOT NULL,
+        fuel_type TEXT NOT NULL DEFAULT 'petrol',
+        owner_name TEXT NOT NULL,
+        owner_phone TEXT NOT NULL DEFAULT '',
+        rc_expiry_date TEXT,
+        insurance_expiry_date TEXT,
+        rc_status TEXT NOT NULL DEFAULT 'pending',
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_vehicles_type ON vehicles(vehicle_type)',
     );
   }
 
@@ -155,6 +187,7 @@ class DatabaseHelper {
     await db.execute('CREATE INDEX idx_usage_logs_created_at ON usage_logs(created_at DESC)');
     await db.execute('CREATE INDEX idx_usage_logs_item ON usage_logs(craft_item_id)');
     await _createRequestsTable(db);
+    await _createVehiclesTable(db);
   }
 
   Future<void> seedDefaults(DatabaseExecutor db, {required bool includeSamples}) async {
@@ -199,6 +232,14 @@ class DatabaseHelper {
 
     for (final req in SeedData.sampleRequests(insertedItems, now)) {
       await db.insert('craft_requests', req.toMap());
+    }
+
+    for (final vehicle in SeedData.sampleVehicles(now)) {
+      await db.insert(
+        'vehicles',
+        vehicle.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
     }
   }
 }

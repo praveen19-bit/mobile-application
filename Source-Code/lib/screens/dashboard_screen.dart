@@ -14,10 +14,11 @@ import '../widgets/quantity_sheet.dart';
 import '../widgets/radial_gauge.dart';
 import '../widgets/telemetry_metric.dart';
 import 'add_edit_item_screen.dart';
-import 'add_edit_project_screen.dart';
 import 'agent/requests_queue_screen.dart';
 import 'item_detail_screen.dart';
 import 'settings_screen.dart';
+import 'vehicles/register_vehicle_screen.dart';
+import 'vehicles/vehicles_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({
@@ -259,23 +260,23 @@ class DashboardScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: QuickActionPill(
-                  icon: Icons.add,
-                  label: 'Add item',
+                  icon: Icons.directions_car_outlined,
+                  label: 'Register vehicle',
                   isPrimary: true,
                   onTap: () => CraftRoute.push<void>(
                     context,
-                    const AddEditItemScreen(),
+                    const RegisterVehicleScreen(),
                   ),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: QuickActionPill(
-                  icon: Icons.handyman_outlined,
-                  label: 'New project',
+                  icon: Icons.garage_outlined,
+                  label: 'Vehicles (${provider.vehicles.length})',
                   onTap: () => CraftRoute.push<void>(
                     context,
-                    const AddEditProjectScreen(),
+                    const VehiclesScreen(),
                   ),
                 ),
               ),
@@ -297,9 +298,12 @@ class DashboardScreen extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: QuickActionPill(
-                  icon: Icons.inventory_2_outlined,
-                  label: 'Inventory',
-                  onTap: onOpenInventory,
+                  icon: Icons.add,
+                  label: 'Add item',
+                  onTap: () => CraftRoute.push<void>(
+                    context,
+                    const AddEditItemScreen(),
+                  ),
                 ),
               ),
             ],

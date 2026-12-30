@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:used_craft_track/core/constants/craft_constants.dart';
 import 'package:used_craft_track/models/craft_item.dart';
 import 'package:used_craft_track/models/craft_project.dart';
+import 'package:used_craft_track/models/vehicle.dart';
 import 'package:used_craft_track/services/prefs_craft_repository.dart';
 
 void main() {
@@ -96,6 +97,36 @@ void main() {
 
       expect(
         () => repo.deleteCategory(catId),
+        throwsA(isA<StateError>()),
+      );
+    });
+
+    test('registers vehicle with RC details and rejects duplicate plate',
+        () async {
+      final now = DateTime.now();
+      final created = await repo.addVehicle(
+        Vehicle(
+          type: VehicleType.commercial,
+          regNumber: 'tn01ab1234',
+          make: 'Tata',
+          model: 'Ace EV',
+          year: 2024,
+          rcNumber: 'rc-tn01-999',
+          chassisNumber: 'mat123456789',
+          engineNumber: 'ev987654',
+          fuelType: FuelType.electric,
+          ownerName: 'Fleet Ops',
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      expect(created.regNumber, 'TN01AB1234');
+      expect(created.rcNumber, 'RC-TN01-999');
+
+      expect(
+        () => repo.addVehicle(
+          created.copyWith(id: null, regNumber: 'TN01AB1234'),
+        ),
         throwsA(isA<StateError>()),
       );
     });
