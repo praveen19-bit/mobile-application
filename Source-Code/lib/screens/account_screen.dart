@@ -9,6 +9,7 @@ import '../widgets/cockpit_section_header.dart';
 import '../widgets/role_gate.dart';
 import 'activity_screen.dart';
 import 'admin/user_management_screen.dart';
+import 'analytics/analytics_reports_screen.dart';
 import 'auth/profile_setup_screen.dart';
 import 'notifications/notifications_screen.dart';
 import 'parties/parties_screen.dart';
@@ -139,6 +140,17 @@ class AccountScreen extends StatelessWidget {
                   onTap: () => CraftRoute.push<void>(
                     context,
                     const VehiclesScreen(),
+                  ),
+                ),
+                const Divider(height: 1, indent: 56),
+                ListTile(
+                  leading: const Icon(Icons.bar_chart_rounded),
+                  title: const Text('Analytics & reports'),
+                  subtitle: const Text('Applications, revenue, agents (PDF / CSV)'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => CraftRoute.push<void>(
+                    context,
+                    const AnalyticsReportsScreen(),
                   ),
                 ),
                 const Divider(height: 1, indent: 56),

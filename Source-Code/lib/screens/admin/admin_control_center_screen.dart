@@ -12,6 +12,7 @@ import '../../widgets/cockpit_card.dart';
 import '../../widgets/cockpit_section_header.dart';
 import '../../widgets/role_gate.dart';
 import '../../widgets/telemetry_metric.dart';
+import '../analytics/analytics_reports_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../payments/payments_screen.dart';
 import '../settings_screen.dart';
@@ -247,6 +248,16 @@ class _AdminControlCenterScreenState extends State<AdminControlCenterScreen> {
                     onTap: () => CraftRoute.push<void>(
                       context,
                       const PaymentsScreen(),
+                    ),
+                  ),
+                  const Divider(height: 1, indent: 56),
+                  _NavTile(
+                    icon: Icons.bar_chart_rounded,
+                    title: 'Analytics & downloadable reports',
+                    subtitle: 'Application, completion, revenue & agent stats (PDF / CSV)',
+                    onTap: () => CraftRoute.push<void>(
+                      context,
+                      const AnalyticsReportsScreen(),
                     ),
                   ),
                   const Divider(height: 1, indent: 56),
