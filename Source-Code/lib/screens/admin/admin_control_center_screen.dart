@@ -19,6 +19,7 @@ import '../settings_screen.dart';
 import '../support/support_hub_screen.dart';
 import '../transfers/transfers_screen.dart';
 import '../vault/document_vault_screen.dart';
+import 'security_audit_screen.dart';
 import 'user_management_screen.dart';
 
 class AdminControlCenterScreen extends StatefulWidget {
@@ -333,6 +334,16 @@ class _AdminControlCenterScreenState extends State<AdminControlCenterScreen> {
                     subtitle: const Text('Pause new customer bookings temporarily'),
                     value: _maintenanceMode,
                     onChanged: _toggleMaintenance,
+                  ),
+                  const Divider(height: 1, indent: 56),
+                  _NavTile(
+                    icon: Icons.policy_outlined,
+                    title: 'Security, permissions & audit logs',
+                    subtitle: 'RBAC matrix, encryption guards & immutable log stream',
+                    onTap: () => CraftRoute.push<void>(
+                      context,
+                      const SecurityAuditScreen(),
+                    ),
                   ),
                   const Divider(height: 1, indent: 56),
                   _NavTile(

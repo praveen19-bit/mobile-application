@@ -14,6 +14,7 @@ import '../models/studio_stats.dart';
 import '../models/party_profile.dart';
 import '../models/payment_transaction.dart';
 import '../models/rto_appointment.dart';
+import '../models/security_audit_log.dart';
 import '../models/support_models.dart';
 import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
@@ -55,6 +56,7 @@ class CraftProvider extends ChangeNotifier {
   List<AppNotification> _notifications = [];
   List<SupportTicket> _tickets = [];
   List<ChatMessage> _chatMessages = [];
+  List<SecurityAuditLog> _auditLogs = [];
   NotificationPreferences _notifPrefs = const NotificationPreferences();
 
   // O(1) lookup caches and derived memoization
@@ -102,6 +104,29 @@ class CraftProvider extends ChangeNotifier {
   List<PaymentTransaction> get payments => List.unmodifiable(_payments);
   List<AppNotification> get notifications => List.unmodifiable(_notifications);
   List<SupportTicket> get tickets => List.unmodifiable(_tickets);
+  List<SecurityAuditLog> get auditLogs => List.unmodifiable(_auditLogs);
+
+  Future<void> recordAuditLog({
+    required String eventType,
+    required String actorName,
+    required String actorRole,
+    required String detail,
+    String target = '',
+    AuditSeverity severity = AuditSeverity.info,
+  }) async {
+    await _repository.addAuditLog(
+      SecurityAuditLog(
+        eventType: eventType,
+        actorName: actorName,
+        actorRole: actorRole,
+        target: target,
+        detail: detail,
+        severity: severity,
+        createdAt: DateTime.now(),
+      ),
+    );
+    await _reload();
+  }
 
   List<ChatMessage> messagesForTicket(int? ticketId) {
     return _chatMessages
@@ -301,6 +326,7 @@ class CraftProvider extends ChangeNotifier {
     _notifications = snapshot.notifications;
     _tickets = snapshot.tickets;
     _chatMessages = snapshot.chatMessages;
+    _auditLogs = snapshot.auditLogs;
     _rebuildCaches();
     _errorMessage = null;
     notifyListeners();
@@ -868,6 +894,18 @@ class CraftProvider extends ChangeNotifier {
         body: '${payment.receiptNumber} updated to ${payment.status.label}.',
         category: NotificationCategory.payments,
         referenceId: payment.receiptNumber,
+      );
+      await _repository.addAuditLog(
+        SecurityAuditLog(
+          eventType: 'refund_issued',
+          actorName: 'Authorized User',
+          actorRole: 'admin',
+          target: payment.receiptNumber,
+          detail:
+              'Refunded ${payment.formattedRefunded} (${payment.refundReason.isEmpty ? 'no reason' : payment.refundReason})',
+          severity: AuditSeverity.warning,
+          createdAt: DateTime.now(),
+        ),
       );
     }
     await _reload();

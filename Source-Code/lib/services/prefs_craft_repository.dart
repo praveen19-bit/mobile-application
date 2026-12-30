@@ -13,6 +13,7 @@ import '../models/project_material.dart';
 import '../models/party_profile.dart';
 import '../models/payment_transaction.dart';
 import '../models/rto_appointment.dart';
+import '../models/security_audit_log.dart';
 import '../models/support_models.dart';
 import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
@@ -43,6 +44,7 @@ class InMemoryCraftRepository implements CraftRepository {
   List<AppNotification> notifications = [];
   List<SupportTicket> tickets = [];
   List<ChatMessage> chatMessages = [];
+  List<SecurityAuditLog> auditLogs = [];
   final Map<int, Uint8List> _docBytes = {};
 
   int _genId() => _nextId++;
@@ -290,6 +292,8 @@ class InMemoryCraftRepository implements CraftRepository {
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     final sortedMessages = [...chatMessages]
       ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    final sortedAudit = [...auditLogs]
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
     return StudioSnapshot(
       categories: sortedCategories,
@@ -308,6 +312,7 @@ class InMemoryCraftRepository implements CraftRepository {
       notifications: sortedNotifs,
       tickets: sortedTickets,
       chatMessages: sortedMessages,
+      auditLogs: sortedAudit,
     );
   }
 
@@ -932,6 +937,23 @@ class InMemoryCraftRepository implements CraftRepository {
   }
 
   @override
+  Future<SecurityAuditLog> addAuditLog(SecurityAuditLog log) async {
+    final created = SecurityAuditLog(
+      id: _genId(),
+      eventType: log.eventType,
+      actorName: log.actorName,
+      actorRole: log.actorRole,
+      target: log.target,
+      detail: log.detail,
+      severity: log.severity,
+      createdAt: log.createdAt,
+    );
+    auditLogs.add(created);
+    await persist();
+    return created;
+  }
+
+  @override
   Future<void> seedSampleData() async {
     await _seed(includeSamples: true);
   }
@@ -954,6 +976,7 @@ class InMemoryCraftRepository implements CraftRepository {
     notifications.clear();
     tickets.clear();
     chatMessages.clear();
+    auditLogs.clear();
     _docBytes.clear();
     _nextId = 1;
     await _seed(includeSamples: false);

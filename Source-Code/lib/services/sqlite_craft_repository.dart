@@ -13,6 +13,7 @@ import '../models/project_material.dart';
 import '../models/party_profile.dart';
 import '../models/payment_transaction.dart';
 import '../models/rto_appointment.dart';
+import '../models/security_audit_log.dart';
 import '../models/support_models.dart';
 import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
@@ -72,6 +73,7 @@ class SqliteCraftRepository implements CraftRepository {
       db.query('app_notifications', orderBy: 'created_at DESC', limit: 200),
       db.query('support_tickets', orderBy: 'updated_at DESC'),
       db.query('chat_messages', orderBy: 'created_at ASC'),
+      db.query('security_audit_logs', orderBy: 'created_at DESC', limit: 200),
     ]);
 
     return StudioSnapshot(
@@ -91,6 +93,7 @@ class SqliteCraftRepository implements CraftRepository {
       notifications: results[13].map(AppNotification.fromMap).toList(),
       tickets: results[14].map(SupportTicket.fromMap).toList(),
       chatMessages: results[15].map(ChatMessage.fromMap).toList(),
+      auditLogs: results[16].map(SecurityAuditLog.fromMap).toList(),
     );
   }
 
@@ -875,6 +878,22 @@ class SqliteCraftRepository implements CraftRepository {
   }
 
   @override
+  Future<SecurityAuditLog> addAuditLog(SecurityAuditLog log) async {
+    final db = await _db;
+    final id = await db.insert('security_audit_logs', log.toMap());
+    return SecurityAuditLog(
+      id: id,
+      eventType: log.eventType,
+      actorName: log.actorName,
+      actorRole: log.actorRole,
+      target: log.target,
+      detail: log.detail,
+      severity: log.severity,
+      createdAt: log.createdAt,
+    );
+  }
+
+  @override
   Future<void> seedSampleData() async {
     final db = await _db;
     await db.transaction((txn) async {
@@ -886,6 +905,7 @@ class SqliteCraftRepository implements CraftRepository {
   Future<void> clearAllData() async {
     final db = await _db;
     await db.transaction((txn) async {
+      await txn.delete('security_audit_logs');
       await txn.delete('chat_messages');
       await txn.delete('support_tickets');
       await txn.delete('app_notifications');

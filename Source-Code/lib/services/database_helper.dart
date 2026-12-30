@@ -7,6 +7,7 @@ import '../models/app_notification.dart';
 import '../models/party_profile.dart';
 import '../models/payment_transaction.dart';
 import '../models/rto_appointment.dart';
+import '../models/security_audit_log.dart';
 import '../models/support_models.dart';
 import '../models/transfer_case.dart';
 import '../models/vault_document.dart';
@@ -18,7 +19,7 @@ class DatabaseHelper {
 
   static final DatabaseHelper instance = DatabaseHelper._();
   static const String _dbName = 'used_craft_track.db';
-  static const int _dbVersion = 13;
+  static const int _dbVersion = 14;
 
   Database? _database;
 
@@ -87,7 +88,28 @@ class DatabaseHelper {
             "ALTER TABLE transfer_cases ADD COLUMN assigned_agent_name TEXT NOT NULL DEFAULT ''",
           );
         }
+        if (oldVersion < 14) {
+          await _createAuditTable(db);
+        }
       },
+    );
+  }
+
+  Future<void> _createAuditTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS security_audit_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        event_type TEXT NOT NULL,
+        actor_name TEXT NOT NULL,
+        actor_role TEXT NOT NULL,
+        target TEXT NOT NULL DEFAULT '',
+        detail TEXT NOT NULL,
+        severity TEXT NOT NULL DEFAULT 'info',
+        created_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_audit_created ON security_audit_logs(created_at DESC)',
     );
   }
 
@@ -434,6 +456,7 @@ class DatabaseHelper {
     await _createPaymentsTable(db);
     await _createNotificationsTable(db);
     await _createSupportTables(db);
+    await _createAuditTable(db);
   }
 
   Future<void> seedDefaults(DatabaseExecutor db, {required bool includeSamples}) async {
@@ -561,5 +584,18 @@ class DatabaseHelper {
     for (final m in SeedData.sampleChatMessages(now)) {
       await db.insert('chat_messages', m.toMap());
     }
+
+    await db.insert(
+      'security_audit_logs',
+      SecurityAuditLog(
+        eventType: 'system_init',
+        actorName: 'System',
+        actorRole: 'system',
+        target: 'Database v14',
+        detail: 'Initialized Encrypt-then-MAC helpers, RoleGate RBAC, and input guards.',
+        severity: AuditSeverity.info,
+        createdAt: now,
+      ).toMap(),
+    );
   }
 }
