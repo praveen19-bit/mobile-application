@@ -1,0 +1,161 @@
+import 'package:path/path.dart' as p;
+import 'package:sqflite/sqflite.dart';
+
+import '../models/craft_item.dart';
+import '../models/craft_project.dart';
+import 'seed_data.dart';
+
+class DatabaseHelper {
+  DatabaseHelper._();
+
+  static final DatabaseHelper instance = DatabaseHelper._();
+  static const String _dbName = 'used_craft_track.db';
+  static const int _dbVersion = 1;
+
+  Database? _database;
+
+  Future<Database> get database async {
+    final existing = _database;
+    if (existing != null && existing.isOpen) return existing;
+    _database = await _open();
+    return _database!;
+  }
+
+  Future<Database> _open() async {
+    final dbDir = await getDatabasesPath();
+    final dbPath = p.join(dbDir, _dbName);
+
+    return openDatabase(
+      dbPath,
+      version: _dbVersion,
+      onConfigure: (db) async {
+        await db.execute('PRAGMA foreign_keys = ON');
+      },
+      onCreate: (db, version) async {
+        await _createSchema(db);
+        await seedDefaults(db, includeSamples: true);
+      },
+    );
+  }
+
+  Future<void> _createSchema(Database db) async {
+    await db.execute('''
+      CREATE TABLE categories (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL UNIQUE,
+        icon_key TEXT NOT NULL,
+        color_value INTEGER NOT NULL,
+        is_default INTEGER NOT NULL DEFAULT 0
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE craft_items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        category_id INTEGER NOT NULL,
+        quantity REAL NOT NULL DEFAULT 0,
+        unit TEXT NOT NULL,
+        condition TEXT NOT NULL,
+        location TEXT NOT NULL DEFAULT '',
+        source TEXT NOT NULL DEFAULT '',
+        estimated_value REAL NOT NULL DEFAULT 0,
+        min_threshold REAL NOT NULL DEFAULT 1,
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE projects (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        description TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'planned',
+        due_date TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE project_materials (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        project_id INTEGER NOT NULL,
+        craft_item_id INTEGER NOT NULL,
+        quantity_used REAL NOT NULL,
+        notes TEXT NOT NULL DEFAULT '',
+        added_at TEXT NOT NULL,
+        FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE,
+        FOREIGN KEY (craft_item_id) REFERENCES craft_items(id) ON DELETE CASCADE
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE usage_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        craft_item_id INTEGER,
+        item_name TEXT NOT NULL,
+        project_id INTEGER,
+        project_title TEXT,
+        action TEXT NOT NULL,
+        quantity_delta REAL NOT NULL,
+        unit TEXT NOT NULL,
+        note TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        FOREIGN KEY (craft_item_id) REFERENCES craft_items(id) ON DELETE SET NULL,
+        FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE SET NULL
+      )
+    ''');
+
+    await db.execute('CREATE INDEX idx_craft_items_category ON craft_items(category_id)');
+    await db.execute('CREATE INDEX idx_craft_items_condition ON craft_items(condition)');
+    await db.execute('CREATE INDEX idx_project_materials_project ON project_materials(project_id)');
+    await db.execute('CREATE INDEX idx_project_materials_item ON project_materials(craft_item_id)');
+    await db.execute('CREATE INDEX idx_usage_logs_created_at ON usage_logs(created_at DESC)');
+    await db.execute('CREATE INDEX idx_usage_logs_item ON usage_logs(craft_item_id)');
+  }
+
+  Future<void> seedDefaults(DatabaseExecutor db, {required bool includeSamples}) async {
+    final categoryIds = <String, int>{};
+    for (final category in SeedData.defaultCategories()) {
+      final existing = await db.query(
+        'categories',
+        where: 'name = ?',
+        whereArgs: [category.name],
+        limit: 1,
+      );
+      if (existing.isNotEmpty) {
+        categoryIds[category.name] = (existing.first['id'] as num).toInt();
+      } else {
+        final id = await db.insert('categories', category.toMap());
+        categoryIds[category.name] = id;
+      }
+    }
+
+    if (!includeSamples) return;
+
+    final now = DateTime.now();
+    final insertedItems = <CraftItem>[];
+    for (final item in SeedData.sampleItems(categoryIds, now)) {
+      final id = await db.insert('craft_items', item.toMap());
+      insertedItems.add(item.copyWith(id: id));
+    }
+
+    final insertedProjects = <CraftProject>[];
+    for (final project in SeedData.sampleProjects(now)) {
+      final id = await db.insert('projects', project.toMap());
+      insertedProjects.add(project.copyWith(id: id));
+    }
+
+    for (final link in SeedData.sampleLinks(insertedProjects, insertedItems, now)) {
+      await db.insert('project_materials', link.toMap());
+    }
+
+    for (final log in SeedData.sampleLogs(insertedItems, insertedProjects, now)) {
+      await db.insert('usage_logs', log.toMap());
+    }
+  }
+}

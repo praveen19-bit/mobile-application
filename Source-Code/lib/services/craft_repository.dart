@@ -1,0 +1,67 @@
+import '../models/category_model.dart';
+import '../models/craft_item.dart';
+import '../models/craft_project.dart';
+import '../models/project_material.dart';
+import '../models/usage_log.dart';
+import '../core/constants/craft_constants.dart';
+
+class StudioSnapshot {
+  const StudioSnapshot({
+    required this.categories,
+    required this.items,
+    required this.projects,
+    required this.projectMaterials,
+    required this.usageLogs,
+  });
+
+  final List<CraftCategory> categories;
+  final List<CraftItem> items;
+  final List<CraftProject> projects;
+  final List<ProjectMaterial> projectMaterials;
+  final List<UsageLog> usageLogs;
+}
+
+abstract class CraftRepository {
+  Future<void> initialize();
+  Future<StudioSnapshot> loadAll();
+
+  // Categories
+  Future<CraftCategory> addCategory(CraftCategory category);
+  Future<CraftCategory> updateCategory(CraftCategory category);
+  Future<void> deleteCategory(int categoryId);
+
+  // Inventory items
+  Future<CraftItem> addItem(CraftItem item);
+  Future<CraftItem> updateItem(CraftItem item);
+  Future<void> deleteItem(int itemId);
+  Future<CraftItem> adjustItemQuantity({
+    required int itemId,
+    required double delta,
+    required UsageAction action,
+    String note = '',
+    int? projectId,
+    String? projectTitle,
+  });
+
+  // Projects
+  Future<CraftProject> addProject(CraftProject project);
+  Future<CraftProject> updateProject(CraftProject project);
+  Future<void> deleteProject(int projectId);
+
+  // Project material links (runs transactionally with stock deduction)
+  Future<ProjectMaterial> addMaterialToProject({
+    required int projectId,
+    required int craftItemId,
+    required double quantityUsed,
+    String notes = '',
+  });
+  Future<void> removeMaterialFromProject(
+    int projectMaterialId, {
+    bool restoreStock = true,
+  });
+
+  // Maintenance & backup
+  Future<void> seedSampleData();
+  Future<void> clearAllData();
+  Future<Map<String, Object?>> exportJson();
+}

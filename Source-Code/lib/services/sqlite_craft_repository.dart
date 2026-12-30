@@ -1,0 +1,431 @@
+import 'package:sqflite/sqflite.dart';
+
+import '../core/constants/craft_constants.dart';
+import '../models/category_model.dart';
+import '../models/craft_item.dart';
+import '../models/craft_project.dart';
+import '../models/project_material.dart';
+import '../models/usage_log.dart';
+import 'craft_repository.dart';
+import 'database_helper.dart';
+
+class SqliteCraftRepository implements CraftRepository {
+  SqliteCraftRepository({DatabaseHelper? helper})
+      : _helper = helper ?? DatabaseHelper.instance;
+
+  final DatabaseHelper _helper;
+
+  Future<Database> get _db => _helper.database;
+
+  @override
+  Future<void> initialize() async {
+    await _db;
+  }
+
+  @override
+  Future<StudioSnapshot> loadAll() async {
+    final db = await _db;
+    final catRows = await db.query('categories', orderBy: 'name COLLATE NOCASE ASC');
+    final itemRows = await db.query('craft_items', orderBy: 'updated_at DESC');
+    final projRows = await db.query('projects', orderBy: 'updated_at DESC');
+    final linkRows = await db.query('project_materials', orderBy: 'added_at DESC');
+    final logRows = await db.query('usage_logs', orderBy: 'created_at DESC', limit: 300);
+
+    return StudioSnapshot(
+      categories: catRows.map(CraftCategory.fromMap).toList(),
+      items: itemRows.map(CraftItem.fromMap).toList(),
+      projects: projRows.map(CraftProject.fromMap).toList(),
+      projectMaterials: linkRows.map(ProjectMaterial.fromMap).toList(),
+      usageLogs: logRows.map(UsageLog.fromMap).toList(),
+    );
+  }
+
+  @override
+  Future<CraftCategory> addCategory(CraftCategory category) async {
+    final db = await _db;
+    final id = await db.insert('categories', category.toMap());
+    return category.copyWith(id: id);
+  }
+
+  @override
+  Future<CraftCategory> updateCategory(CraftCategory category) async {
+    final db = await _db;
+    await db.update(
+      'categories',
+      category.toMap(),
+      where: 'id = ?',
+      whereArgs: [category.id],
+    );
+    return category;
+  }
+
+  @override
+  Future<void> deleteCategory(int categoryId) async {
+    final db = await _db;
+    final inUse = Sqflite.firstIntValue(
+      await db.rawQuery(
+        'SELECT COUNT(*) FROM craft_items WHERE category_id = ?',
+        [categoryId],
+      ),
+    );
+    if ((inUse ?? 0) > 0) {
+      throw StateError('Cannot delete a category that still contains items.');
+    }
+    await db.delete('categories', where: 'id = ?', whereArgs: [categoryId]);
+  }
+
+  @override
+  Future<CraftItem> addItem(CraftItem item) async {
+    final db = await _db;
+    return db.transaction((txn) async {
+      final now = DateTime.now();
+      final toInsert = item.copyWith(createdAt: now, updatedAt: now);
+      final id = await txn.insert('craft_items', toInsert.toMap());
+      final created = toInsert.copyWith(id: id);
+      await txn.insert(
+        'usage_logs',
+        UsageLog(
+          craftItemId: id,
+          itemName: created.name,
+          action: UsageAction.added,
+          quantityDelta: created.quantity,
+          unit: created.unit,
+          note: created.source.isNotEmpty ? created.source : 'Added to studio stash',
+          createdAt: now,
+        ).toMap(),
+      );
+      return created;
+    });
+  }
+
+  @override
+  Future<CraftItem> updateItem(CraftItem item) async {
+    final db = await _db;
+    return db.transaction((txn) async {
+      final existingRows = await txn.query(
+        'craft_items',
+        where: 'id = ?',
+        whereArgs: [item.id],
+        limit: 1,
+      );
+      final now = DateTime.now();
+      final updated = item.copyWith(updatedAt: now);
+      await txn.update(
+        'craft_items',
+        updated.toMap(),
+        where: 'id = ?',
+        whereArgs: [item.id],
+      );
+      if (existingRows.isNotEmpty) {
+        final prev = CraftItem.fromMap(existingRows.first);
+        final delta = updated.quantity - prev.quantity;
+        if (delta.abs() > 0.0001) {
+          await txn.insert(
+            'usage_logs',
+            UsageLog(
+              craftItemId: updated.id,
+              itemName: updated.name,
+              action: UsageAction.adjusted,
+              quantityDelta: delta,
+              unit: updated.unit,
+              note: 'Updated from item details',
+              createdAt: now,
+            ).toMap(),
+          );
+        }
+      }
+      return updated;
+    });
+  }
+
+  @override
+  Future<void> deleteItem(int itemId) async {
+    final db = await _db;
+    await db.transaction((txn) async {
+      final rows = await txn.query(
+        'craft_items',
+        where: 'id = ?',
+        whereArgs: [itemId],
+        limit: 1,
+      );
+      if (rows.isEmpty) return;
+      final item = CraftItem.fromMap(rows.first);
+      await txn.insert(
+        'usage_logs',
+        UsageLog(
+          craftItemId: null,
+          itemName: item.name,
+          action: UsageAction.deleted,
+          quantityDelta: -item.quantity,
+          unit: item.unit,
+          note: 'Item removed from inventory',
+          createdAt: DateTime.now(),
+        ).toMap(),
+      );
+      await txn.delete('craft_items', where: 'id = ?', whereArgs: [itemId]);
+    });
+  }
+
+  @override
+  Future<CraftItem> adjustItemQuantity({
+    required int itemId,
+    required double delta,
+    required UsageAction action,
+    String note = '',
+    int? projectId,
+    String? projectTitle,
+  }) async {
+    final db = await _db;
+    return db.transaction((txn) async {
+      final rows = await txn.query(
+        'craft_items',
+        where: 'id = ?',
+        whereArgs: [itemId],
+        limit: 1,
+      );
+      if (rows.isEmpty) {
+        throw StateError('Item not found.');
+      }
+      final current = CraftItem.fromMap(rows.first);
+      final rawNext = current.quantity + delta;
+      final nextQuantity = rawNext < 0 ? 0.0 : rawNext;
+      final actualDelta = nextQuantity - current.quantity;
+      final now = DateTime.now();
+
+      final updated = current.copyWith(quantity: nextQuantity, updatedAt: now);
+      await txn.update(
+        'craft_items',
+        {'quantity': nextQuantity, 'updated_at': now.toIso8601String()},
+        where: 'id = ?',
+        whereArgs: [itemId],
+      );
+
+      if (actualDelta.abs() > 0.0001 || note.isNotEmpty) {
+        await txn.insert(
+          'usage_logs',
+          UsageLog(
+            craftItemId: itemId,
+            itemName: current.name,
+            projectId: projectId,
+            projectTitle: projectTitle,
+            action: action,
+            quantityDelta: actualDelta,
+            unit: current.unit,
+            note: note,
+            createdAt: now,
+          ).toMap(),
+        );
+      }
+      return updated;
+    });
+  }
+
+  @override
+  Future<CraftProject> addProject(CraftProject project) async {
+    final db = await _db;
+    final now = DateTime.now();
+    final toInsert = project.copyWith(createdAt: now, updatedAt: now);
+    final id = await db.insert('projects', toInsert.toMap());
+    return toInsert.copyWith(id: id);
+  }
+
+  @override
+  Future<CraftProject> updateProject(CraftProject project) async {
+    final db = await _db;
+    final updated = project.copyWith(updatedAt: DateTime.now());
+    await db.update(
+      'projects',
+      updated.toMap(),
+      where: 'id = ?',
+      whereArgs: [project.id],
+    );
+    return updated;
+  }
+
+  @override
+  Future<void> deleteProject(int projectId) async {
+    final db = await _db;
+    await db.delete('projects', where: 'id = ?', whereArgs: [projectId]);
+  }
+
+  @override
+  Future<ProjectMaterial> addMaterialToProject({
+    required int projectId,
+    required int craftItemId,
+    required double quantityUsed,
+    String notes = '',
+  }) async {
+    final db = await _db;
+    return db.transaction((txn) async {
+      final itemRows = await txn.query(
+        'craft_items',
+        where: 'id = ?',
+        whereArgs: [craftItemId],
+        limit: 1,
+      );
+      final projRows = await txn.query(
+        'projects',
+        where: 'id = ?',
+        whereArgs: [projectId],
+        limit: 1,
+      );
+      if (itemRows.isEmpty || projRows.isEmpty) {
+        throw StateError('Project or craft item not found.');
+      }
+      final item = CraftItem.fromMap(itemRows.first);
+      final project = CraftProject.fromMap(projRows.first);
+      if (quantityUsed <= 0) {
+        throw ArgumentError('Quantity used must be greater than zero.');
+      }
+      if (quantityUsed > item.quantity) {
+        throw StateError('Not enough stock available for ${item.name}.');
+      }
+
+      final now = DateTime.now();
+      final link = ProjectMaterial(
+        projectId: projectId,
+        craftItemId: craftItemId,
+        quantityUsed: quantityUsed,
+        notes: notes,
+        addedAt: now,
+      );
+      final id = await txn.insert('project_materials', link.toMap());
+
+      final nextQty = item.quantity - quantityUsed;
+      await txn.update(
+        'craft_items',
+        {'quantity': nextQty < 0 ? 0.0 : nextQty, 'updated_at': now.toIso8601String()},
+        where: 'id = ?',
+        whereArgs: [craftItemId],
+      );
+      await txn.update(
+        'projects',
+        {'updated_at': now.toIso8601String()},
+        where: 'id = ?',
+        whereArgs: [projectId],
+      );
+      await txn.insert(
+        'usage_logs',
+        UsageLog(
+          craftItemId: craftItemId,
+          itemName: item.name,
+          projectId: projectId,
+          projectTitle: project.title,
+          action: UsageAction.used,
+          quantityDelta: -quantityUsed,
+          unit: item.unit,
+          note: notes.isNotEmpty ? notes : 'Linked to ${project.title}',
+          createdAt: now,
+        ).toMap(),
+      );
+      return link.copyWith(id: id);
+    });
+  }
+
+  @override
+  Future<void> removeMaterialFromProject(
+    int projectMaterialId, {
+    bool restoreStock = true,
+  }) async {
+    final db = await _db;
+    await db.transaction((txn) async {
+      final linkRows = await txn.query(
+        'project_materials',
+        where: 'id = ?',
+        whereArgs: [projectMaterialId],
+        limit: 1,
+      );
+      if (linkRows.isEmpty) return;
+      final link = ProjectMaterial.fromMap(linkRows.first);
+
+      if (restoreStock) {
+        final itemRows = await txn.query(
+          'craft_items',
+          where: 'id = ?',
+          whereArgs: [link.craftItemId],
+          limit: 1,
+        );
+        final projRows = await txn.query(
+          'projects',
+          where: 'id = ?',
+          whereArgs: [link.projectId],
+          limit: 1,
+        );
+        if (itemRows.isNotEmpty) {
+          final item = CraftItem.fromMap(itemRows.first);
+          final projectTitle = projRows.isNotEmpty
+              ? CraftProject.fromMap(projRows.first).title
+              : null;
+          final now = DateTime.now();
+          await txn.update(
+            'craft_items',
+            {
+              'quantity': item.quantity + link.quantityUsed,
+              'updated_at': now.toIso8601String(),
+            },
+            where: 'id = ?',
+            whereArgs: [item.id],
+          );
+          await txn.insert(
+            'usage_logs',
+            UsageLog(
+              craftItemId: item.id,
+              itemName: item.name,
+              projectId: link.projectId,
+              projectTitle: projectTitle,
+              action: UsageAction.restocked,
+              quantityDelta: link.quantityUsed,
+              unit: item.unit,
+              note: projectTitle != null
+                  ? 'Returned from $projectTitle'
+                  : 'Returned from project',
+              createdAt: now,
+            ).toMap(),
+          );
+        }
+      }
+
+      await txn.delete(
+        'project_materials',
+        where: 'id = ?',
+        whereArgs: [projectMaterialId],
+      );
+    });
+  }
+
+  @override
+  Future<void> seedSampleData() async {
+    final db = await _db;
+    await db.transaction((txn) async {
+      await _helper.seedDefaults(txn, includeSamples: true);
+    });
+  }
+
+  @override
+  Future<void> clearAllData() async {
+    final db = await _db;
+    await db.transaction((txn) async {
+      await txn.delete('usage_logs');
+      await txn.delete('project_materials');
+      await txn.delete('projects');
+      await txn.delete('craft_items');
+      await txn.delete('categories');
+      await _helper.seedDefaults(txn, includeSamples: false);
+    });
+  }
+
+  @override
+  Future<Map<String, Object?>> exportJson() async {
+    final snap = await loadAll();
+    return {
+      'app': 'Used Craft Track',
+      'schemaVersion': 1,
+      'exportedAt': DateTime.now().toIso8601String(),
+      'categories': snap.categories.map((c) => c.toMap()).toList(),
+      'craft_items': snap.items.map((i) => i.toMap()).toList(),
+      'projects': snap.projects.map((p) => p.toMap()).toList(),
+      'project_materials': snap.projectMaterials.map((m) => m.toMap()).toList(),
+      'usage_logs': snap.usageLogs.map((l) => l.toMap()).toList(),
+    };
+  }
+}

@@ -1,0 +1,460 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../core/constants/craft_constants.dart';
+import '../models/category_model.dart';
+import '../models/craft_item.dart';
+import '../models/craft_project.dart';
+import '../models/project_material.dart';
+import '../models/usage_log.dart';
+import 'craft_repository.dart';
+import 'seed_data.dart';
+
+class InMemoryCraftRepository implements CraftRepository {
+  InMemoryCraftRepository({bool seedSamples = false}) : _seedOnInit = seedSamples;
+
+  final bool _seedOnInit;
+  int _nextId = 1;
+
+  List<CraftCategory> categories = [];
+  List<CraftItem> items = [];
+  List<CraftProject> projects = [];
+  List<ProjectMaterial> projectMaterials = [];
+  List<UsageLog> usageLogs = [];
+
+  int _genId() => _nextId++;
+
+  Future<void> persist() async {}
+
+  void hydrateFromJson(Map<String, Object?> data) {
+    categories = ((data['categories'] as List<Object?>?) ?? [])
+        .map((e) => CraftCategory.fromMap(Map<String, Object?>.from(e! as Map)))
+        .toList();
+    items = ((data['craft_items'] as List<Object?>?) ?? [])
+        .map((e) => CraftItem.fromMap(Map<String, Object?>.from(e! as Map)))
+        .toList();
+    projects = ((data['projects'] as List<Object?>?) ?? [])
+        .map((e) => CraftProject.fromMap(Map<String, Object?>.from(e! as Map)))
+        .toList();
+    projectMaterials = ((data['project_materials'] as List<Object?>?) ?? [])
+        .map((e) => ProjectMaterial.fromMap(Map<String, Object?>.from(e! as Map)))
+        .toList();
+    usageLogs = ((data['usage_logs'] as List<Object?>?) ?? [])
+        .map((e) => UsageLog.fromMap(Map<String, Object?>.from(e! as Map)))
+        .toList();
+    _nextId = (data['next_id'] as num?)?.toInt() ?? _computeNextId();
+  }
+
+  int _computeNextId() {
+    var maxId = 0;
+    for (final c in categories) {
+      if ((c.id ?? 0) > maxId) maxId = c.id!;
+    }
+    for (final i in items) {
+      if ((i.id ?? 0) > maxId) maxId = i.id!;
+    }
+    for (final p in projects) {
+      if ((p.id ?? 0) > maxId) maxId = p.id!;
+    }
+    for (final m in projectMaterials) {
+      if ((m.id ?? 0) > maxId) maxId = m.id!;
+    }
+    for (final l in usageLogs) {
+      if ((l.id ?? 0) > maxId) maxId = l.id!;
+    }
+    return maxId + 1;
+  }
+
+  @override
+  Future<void> initialize() async {
+    if (categories.isEmpty) {
+      await _seed(includeSamples: _seedOnInit);
+    }
+  }
+
+  Future<void> _seed({required bool includeSamples}) async {
+    final categoryIds = <String, int>{};
+    for (final category in SeedData.defaultCategories()) {
+      final existing = categories.where((c) => c.name == category.name).toList();
+      if (existing.isNotEmpty) {
+        categoryIds[category.name] = existing.first.id!;
+      } else {
+        final created = category.copyWith(id: _genId());
+        categories.add(created);
+        categoryIds[category.name] = created.id!;
+      }
+    }
+
+    if (includeSamples) {
+      final now = DateTime.now();
+      final createdItems = <CraftItem>[];
+      for (final item in SeedData.sampleItems(categoryIds, now)) {
+        final saved = item.copyWith(id: _genId());
+        items.add(saved);
+        createdItems.add(saved);
+      }
+      final createdProjects = <CraftProject>[];
+      for (final project in SeedData.sampleProjects(now)) {
+        final saved = project.copyWith(id: _genId());
+        projects.add(saved);
+        createdProjects.add(saved);
+      }
+      for (final link in SeedData.sampleLinks(createdProjects, createdItems, now)) {
+        projectMaterials.add(link.copyWith(id: _genId()));
+      }
+      for (final log in SeedData.sampleLogs(createdItems, createdProjects, now)) {
+        usageLogs.add(
+          UsageLog(
+            id: _genId(),
+            craftItemId: log.craftItemId,
+            itemName: log.itemName,
+            projectId: log.projectId,
+            projectTitle: log.projectTitle,
+            action: log.action,
+            quantityDelta: log.quantityDelta,
+            unit: log.unit,
+            note: log.note,
+            createdAt: log.createdAt,
+          ),
+        );
+      }
+    }
+    await persist();
+  }
+
+  @override
+  Future<StudioSnapshot> loadAll() async {
+    final sortedCategories = [...categories]
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    final sortedItems = [...items]
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final sortedProjects = [...projects]
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final sortedLinks = [...projectMaterials]
+      ..sort((a, b) => b.addedAt.compareTo(a.addedAt));
+    final sortedLogs = [...usageLogs]
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+    return StudioSnapshot(
+      categories: sortedCategories,
+      items: sortedItems,
+      projects: sortedProjects,
+      projectMaterials: sortedLinks,
+      usageLogs: sortedLogs,
+    );
+  }
+
+  @override
+  Future<CraftCategory> addCategory(CraftCategory category) async {
+    if (categories.any((c) => c.name.toLowerCase() == category.name.toLowerCase())) {
+      throw StateError('Category "${category.name}" already exists.');
+    }
+    final created = category.copyWith(id: _genId());
+    categories.add(created);
+    await persist();
+    return created;
+  }
+
+  @override
+  Future<CraftCategory> updateCategory(CraftCategory category) async {
+    final idx = categories.indexWhere((c) => c.id == category.id);
+    if (idx != -1) categories[idx] = category;
+    await persist();
+    return category;
+  }
+
+  @override
+  Future<void> deleteCategory(int categoryId) async {
+    if (items.any((i) => i.categoryId == categoryId)) {
+      throw StateError('Cannot delete a category that still contains items.');
+    }
+    categories.removeWhere((c) => c.id == categoryId);
+    await persist();
+  }
+
+  @override
+  Future<CraftItem> addItem(CraftItem item) async {
+    final now = DateTime.now();
+    final created = item.copyWith(id: _genId(), createdAt: now, updatedAt: now);
+    items.add(created);
+    usageLogs.add(
+      UsageLog(
+        id: _genId(),
+        craftItemId: created.id,
+        itemName: created.name,
+        action: UsageAction.added,
+        quantityDelta: created.quantity,
+        unit: created.unit,
+        note: created.source.isNotEmpty ? created.source : 'Added to studio stash',
+        createdAt: now,
+      ),
+    );
+    await persist();
+    return created;
+  }
+
+  @override
+  Future<CraftItem> updateItem(CraftItem item) async {
+    final idx = items.indexWhere((i) => i.id == item.id);
+    final now = DateTime.now();
+    final updated = item.copyWith(updatedAt: now);
+    if (idx != -1) {
+      final prev = items[idx];
+      items[idx] = updated;
+      final delta = updated.quantity - prev.quantity;
+      if (delta.abs() > 0.0001) {
+        usageLogs.add(
+          UsageLog(
+            id: _genId(),
+            craftItemId: updated.id,
+            itemName: updated.name,
+            action: UsageAction.adjusted,
+            quantityDelta: delta,
+            unit: updated.unit,
+            note: 'Updated from item details',
+            createdAt: now,
+          ),
+        );
+      }
+    }
+    await persist();
+    return updated;
+  }
+
+  @override
+  Future<void> deleteItem(int itemId) async {
+    final idx = items.indexWhere((i) => i.id == itemId);
+    if (idx == -1) return;
+    final removed = items.removeAt(idx);
+    projectMaterials.removeWhere((m) => m.craftItemId == itemId);
+    usageLogs.add(
+      UsageLog(
+        id: _genId(),
+        craftItemId: null,
+        itemName: removed.name,
+        action: UsageAction.deleted,
+        quantityDelta: -removed.quantity,
+        unit: removed.unit,
+        note: 'Item removed from inventory',
+        createdAt: DateTime.now(),
+      ),
+    );
+    await persist();
+  }
+
+  @override
+  Future<CraftItem> adjustItemQuantity({
+    required int itemId,
+    required double delta,
+    required UsageAction action,
+    String note = '',
+    int? projectId,
+    String? projectTitle,
+  }) async {
+    final idx = items.indexWhere((i) => i.id == itemId);
+    if (idx == -1) throw StateError('Item not found.');
+    final current = items[idx];
+    final nextQty = (current.quantity + delta) < 0 ? 0.0 : current.quantity + delta;
+    final actualDelta = nextQty - current.quantity;
+    final now = DateTime.now();
+    final updated = current.copyWith(quantity: nextQty, updatedAt: now);
+    items[idx] = updated;
+    if (actualDelta.abs() > 0.0001 || note.isNotEmpty) {
+      usageLogs.add(
+        UsageLog(
+          id: _genId(),
+          craftItemId: itemId,
+          itemName: current.name,
+          projectId: projectId,
+          projectTitle: projectTitle,
+          action: action,
+          quantityDelta: actualDelta,
+          unit: current.unit,
+          note: note,
+          createdAt: now,
+        ),
+      );
+    }
+    await persist();
+    return updated;
+  }
+
+  @override
+  Future<CraftProject> addProject(CraftProject project) async {
+    final now = DateTime.now();
+    final created = project.copyWith(id: _genId(), createdAt: now, updatedAt: now);
+    projects.add(created);
+    await persist();
+    return created;
+  }
+
+  @override
+  Future<CraftProject> updateProject(CraftProject project) async {
+    final idx = projects.indexWhere((p) => p.id == project.id);
+    final updated = project.copyWith(updatedAt: DateTime.now());
+    if (idx != -1) projects[idx] = updated;
+    await persist();
+    return updated;
+  }
+
+  @override
+  Future<void> deleteProject(int projectId) async {
+    projects.removeWhere((p) => p.id == projectId);
+    projectMaterials.removeWhere((m) => m.projectId == projectId);
+    await persist();
+  }
+
+  @override
+  Future<ProjectMaterial> addMaterialToProject({
+    required int projectId,
+    required int craftItemId,
+    required double quantityUsed,
+    String notes = '',
+  }) async {
+    final itemIdx = items.indexWhere((i) => i.id == craftItemId);
+    final projIdx = projects.indexWhere((p) => p.id == projectId);
+    if (itemIdx == -1 || projIdx == -1) {
+      throw StateError('Project or craft item not found.');
+    }
+    final item = items[itemIdx];
+    final project = projects[projIdx];
+    if (quantityUsed <= 0) {
+      throw ArgumentError('Quantity used must be greater than zero.');
+    }
+    if (quantityUsed > item.quantity) {
+      throw StateError('Not enough stock available for ${item.name}.');
+    }
+
+    final now = DateTime.now();
+    final link = ProjectMaterial(
+      id: _genId(),
+      projectId: projectId,
+      craftItemId: craftItemId,
+      quantityUsed: quantityUsed,
+      notes: notes,
+      addedAt: now,
+    );
+    projectMaterials.add(link);
+    items[itemIdx] = item.copyWith(
+      quantity: (item.quantity - quantityUsed) < 0 ? 0.0 : item.quantity - quantityUsed,
+      updatedAt: now,
+    );
+    projects[projIdx] = project.copyWith(updatedAt: now);
+    usageLogs.add(
+      UsageLog(
+        id: _genId(),
+        craftItemId: craftItemId,
+        itemName: item.name,
+        projectId: projectId,
+        projectTitle: project.title,
+        action: UsageAction.used,
+        quantityDelta: -quantityUsed,
+        unit: item.unit,
+        note: notes.isNotEmpty ? notes : 'Linked to ${project.title}',
+        createdAt: now,
+      ),
+    );
+    await persist();
+    return link;
+  }
+
+  @override
+  Future<void> removeMaterialFromProject(
+    int projectMaterialId, {
+    bool restoreStock = true,
+  }) async {
+    final idx = projectMaterials.indexWhere((m) => m.id == projectMaterialId);
+    if (idx == -1) return;
+    final link = projectMaterials.removeAt(idx);
+    if (restoreStock) {
+      final itemIdx = items.indexWhere((i) => i.id == link.craftItemId);
+      if (itemIdx != -1) {
+        final item = items[itemIdx];
+        final proj = projects.where((p) => p.id == link.projectId).toList();
+        final projectTitle = proj.isNotEmpty ? proj.first.title : null;
+        final now = DateTime.now();
+        items[itemIdx] = item.copyWith(
+          quantity: item.quantity + link.quantityUsed,
+          updatedAt: now,
+        );
+        usageLogs.add(
+          UsageLog(
+            id: _genId(),
+            craftItemId: item.id,
+            itemName: item.name,
+            projectId: link.projectId,
+            projectTitle: projectTitle,
+            action: UsageAction.restocked,
+            quantityDelta: link.quantityUsed,
+            unit: item.unit,
+            note: projectTitle != null
+                ? 'Returned from $projectTitle'
+                : 'Returned from project',
+            createdAt: now,
+          ),
+        );
+      }
+    }
+    await persist();
+  }
+
+  @override
+  Future<void> seedSampleData() async {
+    await _seed(includeSamples: true);
+  }
+
+  @override
+  Future<void> clearAllData() async {
+    categories.clear();
+    items.clear();
+    projects.clear();
+    projectMaterials.clear();
+    usageLogs.clear();
+    _nextId = 1;
+    await _seed(includeSamples: false);
+  }
+
+  @override
+  Future<Map<String, Object?>> exportJson() async {
+    return {
+      'app': 'Used Craft Track',
+      'schemaVersion': 1,
+      'exportedAt': DateTime.now().toIso8601String(),
+      'next_id': _nextId,
+      'categories': categories.map((c) => c.toMap()).toList(),
+      'craft_items': items.map((i) => i.toMap()).toList(),
+      'projects': projects.map((p) => p.toMap()).toList(),
+      'project_materials': projectMaterials.map((m) => m.toMap()).toList(),
+      'usage_logs': usageLogs.map((l) => l.toMap()).toList(),
+    };
+  }
+}
+
+class PrefsCraftRepository extends InMemoryCraftRepository {
+  PrefsCraftRepository({SharedPreferences? prefs})
+      : _prefs = prefs,
+        super(seedSamples: true);
+
+  static const String _storageKey = 'used_craft_track_store_v1';
+  SharedPreferences? _prefs;
+
+  @override
+  Future<void> initialize() async {
+    _prefs ??= await SharedPreferences.getInstance();
+    final raw = _prefs!.getString(_storageKey);
+    if (raw != null && raw.isNotEmpty) {
+      final decoded = Map<String, Object?>.from(jsonDecode(raw) as Map);
+      hydrateFromJson(decoded);
+      if (categories.isNotEmpty) return;
+    }
+    await super.initialize();
+  }
+
+  @override
+  Future<void> persist() async {
+    _prefs ??= await SharedPreferences.getInstance();
+    final snapshot = await exportJson();
+    await _prefs!.setString(_storageKey, jsonEncode(snapshot));
+  }
+}

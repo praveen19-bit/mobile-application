@@ -1,0 +1,103 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:used_craft_track/core/constants/craft_constants.dart';
+import 'package:used_craft_track/models/craft_item.dart';
+import 'package:used_craft_track/models/craft_project.dart';
+import 'package:used_craft_track/services/prefs_craft_repository.dart';
+
+void main() {
+  group('InMemoryCraftRepository', () {
+    late InMemoryCraftRepository repo;
+
+    setUp(() async {
+      repo = InMemoryCraftRepository(seedSamples: false);
+      await repo.initialize();
+    });
+
+    test('adds item and records added usage log', () async {
+      final catId = repo.categories.first.id!;
+      final now = DateTime.now();
+      final created = await repo.addItem(
+        CraftItem(
+          name: 'Linen Ribbon Remnants',
+          categoryId: catId,
+          quantity: 4,
+          unit: 'm',
+          condition: CraftCondition.leftover,
+          estimatedValue: 1.5,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+
+      final snap = await repo.loadAll();
+      expect(snap.items.length, 1);
+      expect(snap.items.first.id, created.id);
+      expect(snap.usageLogs.length, 1);
+      expect(snap.usageLogs.first.action, UsageAction.added);
+      expect(snap.usageLogs.first.quantityDelta, 4);
+    });
+
+    test('linking material deducts stock and returning restores stock', () async {
+      final catId = repo.categories.first.id!;
+      final now = DateTime.now();
+      final item = await repo.addItem(
+        CraftItem(
+          name: 'Cotton Yarn',
+          categoryId: catId,
+          quantity: 5,
+          unit: 'skeins',
+          condition: CraftCondition.likeNew,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      final project = await repo.addProject(
+        CraftProject(
+          title: 'Crochet Coasters',
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+
+      final link = await repo.addMaterialToProject(
+        projectId: project.id!,
+        craftItemId: item.id!,
+        quantityUsed: 2,
+        notes: 'Four coasters',
+      );
+
+      var snap = await repo.loadAll();
+      expect(snap.items.first.quantity, 3);
+      expect(snap.projectMaterials.length, 1);
+      expect(snap.usageLogs.first.action, UsageAction.used);
+      expect(snap.usageLogs.first.quantityDelta, -2);
+
+      await repo.removeMaterialFromProject(link.id!, restoreStock: true);
+      snap = await repo.loadAll();
+      expect(snap.items.first.quantity, 5);
+      expect(snap.projectMaterials, isEmpty);
+      expect(snap.usageLogs.first.action, UsageAction.restocked);
+    });
+
+    test('prevents deleting category that still has items', () async {
+      final catId = repo.categories.first.id!;
+      final now = DateTime.now();
+      await repo.addItem(
+        CraftItem(
+          name: 'Felt Squares',
+          categoryId: catId,
+          quantity: 3,
+          unit: 'sheets',
+          condition: CraftCondition.good,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+
+      expect(
+        () => repo.deleteCategory(catId),
+        throwsA(isA<StateError>()),
+      );
+    });
+  });
+}
