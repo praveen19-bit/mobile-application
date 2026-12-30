@@ -1006,17 +1006,90 @@ export function createAppServer(store = createStore()) {
         if (!requireAuth()) return;
         return sendJson(res, 200, { parties: store.parties });
       }
+      if (req.method === 'POST' && path === '/api/parties') {
+        if (!requireRoles(['agent', 'admin'])) return;
+        const body = await readBody(req);
+        const full_name = sanitizeText(body.full_name, 100);
+        const phone = sanitizeText(body.phone, 24);
+        const idNum = sanitizeText(body.id_doc_number, 32).toUpperCase();
+        if (!full_name || !phone || !idNum) {
+          return sendJson(res, 400, { error: 'Name, phone, and ID number are required.' });
+        }
+        const masked = idNum.length > 4 ? `XXXX-XXXX-${idNum.slice(-4)}` : 'XXXX';
+        const party = {
+          id: store.id(),
+          party_type: body.party_type === 'seller' ? 'seller' : 'buyer',
+          full_name,
+          phone,
+          email: sanitizeText(body.email, 160),
+          city: sanitizeText(body.city, 60) || 'Coimbatore',
+          state: sanitizeText(body.state, 60) || 'Tamil Nadu',
+          id_doc_type: sanitizeText(body.id_doc_type, 40) || 'Aadhaar',
+          id_doc_number: idNum,
+          id_doc_masked: masked,
+          kyc_status: 'pending',
+          created_at: new Date().toISOString(),
+        };
+        store.parties.unshift(party);
+        store.recordAudit('party_created', currentUser, full_name, `Added ${party.party_type} KYC profile`);
+        return sendJson(res, 201, { party });
+      }
 
       // Document Vault metadata & OCR status
       if (req.method === 'GET' && path === '/api/documents') {
         if (!requireAuth()) return;
         return sendJson(res, 200, { documents: store.documents });
       }
+      const verifyDocMatch = path.match(/^\/api\/documents\/(\d+)\/verify$/);
+      if (req.method === 'PATCH' && verifyDocMatch) {
+        if (!requireRoles(['agent', 'admin'])) return;
+        const doc = store.documents.find((x) => x.id === Number(verifyDocMatch[1]));
+        if (!doc) return sendJson(res, 404, { error: 'Document not found.' });
+        const body = await readBody(req);
+        const status = ['verified', 'flagged', 'pending'].includes(body.status) ? body.status : 'verified';
+        doc.status = status;
+        doc.ocr_status = status === 'verified' ? 'matched' : status === 'flagged' ? 'mismatch_review' : doc.ocr_status;
+        store.recordAudit('document_reviewed', currentUser, doc.file_name, `Marked ${status}`);
+        return sendJson(res, 200, { document: doc });
+      }
 
       // RTO Appointments
       if (req.method === 'GET' && path === '/api/appointments') {
         if (!requireAuth()) return;
         return sendJson(res, 200, { appointments: store.appointments });
+      }
+      if (req.method === 'POST' && path === '/api/appointments') {
+        if (!requireAuth()) return;
+        const body = await readBody(req);
+        const rto_office = sanitizeText(body.rto_office, 100);
+        const visit_date = sanitizeText(body.visit_date, 20);
+        const time_slot = sanitizeText(body.time_slot, 20) || '10:30 AM';
+        if (!rto_office || !visit_date) {
+          return sendJson(res, 400, { error: 'RTO office and visit date are required.' });
+        }
+        const appt = {
+          id: store.id(),
+          application_id: sanitizeText(body.application_id, 40) || 'GENERAL',
+          vehicle_label: sanitizeText(body.vehicle_label, 120) || 'Pending Vehicle Assignment',
+          rto_office,
+          visit_date,
+          time_slot,
+          counter: 'Counter 2 · Transfer Desk',
+          reminder: '60 min before',
+          status: 'scheduled',
+        };
+        store.appointments.unshift(appt);
+        store.recordAudit('appointment_booked', currentUser, rto_office, `${visit_date} at ${time_slot}`);
+        return sendJson(res, 201, { appointment: appt });
+      }
+      const cancelApptMatch = path.match(/^\/api\/appointments\/(\d+)\/cancel$/);
+      if (req.method === 'PATCH' && cancelApptMatch) {
+        if (!requireAuth()) return;
+        const appt = store.appointments.find((x) => x.id === Number(cancelApptMatch[1]));
+        if (!appt) return sendJson(res, 404, { error: 'Appointment not found.' });
+        appt.status = 'cancelled';
+        store.recordAudit('appointment_cancelled', currentUser, appt.rto_office, `${appt.visit_date} ${appt.time_slot}`, 'warning');
+        return sendJson(res, 200, { appointment: appt });
       }
 
       // Transfer events timeline
@@ -1040,6 +1113,11 @@ export function createAppServer(store = createStore()) {
         if (!requireAuth()) return;
         return sendJson(res, 200, { notifications: store.notifications });
       }
+      if (req.method === 'PATCH' && path === '/api/notifications/read-all') {
+        if (!requireAuth()) return;
+        store.notifications.forEach((n) => { n.is_read = true; });
+        return sendJson(res, 200, { ok: true });
+      }
       const readNotifMatch = path.match(/^\/api\/notifications\/(\d+)\/read$/);
       if (req.method === 'PATCH' && readNotifMatch) {
         if (!requireAuth()) return;
@@ -1053,6 +1131,26 @@ export function createAppServer(store = createStore()) {
       if (req.method === 'GET' && path === '/api/support') {
         if (!requireAuth()) return;
         return sendJson(res, 200, { tickets: store.tickets, messages: store.chatMessages });
+      }
+      if (req.method === 'POST' && path === '/api/support/tickets') {
+        if (!requireAuth()) return;
+        const body = await readBody(req);
+        const subject = sanitizeText(body.subject, 140);
+        if (!subject) return sendJson(res, 400, { error: 'Ticket subject required.' });
+        const ticket = {
+          id: store.id(),
+          ticket_number: `TKT-${new Date().getFullYear()}-${crypto.randomInt(2050, 9999)}`,
+          subject,
+          category: sanitizeText(body.category, 40) || 'General',
+          customer_name: currentUser.full_name,
+          assigned_agent: 'Devon Brooks',
+          status: 'open',
+          priority: body.priority === 'high' ? 'high' : 'normal',
+          reference_id: sanitizeText(body.reference_id, 40) || 'GENERAL',
+          created_at: new Date().toISOString(),
+        };
+        store.tickets.unshift(ticket);
+        return sendJson(res, 201, { ticket });
       }
       if (req.method === 'POST' && path === '/api/support/messages') {
         if (!requireAuth()) return;

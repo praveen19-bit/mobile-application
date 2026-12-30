@@ -4,24 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#041330" />
-  <title>Used Craft Track — Mobile App</title>
+  <title>Used Craft Track</title>
   <style>
     :root {
-      --studio: #d4d6da;
       --navy: #041330;
       --royal: #072f73;
       --glow: #1266d4;
+      --canvas: #f4f6f9;
       --snow: #ffffff;
-      --soft: #f3f4f6;
-      --soft2: #e7eaf0;
+      --soft: #eef1f5;
       --obsidian: #0d0f14;
       --ink: #111318;
       --muted: #6b7280;
       --muted-num: #9ca3af;
-      --line: #e5e7eb;
+      --line: #e5e8ee;
       --emerald: #059669;
-      --red: #dc2626;
       --amber: #d97706;
+      --red: #dc2626;
+      --sidebar-w: 252px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -30,257 +30,329 @@
       height: 100%;
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       color: var(--ink);
-      background: var(--navy);
-      overflow-x: hidden;
+      background: var(--canvas);
     }
 
-    /* Mobile-First Shell: edge-to-edge full screen on phones */
-    body {
+    /* Full App Shell: Mobile-First column -> Desktop Sidebar + Workspace */
+    .shell {
       display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .app-root {
-      width: 100%;
       min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      position: relative;
-    }
-
-    /* Compact desktop top switcher (slim & non-intrusive on mobile) */
-    .desktop-bar {
-      display: none;
-    }
-
-    /* Mobile-First Phone Viewport */
-    .mobile-shell {
       width: 100%;
+      position: relative;
+    }
+
+    /* DESKTOP SIDEBAR (Hidden on mobile < 960px) */
+    .sidebar {
+      display: none;
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background:
+        radial-gradient(circle at 20% 85%, rgba(24,115,232,0.42), transparent 55%),
+        linear-gradient(180deg, #041330 0%, #072b69 100%);
+      color: #fff;
+      flex-direction: column;
+      padding: 22px 14px 18px;
+      position: sticky;
+      top: 0;
       height: 100dvh;
+      overflow-y: auto;
+    }
+    @media (min-width: 960px) {
+      .sidebar { display: flex; }
+    }
+
+    .sb-brand {
+      display: flex; align-items: center; gap: 10px;
+      padding: 4px 10px 22px;
+      font-size: 16px; font-weight: 800; letter-spacing: -0.3px;
+    }
+    .sb-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: #fff;
+      box-shadow: 0 0 0 4px rgba(18,102,212,0.45);
+    }
+    .sb-sec-lbl {
+      font-size: 10px; font-weight: 700; letter-spacing: 1.2px;
+      color: rgba(255,255,255,0.45); text-transform: uppercase;
+      padding: 12px 12px 6px;
+    }
+    .sb-nav { display: flex; flex-direction: column; gap: 3px; }
+    .sb-btn {
+      display: flex; align-items: center; gap: 11px;
+      width: 100%; border: 0; background: transparent;
+      color: rgba(255,255,255,0.78);
+      font-size: 13.5px; font-weight: 600;
+      padding: 10px 12px; border-radius: 999px;
+      cursor: pointer; text-align: left;
+      transition: background 0.16s, color 0.16s;
+    }
+    .sb-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .sb-btn.active {
+      background: #fff; color: var(--obsidian);
+      box-shadow: 0 8px 20px rgba(2,12,32,0.28);
+    }
+    .sb-badge {
+      margin-left: auto; font-size: 10px; font-weight: 800;
+      padding: 2px 7px; border-radius: 999px;
+      background: #ef4444; color: #fff;
+    }
+    .sb-btn.active .sb-badge { background: var(--obsidian); color: #fff; }
+
+    .sb-user {
+      margin-top: auto;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 18px;
+      padding: 12px;
+      cursor: pointer;
+    }
+    .sb-user:hover { background: rgba(255,255,255,0.16); }
+    .sb-user-row { display: flex; align-items: center; gap: 10px; }
+    .sb-u-name { font-size: 13px; font-weight: 700; color: #fff; }
+    .sb-u-role { font-size: 10.5px; color: rgba(255,255,255,0.68); margin-top: 1px; }
+
+    /* MAIN AREA */
+    .main {
+      flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
-      position: relative;
-      overflow: hidden;
+      background: var(--navy);
+    }
+    @media (min-width: 960px) {
+      .main { background: var(--canvas); padding: 26px 32px 48px; }
+    }
+
+    /* Mobile Royal-Blue Header (Hidden on desktop >= 960px) */
+    .mob-header {
       background:
-        radial-gradient(circle at 50% 42%, rgba(28,125,240,0.92) 0%, rgba(11,72,158,0.88) 44%, rgba(4,19,48,1) 88%),
+        radial-gradient(circle at 50% 62%, rgba(28,125,240,0.92) 0%, rgba(11,72,158,0.88) 44%, rgba(4,19,48,1) 88%),
         linear-gradient(180deg, #041330 0%, #072f73 55%, #1162cf 100%);
       color: #fff;
+      padding: max(16px, env(safe-area-inset-top)) 18px 0;
+      display: flex; flex-direction: column; align-items: center;
+      flex-shrink: 0;
     }
+    @media (min-width: 960px) { .mob-header { display: none; } }
 
-    /* Desktop framing (clean centered mobile app with optional 3-screen view) */
-    @media (min-width: 640px) {
-      body {
-        background:
-          radial-gradient(circle at 18% 15%, rgba(255,255,255,0.48), transparent 45%),
-          radial-gradient(circle at 82% 88%, rgba(155,162,175,0.35), transparent 45%),
-          var(--studio);
-        padding: 16px 16px 28px;
-        gap: 14px;
-        min-height: 100dvh;
-        height: auto;
-      }
-      .desktop-bar {
-        display: flex;
-        width: 100%;
-        max-width: 1080px;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        background: rgba(255,255,255,0.78);
-        backdrop-filter: blur(18px);
-        border: 1px solid rgba(255,255,255,0.9);
-        border-radius: 999px;
-        padding: 6px 10px 6px 16px;
-        box-shadow: 0 10px 28px rgba(4,19,48,0.08);
-      }
-      .mobile-shell {
-        width: 400px;
-        height: min(820px, calc(100dvh - 102px));
-        min-height: 640px;
-        border-radius: 42px;
-        border: 3px solid rgba(255,255,255,0.9);
-        box-shadow:
-          0 34px 64px -18px rgba(4,19,48,0.32),
-          0 10px 24px -10px rgba(4,19,48,0.18);
-      }
-    }
-
-    .brand-row {
-      display: flex; align-items: center; gap: 8px;
-      font-size: 13px; font-weight: 800; color: var(--obsidian);
-    }
-    .brand-dot {
-      width: 8px; height: 8px; border-radius: 50%; background: var(--glow);
-      box-shadow: 0 0 0 4px rgba(18,102,212,0.16);
-    }
-    .ctrl-group { display: flex; align-items: center; gap: 6px; }
-    .seg {
-      display: flex; background: rgba(13,15,20,0.06); border-radius: 999px; padding: 3px;
-    }
-    .seg button {
-      border: 0; background: transparent; padding: 6px 12px; border-radius: 999px;
-      font-size: 11.5px; font-weight: 700; color: #4b5563; cursor: pointer;
-    }
-    .seg button.active { background: var(--obsidian); color: #fff; }
-    .role-btn {
-      border: 1px solid rgba(13,15,20,0.1); background: #fff; color: var(--obsidian);
-      padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
-    }
-    .role-btn.active { background: var(--royal); color: #fff; border-color: var(--royal); }
-
-    /* Showcase Grid (Desktop secondary mode only) */
-    .showcase {
-      display: flex; align-items: center; justify-content: center;
-      gap: 28px; width: 100%; max-width: 1120px; padding: 12px 0 24px;
+    /* Desktop Page Title Header (compact, inside canvas — NO top menu bar) */
+    .desk-page-hdr {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
       flex-wrap: wrap;
     }
-    .mini-phone {
-      width: 318px; height: 670px; border-radius: 40px;
-      border: 3px solid rgba(255,255,255,0.9);
-      overflow: hidden; position: relative; display: flex; flex-direction: column;
-      background:
-        radial-gradient(circle at 50% 42%, rgba(28,125,240,0.92) 0%, rgba(11,72,158,0.88) 44%, rgba(4,19,48,1) 88%),
-        linear-gradient(180deg, #041330 0%, #072f73 55%, #1162cf 100%);
-      color: #fff;
-      box-shadow: 0 32px 60px -18px rgba(4,19,48,0.34);
-      flex-shrink: 0;
-    }
-    .mini-phone.elevated { width: 332px; height: 704px; transform: translateY(-16px); }
-    @media (max-width: 1060px) { .mini-phone.elevated { transform: none; } }
+    @media (min-width: 960px) { .desk-page-hdr { display: flex; } }
+    .desk-title { font-size: 26px; font-weight: 700; letter-spacing: -0.7px; color: var(--obsidian); }
+    .desk-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
 
-    /* Shared Top Bar inside Phone */
-    .top-area {
-      flex-shrink: 0;
-      padding: max(16px, env(safe-area-inset-top)) 18px 0;
+    /* Content Workspace Sheet */
+    .workspace {
+      flex: 1;
+      background: var(--canvas);
+      border-radius: 28px 28px 0 0;
+      padding: 18px 16px calc(104px + env(safe-area-inset-bottom));
+      min-height: 0;
+      overflow-y: auto;
+    }
+    @media (min-width: 960px) {
+      .workspace {
+        background: transparent;
+        border-radius: 0;
+        padding: 0;
+        overflow: visible;
+      }
+    }
+
+    /* Royal Blue Hero Card (Used inside Desktop Dashboard & Mobile Home) */
+    .royal-card {
+      background:
+        radial-gradient(circle at 75% 58%, rgba(30,128,242,0.92) 0%, rgba(10,66,148,0.92) 48%, rgba(4,19,48,1) 92%),
+        linear-gradient(135deg, #041330 0%, #072f73 55%, #1266d4 100%);
+      color: #fff;
+      border-radius: 26px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      align-items: center;
+      justify-content: space-between;
+      min-height: 292px;
     }
-    .top-row {
-      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+
+    /* Grids */
+    .dash-top-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 960px) {
+      .dash-top-grid { grid-template-columns: 1.15fr 1fr; gap: 20px; }
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+    @media (min-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 20px; }
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 960px) {
+      .two-col { grid-template-columns: 1fr 1fr; gap: 20px; }
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 720px) {
+      .cards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1280px) {
+      .cards-grid.three { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    /* Cards & Surfaces */
+    .card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+    }
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: border-color 0.16s, transform 0.16s;
+    }
+    .kpi-card:hover { border-color: #cbd5e1; transform: translateY(-1px); }
+    .kpi-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; }
+    .kpi-val { font-size: 26px; font-weight: 700; color: var(--obsidian); margin-top: 6px; font-variant-numeric: tabular-nums; letter-spacing: -0.6px; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+    /* Shared Buttons / Pills / Inputs */
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #f7d9c4 0%, #c98a6b 48%, #3c261f 100%);
+      border: 2px solid rgba(255,255,255,0.78);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 800; color: #fff; flex-shrink: 0; cursor: pointer;
     }
     .glass-circle {
       width: 38px; height: 38px; border-radius: 50%;
-      background: rgba(255,255,255,0.13);
-      border: 1px solid rgba(255,255,255,0.22);
-      backdrop-filter: blur(12px);
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);
       display: flex; align-items: center; justify-content: center;
       color: #fff; cursor: pointer; position: relative; flex-shrink: 0;
-      transition: background 0.18s;
     }
-    .glass-circle:hover { background: rgba(255,255,255,0.22); }
     .notif-dot {
       position: absolute; top: 8px; right: 9px;
       width: 7px; height: 7px; border-radius: 50%; background: #ef4444;
       border: 1.5px solid #092b66;
     }
-    .avatar-circle {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: radial-gradient(circle at 32% 28%, #f7d9c4 0%, #c98a6b 48%, #3c261f 100%);
-      border: 2px solid rgba(255,255,255,0.78);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 13px; font-weight: 800; color: #fff; cursor: pointer; flex-shrink: 0;
-    }
-    .hdr-title-wrap { text-align: center; flex: 1; min-width: 0; }
-    .hdr-title { font-size: 16px; font-weight: 700; color: #fff; letter-spacing: -0.2px; }
-    .hdr-sub { font-size: 11px; color: rgba(255,255,255,0.74); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
-    /* Home Hero Header & Stacked Cards */
-    .balance-lbl { font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.78); margin-top: 8px; }
-    .balance-num {
-      font-size: clamp(34px, 9.5vw, 42px);
-      font-weight: 600; letter-spacing: -1.5px; line-height: 1.1; margin-top: 4px;
-      font-variant-numeric: tabular-nums; color: #fff;
-    }
-    @media (min-width: 640px) { .balance-num { font-size: 38px; } }
+    .balance-lbl { font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.76); margin-top: 8px; }
+    .balance-num { font-size: clamp(32px, 8vw, 44px); font-weight: 600; letter-spacing: -1.5px; line-height: 1.08; margin-top: 4px; font-variant-numeric: tabular-nums; }
     .balance-num .frac { color: rgba(255,255,255,0.52); font-weight: 500; }
     .trend-pill {
-      margin-top: 9px;
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 4px 12px; border-radius: 999px;
-      background: rgba(255,255,255,0.14);
-      border: 1px solid rgba(255,255,255,0.2);
+      display: inline-flex; align-items: center; gap: 5px; width: fit-content;
+      margin-top: 10px; padding: 4px 12px; border-radius: 999px;
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.2);
       font-size: 11px; font-weight: 600; color: #fff;
     }
 
-    .card-deck {
-      width: 100%; height: 128px; position: relative; margin-top: 18px;
-    }
+    /* Stacked frosted Smart RC deck */
+    .card-deck { width: 100%; height: 124px; position: relative; margin-top: 18px; }
     .deck-layer {
       position: absolute; left: 50%; transform: translateX(-50%);
       border-radius: 16px 16px 0 0;
       background: linear-gradient(180deg, rgba(160,205,255,0.24), rgba(255,255,255,0.06));
       border: 1px solid rgba(255,255,255,0.18); border-bottom: 0;
     }
-    .deck-layer.l3 { width: 72%; height: 128px; top: 0; opacity: 0.45; }
-    .deck-layer.l2 { width: 86%; height: 118px; top: 10px; opacity: 0.72; }
+    .deck-layer.l3 { width: 72%; height: 124px; top: 0; opacity: 0.45; }
+    .deck-layer.l2 { width: 86%; height: 114px; top: 10px; opacity: 0.72; }
     .deck-layer.l1 {
-      width: 100%; height: 108px; top: 20px;
+      width: 100%; height: 104px; top: 20px;
       border-radius: 18px 18px 0 0;
-      background: linear-gradient(135deg, rgba(140,198,255,0.38) 0%, rgba(40,120,220,0.32) 55%, rgba(165,212,255,0.32) 100%);
+      background: linear-gradient(135deg, rgba(140,198,255,0.38) 0%, rgba(40,120,220,0.32) 55%, rgba(165,212,255,0.3) 100%);
       border: 1px solid rgba(255,255,255,0.36); border-bottom: 0;
       backdrop-filter: blur(14px);
-      padding: 15px 18px 16px;
+      padding: 15px 18px;
       display: flex; flex-direction: column; justify-content: space-between;
       cursor: pointer;
     }
-    .deck-meta { font-size: 10px; font-weight: 700; letter-spacing: 0.7px; color: rgba(255,255,255,0.88); }
-    .deck-row { display: flex; align-items: flex-end; justify-content: space-between; font-size: 11.5px; font-weight: 600; color: #fff; }
-    .deck-mark { font-size: 15px; font-weight: 800; font-style: italic; color: rgba(255,255,255,0.68); }
+    .deck-meta { font-size: 10px; font-weight: 700; letter-spacing: 0.7px; color: rgba(255,255,255,0.9); }
+    .deck-row { display: flex; justify-content: space-between; align-items: flex-end; font-size: 11.5px; font-weight: 600; color: #fff; }
 
-    /* Snow Bottom Sheet (Proper Flex Scrolling — zero clipping!) */
-    .snow-sheet {
-      flex: 1;
-      min-height: 0;
-      background: #f5f6f8;
-      color: var(--ink);
-      border-radius: 28px 28px 0 0;
-      padding: 16px 16px calc(96px + env(safe-area-inset-bottom));
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      position: relative;
-      z-index: 2;
-      box-shadow: 0 -10px 28px rgba(4,19,48,0.12);
+    /* Desktop Smart Pass Card inside royal-card */
+    .desk-rc-card {
+      margin-top: 22px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(140,198,255,0.28) 0%, rgba(255,255,255,0.08) 100%);
+      border: 1px solid rgba(255,255,255,0.26);
+      padding: 16px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      cursor: pointer;
     }
-    .snow-sheet.white { background: #fff; }
-    .snow-sheet::-webkit-scrollbar { width: 0; height: 0; }
 
     /* Action Pills */
-    .action-row { display: flex; align-items: center; gap: 8px; }
+    .action-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .act-pill {
-      flex: 1; height: 42px; border-radius: 999px; border: 0;
-      background: #e9ecf1; color: var(--obsidian);
+      flex: 1; min-width: 112px; height: 42px; border-radius: 999px; border: 0;
+      background: var(--soft); color: var(--obsidian);
       font-size: 12.5px; font-weight: 600;
       display: flex; align-items: center; justify-content: center; gap: 6px;
-      cursor: pointer; transition: background 0.16s;
+      cursor: pointer; transition: background 0.15s;
     }
-    .act-pill:hover { background: #dde2e9; }
+    .act-pill:hover { background: #e2e6ed; }
+    .act-pill.primary { background: var(--obsidian); color: #fff; }
+    .act-pill.primary:hover { background: #1f2430; }
     .swap-circle {
       width: 42px; height: 42px; border-radius: 50%; border: 0;
-      background: #e9ecf1; color: var(--obsidian);
+      background: var(--soft); color: var(--obsidian);
       display: flex; align-items: center; justify-content: center;
       cursor: pointer; flex-shrink: 0;
     }
-    .swap-circle:hover { background: #dde2e9; }
 
-    /* Section Headers & Transaction Rows */
+    .btn {
+      border: 0; border-radius: 999px; padding: 9px 16px;
+      font-size: 12.5px; font-weight: 700;
+      background: var(--obsidian); color: #fff; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:hover { background: #1f2430; }
+    .btn.soft { background: var(--soft); color: var(--obsidian); }
+    .btn.soft:hover { background: #e1e6ed; }
+    .btn.blue { background: var(--glow); color: #fff; }
+    .btn.blue:hover { background: var(--royal); }
+    .btn.danger { background: #fee2e2; color: var(--red); }
+    .btn.full { width: 100%; padding: 11px; }
+
     .sec-hdr {
       display: flex; align-items: center; justify-content: space-between;
-      margin: 16px 0 10px;
+      margin: 18px 0 10px; gap: 10px;
     }
-    .sec-hdr h3 { font-size: 15px; font-weight: 700; letter-spacing: -0.2px; color: var(--obsidian); }
+    .sec-hdr h3 { font-size: 15.5px; font-weight: 700; letter-spacing: -0.25px; color: var(--obsidian); }
     .sec-hdr button {
       border: 0; background: transparent; font-size: 12px; font-weight: 600;
       color: var(--muted); cursor: pointer;
     }
     .sec-hdr button:hover { color: var(--royal); }
 
+    /* Transaction Rows */
     .tx-list { display: flex; flex-direction: column; gap: 8px; }
     .tx-row {
-      display: flex; align-items: center; gap: 11px;
-      padding: 8px 10px; border-radius: 14px;
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 12px; border-radius: 14px;
       background: #fff; border: 1px solid #eceff3;
       cursor: pointer; transition: border-color 0.15s;
     }
@@ -294,62 +366,33 @@
     .tx-ico.amber { background: #fef3c7; color: #b45309; }
     .tx-ico.red { background: #fee2e2; color: #dc2626; }
     .tx-mid { flex: 1; min-width: 0; }
-    .tx-title { font-size: 12.5px; font-weight: 600; color: var(--obsidian); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tx-sub { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-title { font-size: 13px; font-weight: 600; color: var(--obsidian); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
     .tx-right { text-align: right; flex-shrink: 0; }
-    .tx-amt { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--obsidian); }
+    .tx-amt { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .tx-amt.pos { color: var(--emerald); }
     .tx-amt.neg { color: var(--red); }
     .tx-amt.pending { color: var(--amber); }
 
-    /* Floating Bottom Dock with soft fade backdrop */
-    .dock-fade {
-      position: absolute; left: 0; right: 0; bottom: 0; z-index: 10;
-      padding: 16px 16px max(14px, env(safe-area-inset-bottom));
-      background: linear-gradient(180deg, rgba(245,246,248,0) 0%, rgba(245,246,248,0.88) 45%, rgba(245,246,248,0.98) 100%);
-      pointer-events: none;
-    }
-    .dock-fade.white-fade {
-      background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.9) 45%, rgba(255,255,255,1) 100%);
-    }
-    .dock {
-      pointer-events: auto;
-      height: 58px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.96);
-      border: 1px solid rgba(13,15,20,0.08);
-      box-shadow: 0 12px 30px rgba(4,19,48,0.14);
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 6px;
-    }
-    .dock-btn {
-      width: 46px; height: 46px; border-radius: 50%; border: 0;
-      background: transparent; color: #4b5563;
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer; transition: all 0.2s ease;
-    }
-    .dock-btn:hover { background: rgba(13,15,20,0.06); }
-    .dock-btn.active {
-      background: var(--obsidian); color: #fff;
-      box-shadow: 0 6px 14px rgba(13,15,20,0.28);
-    }
-
-    /* Glass Bubble Analytics (Non-overlapping mathematically verified coords inside 304×292) */
-    .bubble-stage {
-      width: 100%;
-      flex-shrink: 0;
-      padding: max(14px, env(safe-area-inset-top)) 16px 10px;
+    /* Glass Bubble Analytics */
+    .bubble-card {
+      background:
+        radial-gradient(circle at 50% 45%, rgba(28,125,240,0.92) 0%, rgba(11,72,158,0.88) 46%, rgba(4,19,48,1) 90%),
+        linear-gradient(180deg, #041330 0%, #072f73 100%);
+      border-radius: 26px;
+      padding: 18px 18px 20px;
+      color: #fff;
       display: flex; flex-direction: column; align-items: center;
     }
     .bubble-canvas {
       position: relative;
       width: 304px;
-      height: 292px;
-      margin: 6px auto 0;
+      height: 288px;
+      margin: 4px auto 0;
       flex-shrink: 0;
     }
-    @media (max-width: 340px) {
-      .bubble-canvas { transform: scale(0.88); transform-origin: top center; height: 264px; }
+    @media (max-width: 350px) {
+      .bubble-canvas { transform: scale(0.86); transform-origin: top center; height: 256px; }
     }
     .bubble {
       position: absolute; border-radius: 50%;
@@ -370,310 +413,213 @@
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
     }
-    .bubble:hover, .bubble.selected { transform: scale(1.06); border-color: rgba(255,255,255,0.85); }
-    .b-lbl { font-size: 9.5px; font-weight: 500; opacity: 0.92; margin-top: 2px; line-height: 1.1; white-space: nowrap; }
+    .bubble:hover, .bubble.selected { transform: scale(1.06); border-color: rgba(255,255,255,0.88); }
+    .b-lbl { font-size: 9.5px; font-weight: 500; opacity: 0.92; margin-top: 2px; white-space: nowrap; }
     .b-pct { font-size: 11px; font-weight: 700; margin-top: 1px; font-variant-numeric: tabular-nums; }
 
-    .exp-total {
-      text-align: center; font-size: 32px; font-weight: 600; letter-spacing: -1.1px;
-      margin: 2px 0 14px; font-variant-numeric: tabular-nums; color: var(--obsidian);
-    }
+    .exp-total { font-size: 32px; font-weight: 600; letter-spacing: -1.1px; font-variant-numeric: tabular-nums; color: var(--obsidian); }
     .exp-total .frac { color: var(--muted-num); font-weight: 500; }
-    .stat-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .stat-box {
-      background: var(--soft); border-radius: 18px; padding: 12px 13px;
-      display: flex; flex-direction: column; justify-content: space-between; min-height: 78px;
-    }
-    .stat-top {
-      display: flex; align-items: center; justify-content: space-between;
-      font-size: 11px; font-weight: 600; color: var(--muted); gap: 6px;
-    }
-    .stat-val { font-size: 17px; font-weight: 600; color: var(--obsidian); margin-top: 10px; font-variant-numeric: tabular-nums; }
+    .stat-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .stat-box { background: var(--canvas); border-radius: 16px; padding: 12px 14px; }
+    .stat-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 600; color: var(--muted); }
+    .stat-val { font-size: 18px; font-weight: 600; color: var(--obsidian); margin-top: 8px; font-variant-numeric: tabular-nums; }
     .stat-val .frac { color: var(--muted-num); font-weight: 500; }
 
-    /* Center Hero Welcome Screen */
-    .hero-screen {
-      padding: 46px 22px 24px; display: flex; flex-direction: column; justify-content: space-between; height: 100%;
-    }
-    .hero-title { font-size: 36px; font-weight: 500; line-height: 1.06; letter-spacing: -1.3px; text-align: center; color: #fff; }
-    .hero-stage { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
-    .hero-halo {
-      position: absolute; width: 220px; height: 220px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(78,162,255,0.68) 0%, rgba(16,90,198,0.22) 55%, transparent 75%);
-      filter: blur(18px);
-    }
-    .obsidian-card {
-      width: 242px; height: 152px; border-radius: 16px;
-      background: linear-gradient(135deg, #27292f 0%, #111215 48%, #090a0c 100%);
-      border: 1px solid rgba(255,255,255,0.18);
-      box-shadow: 0 26px 46px rgba(2,10,26,0.65), inset 0 1px 0 rgba(255,255,255,0.2);
-      position: relative; overflow: hidden; padding: 18px;
-      display: flex; flex-direction: column; justify-content: space-between; z-index: 2;
-    }
-    .obsidian-card::before {
-      content: ""; position: absolute; right: 26px; top: -20px; width: 26px; height: 200px;
-      transform: rotate(24deg); background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.03));
-    }
-    .obsidian-card::after {
-      content: ""; position: absolute; right: -8px; top: -20px; width: 22px; height: 200px;
-      transform: rotate(24deg); background: linear-gradient(180deg, rgba(255,255,255,0.2), rgba(255,255,255,0.04));
-    }
-    .card-chip {
-      width: 34px; height: 24px; border-radius: 5px;
-      background: linear-gradient(135deg, #f3f4f6 0%, #9ca3af 52%, #d1d5db 100%);
-      border: 1px solid rgba(0,0,0,0.35); position: relative; z-index: 1;
-    }
-    .hero-cta-row { display: flex; align-items: center; gap: 10px; }
-    .cta-pill {
-      flex: 1; height: 50px; border-radius: 999px; border: 0; background: #fff;
-      color: var(--obsidian); font-size: 13.5px; font-weight: 700; cursor: pointer;
-    }
-    .cta-arrow {
-      width: 50px; height: 50px; border-radius: 50%; border: 0; background: #fff;
-      color: var(--obsidian); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
-    }
-
-    /* Inner Module Cards, Forms, Pills & Badges */
-    .sub-card {
-      background: #fff; border: 1px solid #e7eaf0; border-radius: 16px;
-      padding: 13px; margin-bottom: 10px;
-    }
+    /* Badges, Progress, Inputs, Pills */
     .sub-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .badge {
-      font-size: 9.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
-      text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap;
+      font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.35px; white-space: nowrap;
     }
     .b-ok { background: #e6f7ef; color: #059669; }
     .b-warn { background: #fef3c7; color: #b45309; }
     .b-err { background: #fee2e2; color: #dc2626; }
     .b-blue { background: #e6f0ff; color: #1266d4; }
-    .progress { height: 5px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin-top: 9px; }
+    .progress { height: 6px; background: #e5e8ee; border-radius: 999px; overflow: hidden; margin-top: 10px; }
     .progress > div { height: 100%; background: linear-gradient(90deg, var(--royal), var(--glow)); border-radius: 999px; }
-    .btn {
-      border: 0; border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 700;
-      background: var(--obsidian); color: #fff; cursor: pointer;
-    }
-    .btn.soft { background: var(--soft); color: var(--obsidian); }
-    .btn.full { width: 100%; padding: 11px; margin-top: 8px; }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    @media (max-width: 480px) { .form-grid { grid-template-columns: 1fr; } }
     .inp {
-      width: 100%; background: var(--soft); border: 1px solid transparent;
-      border-radius: 12px; padding: 10px 12px; font-size: 12.5px; outline: none;
+      width: 100%; background: var(--canvas); border: 1px solid var(--line);
+      border-radius: 12px; padding: 10px 12px; font-size: 13px; outline: none;
       color: var(--obsidian); font-family: inherit;
     }
     .inp:focus { border-color: var(--glow); background: #fff; }
-    .module-pills {
-      display: flex; gap: 6px; overflow-x: auto; padding: 0 0 10px;
-      -webkit-overflow-scrolling: touch;
-    }
-    .module-pills::-webkit-scrollbar { display: none; }
-    .mpill {
+    label.flbl { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+
+    .pill-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; }
+    .pill-row::-webkit-scrollbar { display: none; }
+    .fpill {
       border: 1px solid var(--line); background: #fff; color: #4b5563;
-      padding: 7px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
       white-space: nowrap; cursor: pointer; flex-shrink: 0;
     }
-    .mpill.active { background: var(--obsidian); color: #fff; border-color: var(--obsidian); }
-    .chat-box { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .fpill.active { background: var(--obsidian); color: #fff; border-color: var(--obsidian); }
+
+    .chat-box {
+      display: flex; flex-direction: column; gap: 8px;
+      max-height: 360px; overflow-y: auto; padding: 4px 2px 10px;
+    }
     .chat-bubble {
-      padding: 9px 12px; border-radius: 14px; font-size: 12.5px; line-height: 1.4; max-width: 84%;
-      word-break: break-word;
+      padding: 10px 13px; border-radius: 16px; font-size: 13px; line-height: 1.45;
+      max-width: 82%; word-break: break-word;
     }
     .chat-bubble.customer { background: #e6f0ff; color: var(--navy); align-self: flex-end; }
-    .chat-bubble.agent, .chat-bubble.admin { background: #fff; border: 1px solid var(--line); color: var(--obsidian); align-self: flex-start; }
+    .chat-bubble.agent, .chat-bubble.admin { background: var(--canvas); border: 1px solid var(--line); color: var(--obsidian); align-self: flex-start; }
 
-    /* Profile / Role Switch Modal inside phone */
-    .modal-backdrop {
-      position: absolute; inset: 0; z-index: 30;
+    /* Mobile Floating Bottom Dock (Hidden on Desktop >= 960px) */
+    .mob-dock-wrap {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+      padding: 16px 16px max(14px, env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, rgba(244,246,249,0) 0%, rgba(244,246,249,0.92) 50%, rgba(244,246,249,1) 100%);
+      pointer-events: none;
+    }
+    @media (min-width: 960px) { .mob-dock-wrap { display: none; } }
+    .mob-dock {
+      pointer-events: auto;
+      max-width: 440px; margin: 0 auto;
+      height: 58px; border-radius: 999px;
+      background: rgba(255,255,255,0.96);
+      border: 1px solid rgba(13,15,20,0.08);
+      box-shadow: 0 12px 30px rgba(4,19,48,0.14);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 6px;
+    }
+    .dock-btn {
+      width: 46px; height: 46px; border-radius: 50%; border: 0;
+      background: transparent; color: #4b5563;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .dock-btn.active {
+      background: var(--obsidian); color: #fff;
+      box-shadow: 0 6px 14px rgba(13,15,20,0.28);
+    }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 50;
       background: rgba(4,19,48,0.52); backdrop-filter: blur(4px);
-      display: flex; align-items: flex-end;
+      display: flex; align-items: flex-end; justify-content: center;
     }
-    .modal-sheet {
-      width: 100%; background: #fff; color: var(--obsidian);
-      border-radius: 26px 26px 0 0; padding: 18px 18px max(22px, env(safe-area-inset-bottom));
+    @media (min-width: 640px) { .modal-bg { align-items: center; padding: 20px; } }
+    .modal-card {
+      width: 100%; max-width: 440px;
+      background: #fff; color: var(--obsidian);
+      border-radius: 26px 26px 0 0;
+      padding: 22px 20px max(24px, env(safe-area-inset-bottom));
+      max-height: 90dvh; overflow-y: auto;
     }
+    @media (min-width: 640px) { .modal-card { border-radius: 24px; } }
 
     /* Toast */
     .toast {
-      position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
-      z-index: 40; padding: 8px 14px; border-radius: 999px;
-      background: var(--obsidian); color: #fff; font-size: 12px; font-weight: 600;
-      box-shadow: 0 10px 26px rgba(4,19,48,0.3); white-space: nowrap;
+      position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%);
+      z-index: 60; padding: 9px 16px; border-radius: 999px;
+      background: var(--obsidian); color: #fff; font-size: 12.5px; font-weight: 600;
+      box-shadow: 0 12px 28px rgba(4,19,48,0.28); white-space: nowrap;
       pointer-events: none; opacity: 0; transition: opacity 0.2s ease, transform 0.2s ease;
     }
-    .toast.show { opacity: 1; transform: translate(-50%, 4px); }
+    @media (min-width: 960px) { .toast { bottom: 26px; left: auto; right: 28px; transform: none; } }
+    .toast.show { opacity: 1; }
     .toast.err { background: var(--red); }
 
     .hidden { display: none !important; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mt-4 { margin-top: 16px; }
   </style>
 </head>
 <body>
-
-  <!-- Desktop-only sleek studio switcher -->
-  <div class="desktop-bar">
-    <div class="brand-row">
-      <span class="brand-dot"></span>
-      <span>Used Craft Track</span>
-      <span style="font-weight:500;color:#6b7280;" id="statusTxt">· Demo Live</span>
-    </div>
-    <div class="ctrl-group">
-      <div class="seg">
-        <button id="btnMobile" class="active" onclick="setView('mobile')">Mobile App</button>
-        <button id="btnShowcase" onclick="setView('showcase')">3-Screen View</button>
+  <div class="shell">
+    <!-- DESKTOP ROYAL BLUE SIDEBAR (Zero top menu bar!) -->
+    <aside class="sidebar">
+      <div class="sb-brand">
+        <span class="sb-dot"></span>
+        <span>Used Craft Track</span>
       </div>
-      <button class="role-btn active" data-role="admin" onclick="switchRole('admin@crafttrack.local', this)">Admin</button>
-      <button class="role-btn" data-role="agent" onclick="switchRole('agent@crafttrack.local', this)">Agent</button>
-      <button class="role-btn" data-role="customer" onclick="switchRole('customer@crafttrack.local', this)">Customer</button>
-    </div>
+
+      <div class="sb-sec-lbl">Workspace</div>
+      <nav class="sb-nav" id="sbNavPrimary"></nav>
+
+      <div class="sb-sec-lbl">Operations</div>
+      <nav class="sb-nav" id="sbNavOps"></nav>
+
+      <div class="sb-user" onclick="openAccountModal()">
+        <div class="sb-user-row">
+          <div class="avatar" id="sbAvatar" style="width:36px;height:36px;font-size:12px;">PA</div>
+          <div style="min-width:0;flex:1;">
+            <div class="sb-u-name" id="sbUserName">Praveen Admin</div>
+            <div class="sb-u-role" id="sbUserRole">ADMIN · Switch role</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="main">
+      <!-- Mobile Royal Blue Header (hidden on desktop) -->
+      <div class="mob-header" id="mobHeader"></div>
+
+      <!-- Desktop Compact Page Header (hidden on mobile) -->
+      <div class="desk-page-hdr" id="deskHdr"></div>
+
+      <!-- Main Responsive Content -->
+      <div class="workspace" id="workspace"></div>
+    </main>
   </div>
 
-  <!-- DEFAULT: MOBILE-FIRST INTERACTIVE APP -->
-  <div id="mobileView" class="mobile-shell">
-    <div id="toast" class="toast"></div>
-    <div id="mobileTop"></div>
-    <div id="mobileSheet" class="snow-sheet"></div>
+  <!-- Mobile Floating Bottom Dock -->
+  <div class="mob-dock-wrap">
+    <div class="mob-dock" id="mobDock"></div>
+  </div>
 
-    <!-- Floating Bottom Dock -->
-    <div id="dockFade" class="dock-fade">
-      <div class="dock" id="mobileDock">
-        <button class="dock-btn active" data-t="home" onclick="openTab('home')" aria-label="Home">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>
-        </button>
-        <button class="dock-btn" data-t="transfers" onclick="openTab('transfers')" aria-label="Transfers">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4v16M3 8l4-4 4 4M17 20V4m-4 12 4 4 4-4"/></svg>
-        </button>
-        <button class="dock-btn" data-t="analytics" onclick="openTab('analytics')" aria-label="Analytics">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12A9 9 0 1 1 12 3v9Z"/><path d="M15.5 3.6A9 9 0 0 1 20.4 8.5H15.5Z"/></svg>
-        </button>
-        <button class="dock-btn" data-t="parties" onclick="openTab('parties')" aria-label="KYC & Vault">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
-        </button>
-        <button class="dock-btn" data-t="more" onclick="openTab('more')" aria-label="More">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>
-        </button>
+  <!-- Account / Role Switch / Auth Modal -->
+  <div id="accountModal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('accountModal')">
+    <div class="modal-card">
+      <div class="sub-top">
+        <div>
+          <div style="font-size:10.5px;font-weight:800;color:var(--glow);letter-spacing:1px;">ACCOUNT & ROLE</div>
+          <div style="font-size:18px;font-weight:800;margin-top:2px;" id="accName">—</div>
+          <div class="tx-sub" id="accEmail">—</div>
+        </div>
+        <button class="btn soft" onclick="closeModal('accountModal')">Close</button>
       </div>
-    </div>
-
-    <!-- Account & Role Switcher Modal (Accessible right on mobile!) -->
-    <div id="profileModal" class="modal-backdrop hidden" onclick="if(event.target===this)toggleProfile(false)">
-      <div class="modal-sheet">
-        <div class="sub-top">
-          <div>
-            <div style="font-size:11px;font-weight:800;color:var(--royal);letter-spacing:0.8px;">SWITCH DEMO ROLE</div>
-            <div style="font-size:17px;font-weight:800;margin-top:2px;" id="modalUserName">Praveen Admin</div>
-            <div class="tx-sub" id="modalUserEmail">admin@crafttrack.local</div>
-          </div>
-          <button class="btn soft" onclick="toggleProfile(false)">Close</button>
-        </div>
-        <div class="action-row" style="margin-top:14px;">
-          <button class="act-pill" onclick="switchRole('admin@crafttrack.local');toggleProfile(false);">Admin</button>
-          <button class="act-pill" onclick="switchRole('agent@crafttrack.local');toggleProfile(false);">Agent</button>
-          <button class="act-pill" onclick="switchRole('customer@crafttrack.local');toggleProfile(false);">Customer</button>
-        </div>
-        <div class="sub-card" style="margin-top:12px;margin-bottom:0;">
-          <div style="font-size:12px;font-weight:700;">Quick Navigation</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-            <button class="btn soft" onclick="openMore('vehicles');toggleProfile(false);">Vehicles</button>
-            <button class="btn soft" onclick="openMore('rto');toggleProfile(false);">RTO & Pay</button>
-            <button class="btn soft" onclick="openMore('support');toggleProfile(false);">Support Chat</button>
-            <button class="btn soft" onclick="openMore('alerts');toggleProfile(false);">Alerts</button>
-            <button class="btn soft" onclick="openMore('audit');toggleProfile(false);">Audit Logs</button>
-          </div>
+      <div style="font-size:11px;font-weight:700;color:var(--muted);margin-top:16px;">Switch active account</div>
+      <div class="action-row mt-2">
+        <button class="act-pill" onclick="switchRole('admin@crafttrack.local')">Admin</button>
+        <button class="act-pill" onclick="switchRole('agent@crafttrack.local')">Agent</button>
+        <button class="act-pill" onclick="switchRole('customer@crafttrack.local')">Customer</button>
+      </div>
+      <div class="card mt-3" style="background:var(--canvas);border-radius:16px;padding:14px;">
+        <div style="font-size:12px;font-weight:700;">Quick Jump</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+          <button class="btn soft" onclick="go('vehicles');closeModal('accountModal')">Vehicles</button>
+          <button class="btn soft" onclick="go('rto');closeModal('accountModal')">RTO Visits</button>
+          <button class="btn soft" onclick="go('payments');closeModal('accountModal')">Payments</button>
+          <button class="btn soft" onclick="go('support');closeModal('accountModal')">Support</button>
+          <button class="btn soft" onclick="go('audit');closeModal('accountModal')">Audit Logs</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- SECONDARY: 3-SCREEN DESKTOP SHOWCASE -->
-  <div id="showcaseView" class="showcase hidden">
-    <div class="mini-phone">
-      <div class="top-area">
-        <div class="top-row">
-          <div class="avatar-circle" id="shAvatar" onclick="setView('mobile')">PA</div>
-          <button class="glass-circle" onclick="setView('mobile');openMore('alerts');" aria-label="Alerts">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            <span class="notif-dot" id="shDot"></span>
-          </button>
-        </div>
-        <div class="balance-lbl">Net Revenue</div>
-        <div class="balance-num" id="shBal">₹6,850<span class="frac">.00</span></div>
-        <div class="trend-pill" id="shTrend">↗ 3 active · 1 completed</div>
-        <div class="card-deck">
-          <div class="deck-layer l3"></div>
-          <div class="deck-layer l2"></div>
-          <div class="deck-layer l1" onclick="setView('mobile');openTab('transfers');">
-            <div class="deck-meta">USED CRAFT · SMART RC</div>
-            <div class="deck-row"><span>•••• 4081 &nbsp; 08 / 26</span><span class="deck-mark">RC</span></div>
-          </div>
-        </div>
-      </div>
-      <div class="snow-sheet" style="padding-bottom:84px;">
-        <div class="action-row">
-          <button class="act-pill" onclick="setView('mobile');openTab('transfers');">Transfer</button>
-          <button class="swap-circle" onclick="setView('mobile');openMore('rto');"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m7 4 0 16M3 8l4-4 4 4M17 20V4m-4 12 4 4 4-4"/></svg></button>
-          <button class="act-pill" onclick="setView('mobile');openMore('vehicles');">Register</button>
-        </div>
-        <div class="sec-hdr"><h3>Recent Transactions</h3><button onclick="setView('mobile');openMore('rto');">View All</button></div>
-        <div class="tx-list" id="shTxList"></div>
-      </div>
-      <div class="dock-fade">
-        <div class="dock">
-          <button class="dock-btn active" onclick="setView('mobile');openTab('home');"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg></button>
-          <button class="dock-btn" onclick="setView('mobile');openTab('transfers');"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4v16M3 8l4-4 4 4M17 20V4m-4 12 4 4 4-4"/></svg></button>
-          <button class="dock-btn" onclick="setView('mobile');openTab('analytics');"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12A9 9 0 1 1 12 3v9Z"/></svg></button>
-          <button class="dock-btn" onclick="setView('mobile');openTab('parties');"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg></button>
-          <button class="dock-btn" onclick="setView('mobile');openTab('more');"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="2.3"/><circle cx="17" cy="7" r="2.3"/><circle cx="7" cy="17" r="2.3"/><circle cx="17" cy="17" r="2.3"/></svg></button>
-        </div>
-      </div>
-    </div>
-
-    <div class="mini-phone elevated">
-      <div class="hero-screen">
-        <div class="hero-title">Modern Tools<br />for Seamless<br />Transfers</div>
-        <div class="hero-stage">
-          <div class="hero-halo"></div>
-          <div class="obsidian-card">
-            <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:1.3px;color:rgba(255,255,255,0.65);position:relative;z-index:1;">
-              <span>SMART RC PASS</span><span>V14</span>
-            </div>
-            <div class="card-chip"></div>
-            <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,0.7);position:relative;z-index:1;">
-              <span>UCT · 2026</span><span id="shVehBadge">5 VEHICLES</span>
-            </div>
-          </div>
-        </div>
-        <div class="hero-cta-row">
-          <button class="cta-pill" onclick="setView('mobile');openTab('home');">Open Mobile App</button>
-          <button class="cta-arrow" onclick="setView('mobile');openTab('home');">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <div class="mini-phone">
-      <div class="bubble-stage">
-        <div class="top-row">
-          <button class="glass-circle" onclick="setView('mobile');openTab('home');"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m6 6-6-6 6-6"/></svg></button>
-          <button class="glass-circle" onclick="setView('mobile');openMore('rto');"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button>
-        </div>
-        <div class="bubble-canvas" id="shBubbleCanvas"></div>
-      </div>
-      <div class="snow-sheet white" style="padding-bottom:20px;">
-        <div class="sec-hdr" style="margin-top:2px;"><h3>Transfer Volume</h3><button onclick="setView('mobile');openTab('analytics');">View All</button></div>
-        <div class="exp-total" id="shExpTotal"></div>
-        <div class="stat-pair" id="shStatPair"></div>
-      </div>
-    </div>
+  <!-- Generic Form Modal (Vehicle / Transfer / Party / Appointment / Order / Ticket) -->
+  <div id="formModal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('formModal')">
+    <div class="modal-card" id="formModalBody"></div>
   </div>
+
+  <div id="toast" class="toast"></div>
 
   <script>
     let token = '';
     let user = null;
-    let activeTab = 'home';
-    let moreSub = 'vehicles';
+    let activePage = 'dashboard';
     let revealIds = false;
     let selectedBubbleIdx = 0;
     let vehicleFilter = 'all';
+    let transferSearch = '';
     const expandedEvents = new Set();
     let toastTimer = null;
 
@@ -689,6 +635,7 @@
       tickets: [],
       messages: [],
       auditLogs: [],
+      adminUsers: [],
     };
 
     const demoPass = 'CraftDemo@123';
@@ -699,14 +646,65 @@
       { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
     ));
 
+    const fmtInr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+    function splitInr(val) {
+      const parts = Number(val || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).split('.');
+      return `₹${parts[0]}<span class="frac">.${parts[1]}</span>`;
+    }
+    const initials = (name) => String(name || 'UC').split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
+
+    const ico = {
+      home: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>',
+      swap: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4v16M3 8l4-4 4 4M17 20V4m-4 12 4 4 4-4"/></svg>',
+      pie: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12A9 9 0 1 1 12 3v9Z"/><path d="M15.5 3.6A9 9 0 0 1 20.4 8.5H15.5Z"/></svg>',
+      car: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 11 2-5h10l2 5M3 16v-3a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3"/><circle cx="7" cy="16" r="2"/><circle cx="17" cy="16" r="2"/></svg>',
+      users: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      scan: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>',
+      cal: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+      card: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>',
+      chat: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+      bell: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+      shield: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+      grid: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>',
+      back: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m6 6-6-6 6-6"/></svg>',
+      plus: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>',
+      truck: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
+      doc: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
+      bolt: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>',
+      upRight: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7M7 7h10v10"/></svg>',
+      downLeft: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 7 7 17M17 17H7V7"/></svg>',
+    };
+
+    const navPrimary = [
+      ['dashboard', 'Dashboard', 'home'],
+      ['transfers', 'Transfers', 'swap'],
+      ['analytics', 'Analytics', 'pie'],
+      ['vehicles', 'Vehicles', 'car'],
+      ['parties', 'Parties & KYC', 'users'],
+      ['vault', 'Document Vault', 'scan'],
+    ];
+    const navOps = [
+      ['rto', 'RTO Visits', 'cal'],
+      ['payments', 'Payments', 'card'],
+      ['support', 'Support Chat', 'chat'],
+      ['alerts', 'Alerts', 'bell'],
+      ['audit', 'Audit & Users', 'shield'],
+    ];
+
     function showToast(text, isErr = false) {
       const el = document.getElementById('toast');
-      if (!el) return;
       el.textContent = text;
       el.className = 'toast show' + (isErr ? ' err' : '');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.className = 'toast'; }, 2400);
+      toastTimer = setTimeout(() => { el.className = 'toast'; }, 2600);
     }
+
+    function openAccountModal() {
+      document.getElementById('accName').textContent = user?.full_name || '—';
+      document.getElementById('accEmail').textContent = `${user?.email || ''} · ${(user?.role || '').toUpperCase()}`;
+      document.getElementById('accountModal').classList.remove('hidden');
+    }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
     const api = async (path, opts = {}) => {
       const res = await fetch(path, {
@@ -721,28 +719,6 @@
       return data;
     };
 
-    const fmtInr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
-    function splitInr(val) {
-      const parts = Number(val || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).split('.');
-      return `₹${parts[0]}<span class="frac">.${parts[1]}</span>`;
-    }
-    const initials = (name) => String(name || 'UC').split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
-
-    const svg = {
-      back: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m6 6-6-6 6-6"/></svg>',
-      bell: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
-      cal: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
-      swap: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m7 4 0 16M3 8l4-4 4 4M17 20V4m-4 12 4 4 4-4"/></svg>',
-      upRight: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7M7 7h10v10"/></svg>',
-      downLeft: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 7 7 17M17 17H7V7"/></svg>',
-      truck: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
-      doc: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',
-      car: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m5 11 2-5h10l2 5M3 16v-3a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3"/><circle cx="7" cy="16" r="2"/><circle cx="17" cy="16" r="2"/></svg>',
-      bolt: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>',
-      scan: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg>',
-    };
-
-    // Reconciled, non-overlapping bubble coordinates inside 304×292 stage
     function getBubbles() {
       const sumType = (fn) => state.transfers.filter(fn).reduce((s, t) => s + (Number(t.fee_amount) || 0), 0);
       const commercial = sumType(t => /commercial/i.test(t.transfer_type));
@@ -761,39 +737,41 @@
       ];
       return {
         total,
-        items: items.map(i => ({
-          ...i,
-          pct: i.isCount ? `${i.amt} items` : `${((i.amt / denom) * 100).toFixed(1)}%`,
-        })),
+        items: items.map(i => ({ ...i, pct: i.isCount ? `${i.amt} items` : `${((i.amt / denom) * 100).toFixed(1)}%` })),
       };
     }
 
-    function renderBubbles(canvasId, statId, totalId) {
+    function bubbleWidgetHtml() {
       const { total, items } = getBubbles();
-      const canvas = document.getElementById(canvasId);
-      if (canvas) {
-        canvas.innerHTML = items.map((b, i) => `
-          <div class="bubble ${i === selectedBubbleIdx ? 'selected' : ''}"
-            style="width:${b.size}px;height:${b.size}px;left:${b.x}px;top:${b.y}px;"
-            onclick="selectedBubbleIdx=${i};renderAll();">
-            ${svg[b.icon]}
-            <div class="b-lbl">${esc(b.label)}</div>
-            <div class="b-pct">${esc(b.pct)}</div>
+      const pair = [items[selectedBubbleIdx] || items[0], items[(selectedBubbleIdx + 1) % 4]];
+      return `
+        <div class="bubble-card">
+          <div class="top-row">
+            <span style="font-size:12px;font-weight:700;letter-spacing:0.6px;opacity:0.85;">CATEGORY BREAKDOWN</span>
+            <button class="glass-circle" style="width:32px;height:32px;" onclick="go('analytics')" title="Full Analytics">${ico.pie}</button>
           </div>
-        `).join('');
-      }
-      const tEl = document.getElementById(totalId);
-      if (tEl) tEl.innerHTML = splitInr(total);
-      const sEl = document.getElementById(statId);
-      if (sEl) {
-        const pair = [items[selectedBubbleIdx] || items[0], items[(selectedBubbleIdx + 1) % 4]];
-        sEl.innerHTML = pair.map(b => `
-          <div class="stat-box">
-            <div class="stat-top"><span>${esc(b.label)}</span>${svg[b.icon]}</div>
-            <div class="stat-val">${b.isCount ? `${b.amt} <span class="frac">docs</span>` : splitInr(b.amt)}</div>
+          <div class="bubble-canvas">
+            ${items.map((b, i) => `
+              <div class="bubble ${i === selectedBubbleIdx ? 'selected' : ''}"
+                style="width:${b.size}px;height:${b.size}px;left:${b.x}px;top:${b.y}px;"
+                onclick="selectedBubbleIdx=${i};render();">
+                ${ico[b.icon]}
+                <div class="b-lbl">${esc(b.label)}</div>
+                <div class="b-pct">${esc(b.pct)}</div>
+              </div>
+            `).join('')}
           </div>
-        `).join('');
-      }
+          <div style="width:100%;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.18);border-radius:18px;padding:12px 14px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:10px;opacity:0.74;font-weight:700;letter-spacing:0.7px;">${esc(pair[0].label.toUpperCase())}</div>
+              <div style="font-size:17px;font-weight:700;margin-top:2px;">${pair[0].isCount ? `${pair[0].amt} items` : fmtInr(pair[0].amt)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:10px;opacity:0.74;font-weight:700;letter-spacing:0.7px;">TOTAL VOLUME</div>
+              <div style="font-size:17px;font-weight:700;margin-top:2px;">${fmtInr(total)}</div>
+            </div>
+          </div>
+        </div>`;
     }
 
     function txRowsHtml(limit = 5) {
@@ -805,11 +783,11 @@
         const amtCls = isRefund ? 'neg' : isPending ? 'pending' : 'pos';
         const amtTxt = isRefund ? `-${fmtInr(p.refunded_amount_inr)}` : isPending ? fmtInr(p.amount_inr) : `+${fmtInr(net)}`;
         return `
-          <div class="tx-row" onclick="openMore('rto')">
-            <div class="tx-ico ${cls}">${svg[isRefund ? 'doc' : isPending ? 'cal' : 'car']}</div>
+          <div class="tx-row" onclick="go('payments')">
+            <div class="tx-ico ${cls}">${ico[isRefund ? 'doc' : isPending ? 'cal' : 'car']}</div>
             <div class="tx-mid">
               <div class="tx-title">${esc(p.service_label)}</div>
-              <div class="tx-sub">${esc(p.customer_name)} · ${esc(p.method)} · ${esc(p.status.replace('_', ' '))}</div>
+              <div class="tx-sub">${esc(p.customer_name)} · ${esc(p.method)} · ${esc(p.status.replace('_',' '))}</div>
             </div>
             <div class="tx-right">
               <div class="tx-amt ${amtCls}">${amtTxt}</div>
@@ -819,276 +797,516 @@
       }).join('');
     }
 
-    function headerBar(title, sub) {
-      return `
-        <div class="top-area" style="padding-bottom:16px;">
+    function renderSidebarAndDock() {
+      const unread = state.overview.unreadAlerts || 0;
+      const renderList = (arr) => arr.map(([id, label, icon]) => `
+        <button class="sb-btn ${activePage === id ? 'active' : ''}" onclick="go('${id}')">
+          ${ico[icon]}
+          <span>${label}</span>
+          ${id === 'alerts' && unread > 0 ? `<span class="sb-badge">${unread}</span>` : ''}
+        </button>`).join('');
+      document.getElementById('sbNavPrimary').innerHTML = renderList(navPrimary);
+      document.getElementById('sbNavOps').innerHTML = renderList(navOps);
+      document.getElementById('sbAvatar').textContent = initials(user?.full_name);
+      document.getElementById('sbUserName').textContent = user?.full_name || '—';
+      document.getElementById('sbUserRole').textContent = `${(user?.role || '').toUpperCase()} · Switch role`;
+
+      const dockItems = [
+        ['dashboard', 'Home', 'home'],
+        ['transfers', 'Transfers', 'swap'],
+        ['analytics', 'Analytics', 'pie'],
+        ['vault', 'Vault', 'scan'],
+        ['more', 'More', 'grid'],
+      ];
+      const dockActive = ['dashboard','transfers','analytics','vault'].includes(activePage) ? activePage : 'more';
+      document.getElementById('mobDock').innerHTML = dockItems.map(([id, lbl, icon]) => `
+        <button class="dock-btn ${dockActive === id ? 'active' : ''}" onclick="go('${id}')" aria-label="${lbl}">${ico[icon]}</button>
+      `).join('');
+    }
+
+    function pageMeta() {
+      const map = {
+        dashboard: ['Dashboard', 'Live overview of fleet, transfer cases, OCR reviews, and revenue', `<button class="btn" onclick="openTransferModal()">${ico.plus} New Transfer</button><button class="btn soft" onclick="openVehicleModal()">${ico.plus} Register Vehicle</button>`],
+        transfers: ['Transfer Cases', `${state.overview.activeTransfers || 0} active · ${state.overview.completedTransfers || 0} completed`, `<button class="btn" onclick="openTransferModal()">${ico.plus} New Transfer Case</button>`],
+        analytics: ['Analytics', 'Category revenue breakdown & document verification volume', `<button class="btn soft" onclick="go('payments')">View Payments</button>`],
+        vehicles: ['Vehicles & RC', `${state.vehicles.length} registered two-wheelers, cars & commercial vehicles`, `<button class="btn" onclick="openVehicleModal()">${ico.plus} Register Vehicle</button>`],
+        parties: ['Parties & KYC', `${state.parties.length} buyer & seller profiles with masked IDs`, `<button class="btn soft" onclick="revealIds=!revealIds;render();">${revealIds ? 'Mask IDs' : 'Reveal IDs'}</button><button class="btn" onclick="openPartyModal()">${ico.plus} Add Party</button>`],
+        vault: ['Document Vault & OCR', `${state.documents.length} stored files · ${state.overview.flaggedOcr || 0} OCR review flags`, `<button class="btn soft" onclick="go('transfers')">Open Cases</button>`],
+        rto: ['RTO Visits', `${state.appointments.filter(a=>a.status!=='cancelled').length} upcoming appointments`, `<button class="btn" onclick="openApptModal()">${ico.plus} Schedule Visit</button>`],
+        payments: ['Payments & Receipts', `Net revenue ${fmtInr(state.overview.netRevenueInr || 0)} · Razorpay test mode`, `<button class="btn" onclick="openOrderModal()">${ico.plus} Create Order</button>`],
+        support: ['Support & Live Chat', `${state.tickets.length} tickets · direct customer–agent thread`, `<button class="btn" onclick="openTicketModal()">${ico.plus} New Ticket</button>`],
+        alerts: ['Alerts & Notifications', `${state.overview.unreadAlerts || 0} unread multi-channel alerts`, `<button class="btn soft" onclick="markAllRead()">Mark All Read</button>`],
+        audit: ['Audit Logs & Users', 'Security events, role permissions & account directory', `<button class="btn soft" onclick="openAccountModal()">Switch Role</button>`],
+        more: ['All Modules', 'Vehicles, RTO, Payments, Support, Alerts & Security', ''],
+      };
+      return map[activePage] || map.dashboard;
+    }
+
+    function render() {
+      renderSidebarAndDock();
+      const [title, sub, actions] = pageMeta();
+      const unread = state.overview.unreadAlerts || 0;
+
+      // Desktop Header
+      document.getElementById('deskHdr').innerHTML = `
+        <div>
+          <div class="desk-title">${esc(title)}</div>
+          <div class="desk-sub">${esc(sub)}</div>
+        </div>
+        <div class="action-row">${actions}</div>`;
+
+      // Mobile Royal Blue Header
+      const mobH = document.getElementById('mobHeader');
+      if (activePage === 'dashboard') {
+        mobH.innerHTML = `
           <div class="top-row">
-            <button class="glass-circle" onclick="openTab('home')" aria-label="Back">${svg.back}</button>
-            <div class="hdr-title-wrap">
-              <div class="hdr-title">${esc(title)}</div>
-              <div class="hdr-sub">${esc(sub)}</div>
-            </div>
-            <button class="glass-circle" onclick="toggleProfile(true)" aria-label="Account & Roles">
-              <span style="font-size:11px;font-weight:800;">${esc(initials(user?.full_name))}</span>
-            </button>
+            <div class="avatar" onclick="openAccountModal()">${esc(initials(user?.full_name))}</div>
+            <button class="glass-circle" onclick="go('alerts')" aria-label="Alerts">${ico.bell}${unread > 0 ? '<span class="notif-dot"></span>' : ''}</button>
           </div>
+          <div class="balance-lbl">Net Revenue · ${esc((user?.role || '').toUpperCase())}</div>
+          <div class="balance-num">${splitInr(state.overview.netRevenueInr || 0)}</div>
+          <div class="trend-pill">↗ ${state.overview.activeTransfers || 0} active · ${state.overview.completedTransfers || 0} completed</div>
+          <div class="card-deck">
+            <div class="deck-layer l3"></div>
+            <div class="deck-layer l2"></div>
+            <div class="deck-layer l1" onclick="go('transfers')">
+              <div class="deck-meta">${esc(user?.full_name || 'DEMO')} · SMART RC PASS</div>
+              <div class="deck-row"><span>•••• 4081 &nbsp; ${state.vehicles.length} VEHICLES</span><span style="font-size:15px;font-weight:800;font-style:italic;opacity:0.75;">RC</span></div>
+            </div>
+          </div>`;
+      } else {
+        mobH.style.paddingBottom = '18px';
+        mobH.innerHTML = `
+          <div class="top-row">
+            <button class="glass-circle" onclick="go('dashboard')" aria-label="Back">${ico.back}</button>
+            <div style="text-align:center;flex:1;min-width:0;">
+              <div style="font-size:16px;font-weight:700;">${esc(title)}</div>
+              <div style="font-size:11px;opacity:0.74;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(sub)}</div>
+            </div>
+            <div class="avatar" style="width:36px;height:36px;font-size:11px;" onclick="openAccountModal()">${esc(initials(user?.full_name))}</div>
+          </div>`;
+      }
+      if (activePage === 'dashboard') mobH.style.paddingBottom = '0';
+
+      // Workspace Content
+      const ws = document.getElementById('workspace');
+      ws.innerHTML = renderPageBody();
+    }
+
+    function renderPageBody() {
+      const canEdit = user?.role === 'agent' || user?.role === 'admin';
+      const isAdmin = user?.role === 'admin';
+
+      if (activePage === 'dashboard') {
+        const isDesktop = window.innerWidth >= 960;
+        return `
+          ${isDesktop ? `
+          <div class="dash-top-grid">
+            <div class="royal-card">
+              <div>
+                <div class="top-row">
+                  <span style="font-size:11.5px;font-weight:700;letter-spacing:0.9px;opacity:0.78;">NET REVENUE · ${(user?.role||'').toUpperCase()}</span>
+                  <span class="trend-pill" style="margin:0;">↗ ${state.overview.activeTransfers||0} active</span>
+                </div>
+                <div class="balance-num" style="margin-top:12px;">${splitInr(state.overview.netRevenueInr || 0)}</div>
+                <div style="font-size:12.5px;opacity:0.74;margin-top:6px;">${state.overview.completedTransfers||0} completed transfers · ${state.overview.pendingDocuments||0} documents awaiting check</div>
+              </div>
+              <div class="desk-rc-card" onclick="go('transfers')">
+                <div>
+                  <div class="deck-meta">SMART RC PASS · •••• 4081</div>
+                  <div style="font-size:15px;font-weight:700;margin-top:4px;">${state.vehicles.length} Registered Vehicles</div>
+                </div>
+                <span style="font-size:18px;font-weight:800;font-style:italic;opacity:0.72;">RC</span>
+              </div>
+            </div>
+            ${bubbleWidgetHtml()}
+          </div>` : `
+          <div class="action-row">
+            <button class="act-pill" onclick="openTransferModal()">${ico.upRight} Transfer</button>
+            <button class="swap-circle" onclick="go('rto')" aria-label="RTO">${ico.swap}</button>
+            <button class="act-pill" onclick="openVehicleModal()">${ico.downLeft} Register</button>
+          </div>`}
+
+          <div class="kpi-grid">
+            <div class="kpi-card" onclick="go('transfers')"><div class="kpi-lbl">Active Transfers</div><div class="kpi-val" style="color:var(--glow);">${state.overview.activeTransfers||0}</div><div class="kpi-sub">${state.overview.completedTransfers||0} completed</div></div>
+            <div class="kpi-card" onclick="go('vehicles')"><div class="kpi-lbl">Vehicles</div><div class="kpi-val">${state.overview.vehicles||0}</div><div class="kpi-sub">2W · Car · Commercial</div></div>
+            <div class="kpi-card" onclick="go('vault')"><div class="kpi-lbl">OCR / Pending Docs</div><div class="kpi-val" style="color:var(--red);">${state.overview.pendingDocuments||0}</div><div class="kpi-sub">${state.overview.flaggedOcr||0} flagged review</div></div>
+            <div class="kpi-card" onclick="go('rto')"><div class="kpi-lbl">Upcoming RTO</div><div class="kpi-val" style="color:var(--emerald);">${state.overview.upcomingAppointments||0}</div><div class="kpi-sub">${state.overview.unreadAlerts||0} unread alerts</div></div>
+          </div>
+
+          <div class="two-col mt-4">
+            <div>
+              <div class="sec-hdr" style="margin-top:0;"><h3>Recent Transactions</h3><button onclick="go('payments')">View All</button></div>
+              <div class="tx-list">${txRowsHtml(5)}</div>
+            </div>
+            <div>
+              <div class="sec-hdr" style="margin-top:0;"><h3>Upcoming RTO Visits</h3><button onclick="go('rto')">Schedule</button></div>
+              <div class="tx-list">
+                ${state.appointments.slice(0, 3).map(a => `
+                  <div class="tx-row" onclick="go('rto')">
+                    <div class="tx-ico blue">${ico.cal}</div>
+                    <div class="tx-mid">
+                      <div class="tx-title">${esc(a.rto_office)}</div>
+                      <div class="tx-sub">${esc(a.vehicle_label)} · ${esc(a.time_slot)}</div>
+                    </div>
+                    <span class="badge ${a.status==='cancelled'?'b-err':'b-blue'}">${esc(a.visit_date)}</span>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (activePage === 'analytics') {
+        const { total, items } = getBubbles();
+        return `
+          <div class="two-col">
+            ${bubbleWidgetHtml()}
+            <div class="card">
+              <div class="kpi-lbl">Total Transfer Volume</div>
+              <div class="exp-total" style="margin-top:6px;">${splitInr(total)}</div>
+              <div class="stat-pair">
+                ${items.slice(0, 4).map(b => `
+                  <div class="stat-box">
+                    <div class="stat-top"><span>${esc(b.label)}</span>${ico[b.icon]}</div>
+                    <div class="stat-val">${splitInr(b.amt)}</div>
+                    <div class="tx-sub">${esc(b.pct)} share</div>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (activePage === 'transfers') {
+        const q = transferSearch.toLowerCase();
+        const list = state.transfers.filter(t => !q || `${t.application_id} ${t.vehicle_label} ${t.buyer_name} ${t.seller_name} ${t.rto_office}`.toLowerCase().includes(q));
+        return `
+          <div class="action-row" style="margin-bottom:14px;">
+            <input id="transferSearchInp" class="inp" style="flex:1;min-width:180px;" placeholder="Search App ID, plate, buyer, seller, RTO..." value="${esc(transferSearch)}" oninput="onTransferSearch(this.value)" />
+            <button class="btn" onclick="openTransferModal()">${ico.plus} New Case</button>
+          </div>
+          <div class="cards-grid">
+            ${list.map(x => {
+              const nxt = nextStageMap[x.status];
+              return `
+                <div class="card">
+                  <div class="sub-top">
+                    <strong style="color:var(--glow);font-size:13.5px;">${esc(x.application_id)}</strong>
+                    <span class="badge ${x.status==='completed'?'b-ok':'b-blue'}">${esc(x.status.replace('_',' '))}</span>
+                  </div>
+                  <div style="font-size:15px;font-weight:700;margin-top:6px;">${esc(x.vehicle_label)}</div>
+                  <div class="tx-sub">${esc(x.seller_name)} → ${esc(x.buyer_name)}</div>
+                  <div class="tx-sub">${esc(x.rto_office)} · ${esc(x.transfer_type.replace('_',' '))} · <strong>${fmtInr(x.fee_amount)}</strong></div>
+                  <div class="progress"><div style="width:${stagePct[x.status]||0}%"></div></div>
+                  <div class="action-row mt-3">
+                    ${nxt && canEdit ? `<button class="btn" onclick="advanceCase(${x.id},'${nxt}')">Advance → ${esc(nxt.replace('_',' '))}</button>` : ''}
+                    <button class="btn soft" onclick="toggleEvents(${x.id})">${expandedEvents.has(x.id)?'Hide Timeline':'Timeline'}</button>
+                  </div>
+                  <div id="tl-${x.id}" style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.55;"></div>
+                </div>`;
+            }).join('')}
+          </div>`;
+      }
+
+      if (activePage === 'vehicles') {
+        const list = vehicleFilter === 'all' ? state.vehicles : state.vehicles.filter(v => v.vehicle_type === vehicleFilter);
+        return `
+          <div class="sub-top" style="margin-bottom:10px;">
+            <div class="pill-row" style="padding:0;">
+              ${[['all','All'],['two_wheeler','2-Wheeler'],['car','Car'],['commercial','Commercial']].map(([k,l]) =>
+                `<button class="fpill ${vehicleFilter===k?'active':''}" onclick="vehicleFilter='${k}';render();">${l}</button>`).join('')}
+            </div>
+            <button class="btn" onclick="openVehicleModal()">${ico.plus} Register</button>
+          </div>
+          <div class="cards-grid three">
+            ${list.map(v => `
+              <div class="card">
+                <div class="sub-top">
+                  <strong style="font-size:15px;">${esc(v.make)} ${esc(v.model)}</strong>
+                  <span class="badge ${v.rc_status==='verified'?'b-ok':'b-warn'}">RC ${esc(v.rc_status)}</span>
+                </div>
+                <div class="tx-sub mt-2"><strong>${esc(v.reg_number)}</strong> · ${v.year} · ${esc(v.vehicle_type.replace('_',' ').toUpperCase())}</div>
+                <div class="tx-sub">Owner: ${esc(v.owner_name)}</div>
+                <div class="tx-sub">RC #: ${esc(v.rc_number || '—')}</div>
+                <div class="tx-sub">Insurance exp: ${esc(v.insurance_expiry || '—')}</div>
+              </div>`).join('')}
+          </div>`;
+      }
+
+      if (activePage === 'parties') {
+        return `
+          <div class="action-row" style="margin-bottom:14px;">
+            <button class="btn soft" onclick="revealIds=!revealIds;render();">${revealIds ? 'Mask ID Numbers' : 'Reveal ID Numbers'}</button>
+            <button class="btn" onclick="openPartyModal()">${ico.plus} Add Buyer / Seller</button>
+          </div>
+          <div class="cards-grid three">
+            ${state.parties.map(p => `
+              <div class="card">
+                <div class="sub-top">
+                  <strong style="font-size:15px;">${esc(p.full_name)}</strong>
+                  <span class="badge ${p.kyc_status==='verified'?'b-ok':'b-warn'}">${esc(p.party_type)} · ${esc(p.kyc_status)}</span>
+                </div>
+                <div class="tx-sub mt-2">${esc(p.phone)} · ${esc(p.email || '—')}</div>
+                <div class="tx-sub">${esc(p.city)}, ${esc(p.state)}</div>
+                <div class="tx-sub mt-2">${esc(p.id_doc_type)}: <code>${esc(revealIds ? p.id_doc_number : p.id_doc_masked)}</code></div>
+              </div>`).join('')}
+          </div>`;
+      }
+
+      if (activePage === 'vault') {
+        return `
+          <div class="cards-grid">
+            ${state.documents.map(d => `
+              <div class="card">
+                <div class="sub-top">
+                  <strong style="font-size:14px;">${esc(d.title)}</strong>
+                  <span class="badge ${d.status==='verified'?'b-ok':d.status==='flagged'?'b-err':'b-warn'}">${esc(d.status)}</span>
+                </div>
+                <div class="tx-sub mt-2">${esc(d.category)} · ${esc(d.file_name)} (${d.size_kb} KB) · Case ${esc(d.linked_app)}</div>
+                <div style="font-size:12px;margin-top:8px;font-weight:600;color:${d.ocr_status==='matched'?'var(--emerald)':'var(--amber)'};">OCR (${esc(d.ocr_status.replace('_',' '))}): ${esc(d.ocr_summary)}</div>
+                ${canEdit ? `
+                  <div class="action-row mt-3">
+                    <button class="btn" onclick="verifyDoc(${d.id},'verified')">Mark Verified</button>
+                    <button class="btn danger" onclick="verifyDoc(${d.id},'flagged')">Flag Review</button>
+                  </div>` : ''}
+              </div>`).join('')}
+          </div>`;
+      }
+
+      if (activePage === 'rto') {
+        return `
+          <div style="margin-bottom:14px;"><button class="btn" onclick="openApptModal()">${ico.plus} Schedule RTO Visit</button></div>
+          <div class="cards-grid three">
+            ${state.appointments.map(a => `
+              <div class="card">
+                <div class="sub-top">
+                  <strong style="font-size:14.5px;">${esc(a.rto_office)}</strong>
+                  <span class="badge ${a.status==='cancelled'?'b-err':a.status==='scheduled'?'b-ok':'b-blue'}">${esc(a.status)}</span>
+                </div>
+                <div class="tx-sub mt-2">${esc(a.vehicle_label)} (${esc(a.application_id)})</div>
+                <div class="tx-sub"><strong>${esc(a.visit_date)}</strong> at ${esc(a.time_slot)}</div>
+                <div class="tx-sub">${esc(a.counter)} · Reminder: ${esc(a.reminder)}</div>
+                ${a.status !== 'cancelled' ? `<button class="btn danger mt-3" onclick="cancelAppt(${a.id})">Cancel Visit</button>` : ''}
+              </div>`).join('')}
+          </div>`;
+      }
+
+      if (activePage === 'payments') {
+        return `
+          <div class="sub-top" style="margin-bottom:14px;">
+            <div style="font-size:14px;font-weight:700;">Net Collected: <span style="color:var(--emerald);">${fmtInr(state.overview.netRevenueInr || 0)}</span></div>
+            <button class="btn" onclick="openOrderModal()">${ico.plus} Create Payment Order</button>
+          </div>
+          <div class="cards-grid">
+            ${state.payments.map(p => {
+              const rem = p.amount_inr - p.refunded_amount_inr;
+              const canRef = isAdmin && (p.status === 'paid' || p.status === 'partially_refunded') && rem > 0;
+              return `
+                <div class="card">
+                  <div class="sub-top">
+                    <strong style="font-size:14px;">${esc(p.receipt_number)}</strong>
+                    <span class="badge ${p.status==='paid'?'b-ok':p.status==='pending'?'b-warn':'b-blue'}">${esc(p.status.replace('_',' '))}</span>
+                  </div>
+                  <div style="font-size:14px;font-weight:700;margin-top:6px;">${esc(p.service_label)}</div>
+                  <div class="tx-sub">${esc(p.customer_name)} · ${esc(p.method || 'Test')} · App: ${esc(p.application_id)}</div>
+                  <div class="tx-sub mt-2">Amount: <strong>${fmtInr(p.amount_inr)}</strong>${p.refunded_amount_inr ? ` · Refunded: <span style="color:var(--red);">${fmtInr(p.refunded_amount_inr)}</span>` : ''}</div>
+                  ${canRef ? `<button class="btn soft mt-3" onclick="issueRefund(${p.id},${Math.min(250,rem)})">Issue ₹${Math.min(250,rem)} Refund</button>` : ''}
+                </div>`;
+            }).join('')}
+          </div>`;
+      }
+
+      if (activePage === 'support') {
+        return `
+          <div class="two-col">
+            <div class="card">
+              <div class="sub-top" style="margin-bottom:10px;">
+                <h3>Support Tickets</h3>
+                <button class="btn" onclick="openTicketModal()">${ico.plus} Ticket</button>
+              </div>
+              <div class="tx-list">
+                ${state.tickets.map(t => `
+                  <div class="tx-row" style="cursor:default;">
+                    <div class="tx-mid">
+                      <div class="tx-title">${esc(t.ticket_number)} · ${esc(t.subject)}</div>
+                      <div class="tx-sub">${esc(t.customer_name)} · Assigned: ${esc(t.assigned_agent)} · ${esc(t.reference_id)}</div>
+                    </div>
+                    <span class="badge ${t.priority==='high'?'b-err':'b-blue'}">${esc(t.status.replace('_',' '))}</span>
+                  </div>`).join('')}
+              </div>
+            </div>
+            <div class="card">
+              <h3 style="margin-bottom:10px;">Customer – Agent Chat</h3>
+              <div class="chat-box" id="chatBox">
+                ${state.messages.map(m => `
+                  <div class="chat-bubble ${esc(m.sender_role)}">
+                    <div style="font-size:10px;font-weight:700;opacity:0.65;margin-bottom:2px;">${esc(m.sender_name)} (${esc(m.sender_role)})</div>
+                    ${esc(m.text)}
+                  </div>`).join('')}
+              </div>
+              <div style="display:flex;gap:8px;margin-top:8px;">
+                <input class="inp" id="chatInp" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendChat()" />
+                <button class="btn" onclick="sendChat()">Send</button>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (activePage === 'alerts') {
+        return `
+          <div style="margin-bottom:12px;text-align:right;">
+            <button class="btn soft" onclick="markAllRead()">Mark All Read</button>
+          </div>
+          <div class="tx-list">
+            ${state.notifications.map(n => `
+              <div class="card" style="opacity:${n.is_read?0.62:1};">
+                <div class="sub-top">
+                  <strong style="font-size:14px;">${esc(n.title)}</strong>
+                  ${n.is_read ? '<span class="badge b-ok">Read</span>' : `<button class="btn soft" onclick="markRead(${n.id})">Mark Read</button>`}
+                </div>
+                <div class="tx-sub mt-2">${esc(n.body)}</div>
+                <div class="tx-sub">Channels: ${esc(n.channels.join(' · '))} · Ref: ${esc(n.reference_id)}</div>
+              </div>`).join('')}
+          </div>`;
+      }
+
+      if (activePage === 'audit') {
+        if (!isAdmin) {
+          return `<div class="card"><div class="tx-sub">Admin role required to inspect security audit logs and users.</div><button class="btn mt-3" onclick="openAccountModal()">Switch to Admin</button></div>`;
+        }
+        return `
+          <div class="two-col">
+            <div class="card">
+              <h3 style="margin-bottom:10px;">Security Audit Stream</h3>
+              <div class="tx-list">
+                ${state.auditLogs.map(l => `
+                  <div class="tx-row" style="cursor:default;">
+                    <div class="tx-mid">
+                      <div class="tx-title">${esc(l.event_type)}</div>
+                      <div class="tx-sub">${esc(l.detail)} · ${esc(l.actor_name)} (${esc(l.actor_role)})</div>
+                    </div>
+                    <span class="badge ${l.severity==='critical'?'b-err':l.severity==='warning'?'b-warn':'b-ok'}">${esc(l.severity)}</span>
+                  </div>`).join('')}
+              </div>
+            </div>
+            <div class="card">
+              <h3 style="margin-bottom:10px;">Registered Users (${state.adminUsers.length})</h3>
+              <div class="tx-list">
+                ${state.adminUsers.map(u => `
+                  <div class="tx-row" style="cursor:default;">
+                    <div class="tx-mid">
+                      <div class="tx-title">${esc(u.full_name)}</div>
+                      <div class="tx-sub">${esc(u.email)}</div>
+                    </div>
+                    <span class="badge b-blue">${esc(u.role)}</span>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      // Mobile "More" launcher
+      return `
+        <div class="cards-grid">
+          ${[
+            ['vehicles', 'Vehicles & RC', `${state.vehicles.length} registered`, 'car'],
+            ['parties', 'Parties & KYC', `${state.parties.length} profiles`, 'users'],
+            ['rto', 'RTO Visits', `${state.appointments.length} scheduled`, 'cal'],
+            ['payments', 'Payments & Refunds', fmtInr(state.overview.netRevenueInr || 0), 'card'],
+            ['support', 'Support Chat', `${state.tickets.length} tickets`, 'chat'],
+            ['alerts', 'Alerts', `${state.overview.unreadAlerts || 0} unread`, 'bell'],
+            ['audit', 'Audit & Users', isAdmin ? `${state.auditLogs.length} events` : 'Admin only', 'shield'],
+          ].map(([id, t, s, i]) => `
+            <div class="tx-row" style="padding:14px;" onclick="go('${id}')">
+              <div class="tx-ico blue">${ico[i]}</div>
+              <div class="tx-mid"><div class="tx-title">${t}</div><div class="tx-sub">${s}</div></div>
+            </div>`).join('')}
         </div>`;
     }
 
-    function renderMobile() {
-      const top = document.getElementById('mobileTop');
-      const sheet = document.getElementById('mobileSheet');
-      const fade = document.getElementById('dockFade');
-
-      document.querySelectorAll('#mobileDock .dock-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.t === activeTab);
-      });
-      fade.className = 'dock-fade' + (activeTab === 'analytics' ? ' white-fade' : '');
-
-      if (activeTab === 'home') {
-        top.innerHTML = `
-          <div class="top-area">
-            <div class="top-row">
-              <div class="avatar-circle" onclick="toggleProfile(true)" title="Switch role / profile">${esc(initials(user?.full_name))}</div>
-              <button class="glass-circle" onclick="openMore('alerts')" aria-label="Alerts">
-                ${svg.bell}
-                ${(state.overview.unreadAlerts || 0) > 0 ? '<span class="notif-dot"></span>' : ''}
-              </button>
-            </div>
-            <div class="balance-lbl">Net Revenue · ${esc(user?.role?.toUpperCase() || 'DEMO')}</div>
-            <div class="balance-num">${splitInr(state.overview.netRevenueInr || 0)}</div>
-            <div class="trend-pill">↗ ${state.overview.activeTransfers || 0} active · ${state.overview.completedTransfers || 0} completed</div>
-            <div class="card-deck">
-              <div class="deck-layer l3"></div>
-              <div class="deck-layer l2"></div>
-              <div class="deck-layer l1" onclick="openTab('transfers')">
-                <div class="deck-meta">${esc(user?.full_name || 'USED CRAFT')} · SMART RC PASS</div>
-                <div class="deck-row">
-                  <span>•••• 4081 &nbsp; ${state.vehicles.length} VEHICLES</span>
-                  <span class="deck-mark">RC</span>
-                </div>
-              </div>
-            </div>
-          </div>`;
-        sheet.className = 'snow-sheet';
-        sheet.innerHTML = `
-          <div class="action-row">
-            <button class="act-pill" onclick="openTab('transfers')">${svg.upRight} Transfer</button>
-            <button class="swap-circle" onclick="openMore('rto')" aria-label="RTO & Payments">${svg.swap}</button>
-            <button class="act-pill" onclick="openMore('vehicles')">${svg.downLeft} Register</button>
-          </div>
-          <div class="sec-hdr"><h3>Recent Transactions</h3><button onclick="openMore('rto')">View All</button></div>
-          <div class="tx-list">${txRowsHtml(5)}</div>`;
-      } else if (activeTab === 'analytics') {
-        top.innerHTML = `
-          <div class="bubble-stage">
-            <div class="top-row">
-              <button class="glass-circle" onclick="openTab('home')" aria-label="Back">${svg.back}</button>
-              <button class="glass-circle" onclick="openMore('rto')" aria-label="RTO Calendar">${svg.cal}</button>
-            </div>
-            <div class="bubble-canvas" id="mobBubbleCanvas"></div>
-          </div>`;
-        sheet.className = 'snow-sheet white';
-        sheet.innerHTML = `
-          <div class="sec-hdr" style="margin-top:2px;"><h3>Transfer Volume</h3><button onclick="openTab('transfers')">View Cases</button></div>
-          <div class="exp-total" id="mobExpTotal"></div>
-          <div class="stat-pair" id="mobStatPair"></div>`;
-        renderBubbles('mobBubbleCanvas', 'mobStatPair', 'mobExpTotal');
-      } else if (activeTab === 'transfers') {
-        top.innerHTML = headerBar('Transfer Cases', `${state.overview.activeTransfers || 0} active · ${state.overview.completedTransfers || 0} completed`);
-        sheet.className = 'snow-sheet';
-        sheet.innerHTML = `
-          <div class="sub-card">
-            <div style="font-size:11px;font-weight:800;color:var(--royal);letter-spacing:0.6px;">NEW TRANSFER CASE</div>
-            <input class="inp" id="tVeh" placeholder="TN09BP8811 · Royal Enfield Classic 350" style="margin-top:8px;" />
-            <div class="form-grid">
-              <input class="inp" id="tSel" value="Ananya Iyer" placeholder="Seller" />
-              <input class="inp" id="tBuy" value="Maya Patel" placeholder="Buyer" />
-            </div>
-            <div class="form-grid">
-              <input class="inp" id="tRto" value="TN-09 Chennai West" placeholder="RTO Office" />
-              <input class="inp" id="tFee" type="number" value="1850" placeholder="Fee INR" />
-            </div>
-            <button class="btn full" onclick="createTransfer()">Create Transfer Case</button>
-          </div>
-          ${state.transfers.map(x => {
-            const nxt = nextStageMap[x.status];
-            return `
-              <div class="sub-card">
-                <div class="sub-top">
-                  <strong style="font-size:13px;color:var(--royal);">${esc(x.application_id)}</strong>
-                  <span class="badge ${x.status==='completed'?'b-ok':'b-blue'}">${esc(x.status.replace('_',' '))}</span>
-                </div>
-                <div style="font-size:13px;font-weight:700;margin-top:4px;">${esc(x.vehicle_label)}</div>
-                <div class="tx-sub">${esc(x.seller_name)} → ${esc(x.buyer_name)} · ${esc(x.rto_office)} · ${fmtInr(x.fee_amount)}</div>
-                <div class="progress"><div style="width:${stagePct[x.status]||0}%"></div></div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
-                  ${nxt && user?.role !== 'customer' ? `<button class="btn" onclick="advanceCase(${x.id},'${nxt}')">Advance → ${esc(nxt.replace('_',' '))}</button>` : ''}
-                  <button class="btn soft" onclick="toggleEvents(${x.id})">${expandedEvents.has(x.id)?'Hide Timeline':'Timeline'}</button>
-                </div>
-                <div id="tl-${x.id}" style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5;"></div>
-              </div>`;
-          }).join('')}`;
-      } else if (activeTab === 'parties') {
-        top.innerHTML = headerBar('KYC & Document Vault', `${state.parties.length} profiles · ${state.overview.flaggedOcr || 0} OCR flags`);
-        sheet.className = 'snow-sheet';
-        sheet.innerHTML = `
-          <div class="sec-hdr" style="margin-top:0;">
-            <h3>Buyer / Seller KYC</h3>
-            <button onclick="revealIds=!revealIds;renderMobile();">${revealIds?'Mask IDs':'Reveal IDs'}</button>
-          </div>
-          ${state.parties.map(p => `
-            <div class="sub-card">
-              <div class="sub-top">
-                <strong style="font-size:13px;">${esc(p.full_name)}</strong>
-                <span class="badge ${p.kyc_status==='verified'?'b-ok':'b-warn'}">${esc(p.party_type)} · ${esc(p.kyc_status)}</span>
-              </div>
-              <div class="tx-sub">${esc(p.phone)} · ${esc(p.city)}, ${esc(p.state)}</div>
-              <div class="tx-sub">${esc(p.id_doc_type)}: <code>${esc(revealIds ? p.id_doc_number : p.id_doc_masked)}</code></div>
-            </div>`).join('')}
-          <div class="sec-hdr"><h3>Document Vault & OCR</h3></div>
-          ${state.documents.map(d => `
-            <div class="sub-card">
-              <div class="sub-top">
-                <strong style="font-size:12.5px;">${esc(d.title)}</strong>
-                <span class="badge ${d.status==='verified'?'b-ok':d.status==='flagged'?'b-err':'b-warn'}">${esc(d.status)}</span>
-              </div>
-              <div class="tx-sub">${esc(d.category)} · ${esc(d.file_name)} (${d.size_kb} KB)</div>
-              <div style="font-size:11.5px;margin-top:5px;color:${d.ocr_status==='matched'?'var(--emerald)':'var(--amber)'};font-weight:600;">OCR: ${esc(d.ocr_summary)}</div>
-            </div>`).join('')}`;
-      } else {
-        top.innerHTML = headerBar('All Modules', `${user?.full_name || ''} · ${user?.role?.toUpperCase() || ''}`);
-        sheet.className = 'snow-sheet';
-        const pills = `
-          <div class="module-pills">
-            ${[['vehicles','Vehicles'],['rto','RTO & Pay'],['support','Support'],['alerts',`Alerts (${state.overview.unreadAlerts||0})`],['audit','Audit']].map(([k,l]) =>
-              `<button class="mpill ${moreSub===k?'active':''}" onclick="moreSub='${k}';renderMobile();">${esc(l)}</button>`
-            ).join('')}
-          </div>`;
-        let body = '';
-        if (moreSub === 'vehicles') {
-          const filtered = vehicleFilter === 'all' ? state.vehicles : state.vehicles.filter(v => v.vehicle_type === vehicleFilter);
-          body = `
-            <div class="sub-card">
-              <div style="font-size:11px;font-weight:800;color:var(--royal);">REGISTER VEHICLE</div>
-              <div class="form-grid">
-                <select class="inp" id="vType"><option value="two_wheeler">Two-Wheeler</option><option value="car" selected>Car</option><option value="commercial">Commercial</option></select>
-                <input class="inp" id="vPlate" placeholder="TN37AB5510" />
-              </div>
-              <div class="form-grid">
-                <input class="inp" id="vMake" placeholder="Toyota" />
-                <input class="inp" id="vModel" placeholder="Glanza V" />
-              </div>
-              <button class="btn full" onclick="createVehicle()">Save Vehicle</button>
-            </div>
-            <div class="module-pills">
-              ${[['all','All'],['two_wheeler','2-Wheeler'],['car','Car'],['commercial','Commercial']].map(([k,l]) =>
-                `<button class="mpill ${vehicleFilter===k?'active':''}" onclick="vehicleFilter='${k}';renderMobile();">${l}</button>`
-              ).join('')}
-            </div>
-            ${filtered.map(v => `
-              <div class="sub-card">
-                <div class="sub-top"><strong style="font-size:13px;">${esc(v.make)} ${esc(v.model)} (${v.year})</strong><span class="badge ${v.rc_status==='verified'?'b-ok':'b-warn'}">RC ${esc(v.rc_status)}</span></div>
-                <div class="tx-sub">${esc(v.reg_number)} · ${esc(v.vehicle_type.replace('_',' '))} · ${esc(v.owner_name)}</div>
-              </div>`).join('')}`;
-        } else if (moreSub === 'rto') {
-          body = `
-            <div class="sec-hdr" style="margin-top:2px;"><h3>RTO Appointments</h3></div>
-            ${state.appointments.map(a => `
-              <div class="sub-card">
-                <div class="sub-top"><strong style="font-size:12.5px;">${esc(a.rto_office)}</strong><span class="badge b-blue">${esc(a.visit_date)}</span></div>
-                <div class="tx-sub">${esc(a.vehicle_label)} · ${esc(a.time_slot)} · ${esc(a.counter)}</div>
-              </div>`).join('')}
-            <div class="sec-hdr"><h3>Payments & Refunds</h3></div>
-            ${state.payments.map(p => {
-              const rem = p.amount_inr - p.refunded_amount_inr;
-              const can = user?.role === 'admin' && (p.status === 'paid' || p.status === 'partially_refunded') && rem > 0;
-              return `
-                <div class="sub-card">
-                  <div class="sub-top"><strong style="font-size:12.5px;">${esc(p.receipt_number)}</strong><span class="badge ${p.status==='paid'?'b-ok':p.status==='pending'?'b-warn':'b-blue'}">${esc(p.status.replace('_',' '))}</span></div>
-                  <div class="tx-sub">${esc(p.service_label)} · ${fmtInr(p.amount_inr)} ${p.refunded_amount_inr ? `(Ref ${fmtInr(p.refunded_amount_inr)})`:''}</div>
-                  ${can ? `<button class="btn soft" style="margin-top:8px;" onclick="issueRefund(${p.id},${Math.min(250,rem)})">Issue ₹${Math.min(250,rem)} Refund</button>` : ''}
-                </div>`;
-            }).join('')}`;
-        } else if (moreSub === 'support') {
-          body = `
-            <div class="sec-hdr" style="margin-top:2px;"><h3>Support Tickets</h3></div>
-            ${state.tickets.map(t => `
-              <div class="sub-card">
-                <div class="sub-top"><strong style="font-size:12.5px;">${esc(t.ticket_number)}</strong><span class="badge ${t.priority==='high'?'b-err':'b-blue'}">${esc(t.status.replace('_',' '))}</span></div>
-                <div class="tx-sub">${esc(t.subject)} · ${esc(t.assigned_agent)}</div>
-              </div>`).join('')}
-            <div class="sec-hdr"><h3>Live Chat</h3></div>
-            <div class="chat-box">
-              ${state.messages.map(m => `<div class="chat-bubble ${esc(m.sender_role)}"><div style="font-size:10px;font-weight:700;opacity:0.7;margin-bottom:2px;">${esc(m.sender_name)}</div>${esc(m.text)}</div>`).join('')}
-            </div>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <input class="inp" id="chatInp" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendChat()" />
-              <button class="btn" onclick="sendChat()">Send</button>
-            </div>`;
-        } else if (moreSub === 'alerts') {
-          body = state.notifications.map(n => `
-            <div class="sub-card" style="opacity:${n.is_read?0.62:1};">
-              <div class="sub-top"><strong style="font-size:12.5px;">${esc(n.title)}</strong>${n.is_read?'<span class="badge b-ok">Read</span>':`<button class="btn soft" onclick="markRead(${n.id})">Mark read</button>`}</div>
-              <div class="tx-sub" style="white-space:normal;">${esc(n.body)}</div>
-              <div class="tx-sub">${esc(n.channels.join(' · '))}</div>
-            </div>`).join('');
-        } else {
-          body = state.auditLogs.length
-            ? state.auditLogs.map(l => `
-                <div class="sub-card">
-                  <div class="sub-top"><strong style="font-size:12.5px;">${esc(l.event_type)}</strong><span class="badge ${l.severity==='critical'?'b-err':l.severity==='warning'?'b-warn':'b-ok'}">${esc(l.severity)}</span></div>
-                  <div class="tx-sub" style="white-space:normal;">${esc(l.detail)} · ${esc(l.actor_name)}</div>
-                </div>`).join('')
-            : `<div class="sub-card tx-sub">Audit logs require Admin role (tap your avatar to switch).</div>`;
-        }
-        sheet.innerHTML = pills + body;
-      }
+    /* MODAL FORMS */
+    function showForm(html) {
+      document.getElementById('formModalBody').innerHTML = html;
+      document.getElementById('formModal').classList.remove('hidden');
+    }
+    function openVehicleModal() {
+      showForm(`
+        <h3 style="font-size:18px;">Register Vehicle & RC</h3>
+        <div class="form-grid">
+          <div><label class="flbl">Type</label><select class="inp" id="vType"><option value="two_wheeler">Two-Wheeler</option><option value="car" selected>Car</option><option value="commercial">Commercial</option></select></div>
+          <div><label class="flbl">Plate Number</label><input class="inp" id="vPlate" placeholder="TN37AB5510" /></div>
+        </div>
+        <div class="form-grid">
+          <div><label class="flbl">Make</label><input class="inp" id="vMake" placeholder="Toyota" /></div>
+          <div><label class="flbl">Model</label><input class="inp" id="vModel" placeholder="Glanza V" /></div>
+        </div>
+        <div class="form-grid">
+          <div><label class="flbl">RC Number</label><input class="inp" id="vRc" placeholder="RC-TN37-2026" /></div>
+          <div><label class="flbl">Owner Name</label><input class="inp" id="vOwner" value="${esc(user?.full_name || '')}" /></div>
+        </div>
+        <div class="action-row mt-4"><button class="btn soft" onclick="closeModal('formModal')">Cancel</button><button class="btn" style="flex:1;" onclick="submitVehicle()">Save Vehicle</button></div>`);
+    }
+    function openTransferModal() {
+      showForm(`
+        <h3 style="font-size:18px;">New Transfer Case</h3>
+        <label class="flbl">Vehicle Label</label><input class="inp" id="tVeh" placeholder="TN09BP8811 · Royal Enfield Classic 350" />
+        <div class="form-grid">
+          <div><label class="flbl">Seller</label><input class="inp" id="tSel" value="Ananya Iyer" /></div>
+          <div><label class="flbl">Buyer</label><input class="inp" id="tBuy" value="Maya Patel" /></div>
+        </div>
+        <div class="form-grid">
+          <div><label class="flbl">RTO Office</label><input class="inp" id="tRto" value="TN-09 Chennai West" /></div>
+          <div><label class="flbl">Service Fee (INR)</label><input class="inp" id="tFee" type="number" value="1850" /></div>
+        </div>
+        <div class="action-row mt-4"><button class="btn soft" onclick="closeModal('formModal')">Cancel</button><button class="btn" style="flex:1;" onclick="submitTransfer()">Create Case</button></div>`);
+    }
+    function openPartyModal() {
+      showForm(`
+        <h3 style="font-size:18px;">Add Buyer / Seller Profile</h3>
+        <div class="form-grid">
+          <div><label class="flbl">Party Type</label><select class="inp" id="pType"><option value="buyer">Buyer</option><option value="seller">Seller</option></select></div>
+          <div><label class="flbl">Full Name</label><input class="inp" id="pName" placeholder="Suresh Kumar" /></div>
+        </div>
+        <div class="form-grid">
+          <div><label class="flbl">Phone</label><input class="inp" id="pPhone" placeholder="+91 98400 11223" /></div>
+          <div><label class="flbl">City</label><input class="inp" id="pCity" placeholder="Chennai" /></div>
+        </div>
+        <div class="form-grid">
+          <div><label class="flbl">ID Type</label><select class="inp" id="pDocType"><option>Aadhaar</option><option>PAN</option><option>Driving Licence</option></select></div>
+          <div><label class="flbl">ID Number</label><input class="inp" id="pDocNum" placeholder="982344110099" /></div>
+        </div>
+        <div class="action-row mt-4"><button class="btn soft" onclick="closeModal('formModal')">Cancel</button><button class="btn" style="flex:1;" onclick="submitParty()">Save KYC</button></div>`);
+    }
+    function openApptModal() {
+      showForm(`
+        <h3 style="font-size:18px;">Schedule RTO Visit</h3>
+        <label class="flbl">RTO Office</label><input class="inp" id="aRto" value="TN-37 Coimbatore North" />
+        <label class="flbl">Vehicle / App ID</label><input class="inp" id="aVeh" value="${esc(state.transfers[0]?.vehicle_label || '')}" />
+        <div class="form-grid">
+          <div><label class="flbl">Visit Date</label><input class="inp" id="aDate" type="date" value="${new Date(Date.now()+3*86400000).toISOString().slice(0,10)}" /></div>
+          <div><label class="flbl">Time Slot</label><select class="inp" id="aSlot"><option>10:00 AM</option><option selected>10:30 AM</option><option>12:00 PM</option><option>02:30 PM</option></select></div>
+        </div>
+        <div class="action-row mt-4"><button class="btn soft" onclick="closeModal('formModal')">Cancel</button><button class="btn" style="flex:1;" onclick="submitAppt()">Book Slot</button></div>`);
+    }
+    function openOrderModal() {
+      showForm(`
+        <h3 style="font-size:18px;">Create Razorpay Test Order</h3>
+        <label class="flbl">Application ID</label><input class="inp" id="oApp" value="${esc(state.transfers[0]?.application_id || 'DIRECT')}" />
+        <label class="flbl">Amount (INR)</label><input class="inp" id="oAmt" type="number" value="2500" />
+        <div class="action-row mt-4"><button class="btn soft" onclick="closeModal('formModal')">Cancel</button><button class="btn" style="flex:1;" onclick="submitOrder()">Create Order</button></div>`);
+    }
+    function openTicketModal() {
+      showForm(`
+        <h3 style="font-size:18px;">New Support Ticket</h3>
+        <label class="flbl">Subject</label><input class="inp" id="kSub" placeholder="Question about Form 30 signature" />
+        <div class="form-grid">
+          <div><label class="flbl">Priority</label><select class="inp" id="kPri"><option value="normal">Normal</option><option value="high">High</option></select></div>
+          <div><label class="flbl">Reference Case</label><input class="inp" id="kRef" value="${esc(state.transfers[0]?.application_id || '')}" /></div>
+        </div>
+        <div class="action-row mt-4"><button class="btn soft" onclick="closeModal('formModal')">Cancel</button><button class="btn" style="flex:1;" onclick="submitTicket()">Open Ticket</button></div>`);
     }
 
-    function renderShowcase() {
-      document.getElementById('shAvatar').textContent = initials(user?.full_name);
-      document.getElementById('shBal').innerHTML = splitInr(state.overview.netRevenueInr || 0);
-      document.getElementById('shTrend').textContent = `↗ ${state.overview.activeTransfers || 0} active · ${state.overview.completedTransfers || 0} completed`;
-      document.getElementById('shDot').style.display = (state.overview.unreadAlerts || 0) > 0 ? 'block' : 'none';
-      document.getElementById('shVehBadge').textContent = `${state.vehicles.length} VEHICLES`;
-      document.getElementById('shTxList').innerHTML = txRowsHtml(3);
-      renderBubbles('shBubbleCanvas', 'shStatPair', 'shExpTotal');
-    }
-
-    function renderAll() {
-      document.getElementById('modalUserName').textContent = user?.full_name || 'Demo User';
-      document.getElementById('modalUserEmail').textContent = `${user?.email || ''} · ${(user?.role || '').toUpperCase()}`;
-      renderMobile();
-      renderShowcase();
-    }
-
-    function setView(v) {
-      const mobile = v === 'mobile';
-      document.getElementById('mobileView').classList.toggle('hidden', !mobile);
-      document.getElementById('showcaseView').classList.toggle('hidden', mobile);
-      document.getElementById('btnMobile').classList.toggle('active', mobile);
-      document.getElementById('btnShowcase').classList.toggle('active', !mobile);
-      renderAll();
-    }
-
-    function toggleProfile(show) {
-      document.getElementById('profileModal').classList.toggle('hidden', !show);
-    }
-
-    function openTab(t) {
-      if (['vehicles', 'rto', 'support', 'alerts', 'audit'].includes(t)) {
-        activeTab = 'more'; moreSub = t;
-      } else {
-        activeTab = t;
-      }
-      renderMobile();
-    }
-
-    function openMore(sub) {
-      activeTab = 'more'; moreSub = sub;
-      renderMobile();
-    }
+    /* ACTIONS */
+    function go(p) { activePage = p; render(); window.scrollTo(0, 0); }
 
     async function refreshData() {
       const [overview, veh, tr, pa, dox, ap, pay, no, sup] = await Promise.all([
@@ -1102,120 +1320,107 @@
         api('/api/notifications'),
         api('/api/support'),
       ]);
-      let auditLogs = [];
+      let auditLogs = [], adminUsers = [];
       try { auditLogs = (await api('/api/audit-logs')).audit_logs; } catch {}
-      state = {
-        overview,
-        vehicles: veh.vehicles,
-        transfers: tr.transfers,
-        parties: pa.parties,
-        documents: dox.documents,
-        appointments: ap.appointments,
-        payments: pay.payments,
-        notifications: no.notifications,
-        tickets: sup.tickets,
-        messages: sup.messages,
-        auditLogs,
-      };
-      renderAll();
+      try { adminUsers = (await api('/api/admin/users')).users; } catch {}
+      state = { overview, vehicles: veh.vehicles, transfers: tr.transfers, parties: pa.parties, documents: dox.documents, appointments: ap.appointments, payments: pay.payments, notifications: no.notifications, tickets: sup.tickets, messages: sup.messages, auditLogs, adminUsers };
+      render();
     }
 
-    async function switchRole(email, btn) {
+    async function switchRole(email) {
       try {
         const res = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password: demoPass }) });
         token = res.token; user = res.user;
-        document.querySelectorAll('.role-btn').forEach(b => b.classList.toggle('active', b.dataset.role === user.role));
-        document.getElementById('statusTxt').textContent = `· ${user.full_name} (${user.role.toUpperCase()})`;
+        closeModal('accountModal');
         await refreshData();
-        showToast(`Switched to ${user.role.toUpperCase()}`);
+        showToast(`Signed in as ${user.full_name} (${user.role})`);
       } catch (e) { showToast(e.message, true); }
     }
 
-    async function createVehicle() {
+    function onTransferSearch(val) {
+      transferSearch = val;
+      render();
+      const inp = document.getElementById('transferSearchInp');
+      if (inp) { inp.focus(); inp.setSelectionRange(val.length, val.length); }
+    }
+
+    async function submitVehicle() {
+      const g = (id) => document.getElementById(id).value;
       try {
-        await api('/api/vehicles', {
-          method: 'POST',
-          body: JSON.stringify({
-            vehicle_type: document.getElementById('vType').value,
-            reg_number: document.getElementById('vPlate').value,
-            make: document.getElementById('vMake').value,
-            model: document.getElementById('vModel').value,
-            owner_name: user?.full_name || 'Maya Patel',
-          }),
-        });
-        await refreshData();
-        showToast('Vehicle registered!');
+        await api('/api/vehicles', { method: 'POST', body: JSON.stringify({ vehicle_type: g('vType'), reg_number: g('vPlate'), make: g('vMake'), model: g('vModel'), rc_number: g('vRc'), owner_name: g('vOwner') }) });
+        closeModal('formModal'); await refreshData(); showToast('Vehicle registered');
       } catch (e) { showToast(e.message, true); }
     }
-
-    async function createTransfer() {
+    async function submitTransfer() {
+      const g = (id) => document.getElementById(id).value;
       try {
-        await api('/api/transfers', {
-          method: 'POST',
-          body: JSON.stringify({
-            vehicle_label: document.getElementById('tVeh').value,
-            seller_name: document.getElementById('tSel').value,
-            buyer_name: document.getElementById('tBuy').value,
-            rto_office: document.getElementById('tRto').value,
-            fee_amount: Number(document.getElementById('tFee').value),
-          }),
-        });
-        await refreshData();
-        showToast('Transfer case created!');
+        await api('/api/transfers', { method: 'POST', body: JSON.stringify({ vehicle_label: g('tVeh'), seller_name: g('tSel'), buyer_name: g('tBuy'), rto_office: g('tRto'), fee_amount: Number(g('tFee')) }) });
+        closeModal('formModal'); await refreshData(); showToast('Transfer case created');
       } catch (e) { showToast(e.message, true); }
     }
-
+    async function submitParty() {
+      const g = (id) => document.getElementById(id).value;
+      try {
+        await api('/api/parties', { method: 'POST', body: JSON.stringify({ party_type: g('pType'), full_name: g('pName'), phone: g('pPhone'), city: g('pCity'), id_doc_type: g('pDocType'), id_doc_number: g('pDocNum') }) });
+        closeModal('formModal'); await refreshData(); showToast('KYC profile added');
+      } catch (e) { showToast(e.message, true); }
+    }
+    async function submitAppt() {
+      const g = (id) => document.getElementById(id).value;
+      try {
+        await api('/api/appointments', { method: 'POST', body: JSON.stringify({ rto_office: g('aRto'), vehicle_label: g('aVeh'), visit_date: g('aDate'), time_slot: g('aSlot') }) });
+        closeModal('formModal'); await refreshData(); showToast('RTO visit scheduled');
+      } catch (e) { showToast(e.message, true); }
+    }
+    async function submitOrder() {
+      const g = (id) => document.getElementById(id).value;
+      try {
+        await api('/api/payments/orders', { method: 'POST', body: JSON.stringify({ application_id: g('oApp'), amount_inr: Number(g('oAmt')) }) });
+        closeModal('formModal'); await refreshData(); showToast('Test payment order created');
+      } catch (e) { showToast(e.message, true); }
+    }
+    async function submitTicket() {
+      const g = (id) => document.getElementById(id).value;
+      try {
+        await api('/api/support/tickets', { method: 'POST', body: JSON.stringify({ subject: g('kSub'), priority: g('kPri'), reference_id: g('kRef') }) });
+        closeModal('formModal'); await refreshData(); showToast('Support ticket opened');
+      } catch (e) { showToast(e.message, true); }
+    }
+    async function verifyDoc(id, status) {
+      try { await api(`/api/documents/${id}/verify`, { method: 'PATCH', body: JSON.stringify({ status }) }); await refreshData(); showToast(`Document marked ${status}`); } catch (e) { showToast(e.message, true); }
+    }
+    async function cancelAppt(id) {
+      try { await api(`/api/appointments/${id}/cancel`, { method: 'PATCH' }); await refreshData(); showToast('Visit cancelled'); } catch (e) { showToast(e.message, true); }
+    }
     async function advanceCase(id, status) {
-      try {
-        await api(`/api/transfers/${id}/stage`, { method: 'PATCH', body: JSON.stringify({ status, note: `Updated by ${user.full_name}` }) });
-        await refreshData();
-        showToast(`Moved to ${status.replace('_',' ')}`);
-      } catch (e) { showToast(e.message, true); }
+      try { await api(`/api/transfers/${id}/stage`, { method: 'PATCH', body: JSON.stringify({ status, note: `Updated by ${user.full_name}` }) }); await refreshData(); showToast(`Moved to ${status.replace('_',' ')}`); } catch (e) { showToast(e.message, true); }
     }
-
     async function toggleEvents(id) {
       const box = document.getElementById('tl-' + id);
-      if (expandedEvents.has(id)) {
-        expandedEvents.delete(id);
-        if (box) box.innerHTML = '';
-        return;
-      }
+      if (expandedEvents.has(id)) { expandedEvents.delete(id); if (box) box.innerHTML = ''; return; }
       expandedEvents.add(id);
       const ev = await api(`/api/transfers/${id}/events`);
       if (box) box.innerHTML = ev.events.map(e => `• <strong>${esc(e.stage.replace('_',' '))}</strong> — ${esc(e.note || '')} (${esc(e.actor_name)})`).join('<br/>');
     }
-
     async function issueRefund(id, amt) {
-      try {
-        await api(`/api/payments/${id}/refund`, { method: 'POST', body: JSON.stringify({ amount_inr: amt }) });
-        await refreshData();
-        showToast(`Refunded ${fmtInr(amt)}`);
-      } catch (e) { showToast(e.message, true); }
+      try { await api(`/api/payments/${id}/refund`, { method: 'POST', body: JSON.stringify({ amount_inr: amt }) }); await refreshData(); showToast(`Refunded ${fmtInr(amt)}`); } catch (e) { showToast(e.message, true); }
     }
-
     async function markRead(id) {
-      try {
-        await api(`/api/notifications/${id}/read`, { method: 'PATCH' });
-        await refreshData();
-        showToast('Marked as read');
-      } catch (e) { showToast(e.message, true); }
+      try { await api(`/api/notifications/${id}/read`, { method: 'PATCH' }); await refreshData(); } catch (e) { showToast(e.message, true); }
     }
-
+    async function markAllRead() {
+      try { await api('/api/notifications/read-all', { method: 'PATCH' }); await refreshData(); showToast('All alerts marked read'); } catch (e) { showToast(e.message, true); }
+    }
     async function sendChat() {
       const inp = document.getElementById('chatInp');
       if (!inp || !inp.value.trim()) return;
-      try {
-        await api('/api/support/messages', { method: 'POST', body: JSON.stringify({ text: inp.value.trim() }) });
-        inp.value = '';
-        await refreshData();
-        showToast('Message sent');
-      } catch (e) { showToast(e.message, true); }
+      try { await api('/api/support/messages', { method: 'POST', body: JSON.stringify({ text: inp.value.trim() }) }); inp.value = ''; await refreshData(); const b = document.getElementById('chatBox'); if (b) b.scrollTop = b.scrollHeight; } catch (e) { showToast(e.message, true); }
     }
 
-    // Boot directly into mobile-first demo Admin session
-    switchRole('admin@crafttrack.local').catch(() => {
-      showToast('API offline — start node backend/server.js', true);
-    });
+    let resizeTimer;
+    window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 120); });
+
+    switchRole('admin@crafttrack.local').catch(() => showToast('API offline', true));
   </script>
 </body>
 </html>
