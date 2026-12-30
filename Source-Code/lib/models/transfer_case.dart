@@ -122,6 +122,7 @@ class TransferCase {
     required this.rtoOffice,
     required this.transferType,
     this.status = TransferCaseStatus.initiated,
+    this.assignedAgentName = 'Devon Brooks',
     this.feeAmount = 0,
     this.notes = '',
     required this.createdAt,
@@ -139,6 +140,7 @@ class TransferCase {
   final String rtoOffice;
   final TransferType transferType;
   final TransferCaseStatus status;
+  final String assignedAgentName;
   final double feeAmount;
   final String notes;
   final DateTime createdAt;
@@ -164,6 +166,7 @@ class TransferCase {
     String? rtoOffice,
     TransferType? transferType,
     TransferCaseStatus? status,
+    String? assignedAgentName,
     double? feeAmount,
     String? notes,
     DateTime? createdAt,
@@ -181,6 +184,7 @@ class TransferCase {
       rtoOffice: rtoOffice ?? this.rtoOffice,
       transferType: transferType ?? this.transferType,
       status: status ?? this.status,
+      assignedAgentName: assignedAgentName ?? this.assignedAgentName,
       feeAmount: feeAmount ?? this.feeAmount,
       notes: notes ?? this.notes,
       createdAt: createdAt ?? this.createdAt,
@@ -201,6 +205,7 @@ class TransferCase {
       'rto_office': rtoOffice,
       'transfer_type': transferType.dbValue,
       'status': status.dbValue,
+      'assigned_agent_name': assignedAgentName,
       'fee_amount': feeAmount,
       'notes': notes,
       'created_at': createdAt.toIso8601String(),
@@ -222,6 +227,7 @@ class TransferCase {
       rtoOffice: map['rto_office'] as String? ?? '',
       transferType: TransferType.fromDb(map['transfer_type'] as String? ?? 'ownership'),
       status: TransferCaseStatus.fromDb(map['status'] as String? ?? 'initiated'),
+      assignedAgentName: map['assigned_agent_name'] as String? ?? '',
       feeAmount: (map['fee_amount'] as num?)?.toDouble() ?? 0,
       notes: map['notes'] as String? ?? '',
       createdAt: DateTime.tryParse(map['created_at'] as String? ?? '') ?? now,

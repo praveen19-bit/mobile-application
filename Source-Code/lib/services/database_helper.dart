@@ -18,7 +18,7 @@ class DatabaseHelper {
 
   static final DatabaseHelper instance = DatabaseHelper._();
   static const String _dbName = 'used_craft_track.db';
-  static const int _dbVersion = 12;
+  static const int _dbVersion = 13;
 
   Database? _database;
 
@@ -81,6 +81,11 @@ class DatabaseHelper {
         }
         if (oldVersion < 12) {
           await _createSupportTables(db);
+        }
+        if (oldVersion < 13) {
+          await db.execute(
+            "ALTER TABLE transfer_cases ADD COLUMN assigned_agent_name TEXT NOT NULL DEFAULT ''",
+          );
         }
       },
     );
@@ -250,6 +255,7 @@ class DatabaseHelper {
         rto_office TEXT NOT NULL,
         transfer_type TEXT NOT NULL,
         status TEXT NOT NULL DEFAULT 'initiated',
+        assigned_agent_name TEXT NOT NULL DEFAULT '',
         fee_amount REAL NOT NULL DEFAULT 0,
         notes TEXT NOT NULL DEFAULT '',
         created_at TEXT NOT NULL,

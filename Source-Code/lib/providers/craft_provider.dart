@@ -741,6 +741,25 @@ class CraftProvider extends ChangeNotifier {
     await _reload();
   }
 
+  Future<void> requestCaseUpdate({
+    required TransferCase tc,
+    required String agentName,
+    required String message,
+  }) async {
+    await _repository.updateTransferCase(
+      tc,
+      actorName: agentName,
+      stageNote: 'Update requested: $message',
+    );
+    await _dispatchAlert(
+      title: 'Update Requested (${tc.applicationId})',
+      body: '$agentName requested: $message',
+      category: NotificationCategory.documents,
+      referenceId: tc.applicationId,
+    );
+    await _reload();
+  }
+
   Future<void> deleteTransferCase(int id) async {
     await _repository.deleteTransferCase(id);
     await _reload();

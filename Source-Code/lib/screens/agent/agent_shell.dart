@@ -5,7 +5,7 @@ import '../../widgets/cockpit_nav_bar.dart';
 import '../../widgets/role_gate.dart';
 import '../account_screen.dart';
 import '../inventory_screen.dart';
-import '../projects_screen.dart';
+import 'agent_workbench_screen.dart';
 import 'requests_queue_screen.dart';
 
 class AgentShell extends StatefulWidget {
@@ -20,9 +20,9 @@ class _AgentShellState extends State<AgentShell> {
 
   static const _items = [
     CockpitNavItem(
-      label: 'Inventory',
-      icon: Icons.inventory_2_outlined,
-      selectedIcon: Icons.inventory_2,
+      label: 'Workbench',
+      icon: Icons.assignment_ind_outlined,
+      selectedIcon: Icons.assignment_ind,
     ),
     CockpitNavItem(
       label: 'Requests',
@@ -30,9 +30,9 @@ class _AgentShellState extends State<AgentShell> {
       selectedIcon: Icons.assignment,
     ),
     CockpitNavItem(
-      label: 'Projects',
-      icon: Icons.handyman_outlined,
-      selectedIcon: Icons.handyman,
+      label: 'Inventory',
+      icon: Icons.inventory_2_outlined,
+      selectedIcon: Icons.inventory_2,
     ),
     CockpitNavItem(
       label: 'Account',
@@ -50,9 +50,9 @@ class _AgentShellState extends State<AgentShell> {
         body: IndexedStack(
           index: _selectedIndex,
           children: const [
-            InventoryScreen(),
+            AgentWorkbenchScreen(),
             RequestsQueueScreen(),
-            ProjectsScreen(),
+            InventoryScreen(),
             AccountScreen(),
           ],
         ),
