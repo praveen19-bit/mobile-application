@@ -8,6 +8,7 @@ import '../models/craft_item.dart';
 import '../models/craft_project.dart';
 import '../models/craft_request.dart';
 import '../models/project_material.dart';
+import '../models/party_profile.dart';
 import '../models/usage_log.dart';
 import '../models/vehicle.dart';
 import 'craft_repository.dart';
@@ -26,6 +27,7 @@ class InMemoryCraftRepository implements CraftRepository {
   List<UsageLog> usageLogs = [];
   List<CraftRequest> requests = [];
   List<Vehicle> vehicles = [];
+  List<PartyProfile> parties = [];
 
   int _genId() => _nextId++;
 
@@ -53,6 +55,9 @@ class InMemoryCraftRepository implements CraftRepository {
     vehicles = ((data['vehicles'] as List<Object?>?) ?? [])
         .map((e) => Vehicle.fromMap(Map<String, Object?>.from(e! as Map)))
         .toList();
+    parties = ((data['party_profiles'] as List<Object?>?) ?? [])
+        .map((e) => PartyProfile.fromMap(Map<String, Object?>.from(e! as Map)))
+        .toList();
     _nextId = (data['next_id'] as num?)?.toInt() ?? _computeNextId();
   }
 
@@ -78,6 +83,9 @@ class InMemoryCraftRepository implements CraftRepository {
     }
     for (final v in vehicles) {
       if ((v.id ?? 0) > maxId) maxId = v.id!;
+    }
+    for (final p in parties) {
+      if ((p.id ?? 0) > maxId) maxId = p.id!;
     }
     return maxId + 1;
   }
@@ -143,6 +151,9 @@ class InMemoryCraftRepository implements CraftRepository {
           vehicles.add(vehicle.copyWith(id: _genId()));
         }
       }
+      for (final party in SeedData.sampleParties(now)) {
+        parties.add(party.copyWith(id: _genId()));
+      }
     }
     await persist();
   }
@@ -163,6 +174,8 @@ class InMemoryCraftRepository implements CraftRepository {
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     final sortedVehicles = [...vehicles]
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final sortedParties = [...parties]
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
 
     return StudioSnapshot(
       categories: sortedCategories,
@@ -172,6 +185,7 @@ class InMemoryCraftRepository implements CraftRepository {
       usageLogs: sortedLogs,
       requests: sortedRequests,
       vehicles: sortedVehicles,
+      parties: sortedParties,
     );
   }
 
@@ -553,6 +567,38 @@ class InMemoryCraftRepository implements CraftRepository {
   }
 
   @override
+  Future<PartyProfile> addParty(PartyProfile party) async {
+    final now = DateTime.now();
+    final created = party.copyWith(
+      id: _genId(),
+      idDocNumber: party.idDocNumber.trim().toUpperCase(),
+      createdAt: now,
+      updatedAt: now,
+    );
+    parties.add(created);
+    await persist();
+    return created;
+  }
+
+  @override
+  Future<PartyProfile> updateParty(PartyProfile party) async {
+    final idx = parties.indexWhere((p) => p.id == party.id);
+    final updated = party.copyWith(
+      idDocNumber: party.idDocNumber.trim().toUpperCase(),
+      updatedAt: DateTime.now(),
+    );
+    if (idx != -1) parties[idx] = updated;
+    await persist();
+    return updated;
+  }
+
+  @override
+  Future<void> deleteParty(int partyId) async {
+    parties.removeWhere((p) => p.id == partyId);
+    await persist();
+  }
+
+  @override
   Future<void> seedSampleData() async {
     await _seed(includeSamples: true);
   }
@@ -566,6 +612,7 @@ class InMemoryCraftRepository implements CraftRepository {
     usageLogs.clear();
     requests.clear();
     vehicles.clear();
+    parties.clear();
     _nextId = 1;
     await _seed(includeSamples: false);
   }
@@ -584,6 +631,7 @@ class InMemoryCraftRepository implements CraftRepository {
       'usage_logs': usageLogs.map((l) => l.toMap()).toList(),
       'craft_requests': requests.map((r) => r.toMap()).toList(),
       'vehicles': vehicles.map((v) => v.toMap()).toList(),
+      'party_profiles': parties.map((p) => p.toMap()).toList(),
     };
   }
 }

@@ -6,6 +6,7 @@ import '../models/craft_item.dart';
 import '../models/craft_project.dart';
 import '../models/craft_request.dart';
 import '../models/project_material.dart';
+import '../models/party_profile.dart';
 import '../models/usage_log.dart';
 import '../models/vehicle.dart';
 import 'craft_repository.dart';
@@ -35,6 +36,7 @@ class SqliteCraftRepository implements CraftRepository {
       db.query('usage_logs', orderBy: 'created_at DESC', limit: 300),
       db.query('craft_requests', orderBy: 'updated_at DESC'),
       db.query('vehicles', orderBy: 'updated_at DESC'),
+      db.query('party_profiles', orderBy: 'updated_at DESC'),
     ]);
 
     return StudioSnapshot(
@@ -45,6 +47,7 @@ class SqliteCraftRepository implements CraftRepository {
       usageLogs: results[4].map(UsageLog.fromMap).toList(),
       requests: results[5].map(CraftRequest.fromMap).toList(),
       vehicles: results[6].map(Vehicle.fromMap).toList(),
+      parties: results[7].map(PartyProfile.fromMap).toList(),
     );
   }
 
@@ -559,6 +562,41 @@ class SqliteCraftRepository implements CraftRepository {
   }
 
   @override
+  Future<PartyProfile> addParty(PartyProfile party) async {
+    final db = await _db;
+    final now = DateTime.now();
+    final draft = party.copyWith(
+      idDocNumber: party.idDocNumber.trim().toUpperCase(),
+      createdAt: now,
+      updatedAt: now,
+    );
+    final id = await db.insert('party_profiles', draft.toMap());
+    return draft.copyWith(id: id);
+  }
+
+  @override
+  Future<PartyProfile> updateParty(PartyProfile party) async {
+    final db = await _db;
+    final updated = party.copyWith(
+      idDocNumber: party.idDocNumber.trim().toUpperCase(),
+      updatedAt: DateTime.now(),
+    );
+    await db.update(
+      'party_profiles',
+      updated.toMap(),
+      where: 'id = ?',
+      whereArgs: [party.id],
+    );
+    return updated;
+  }
+
+  @override
+  Future<void> deleteParty(int partyId) async {
+    final db = await _db;
+    await db.delete('party_profiles', where: 'id = ?', whereArgs: [partyId]);
+  }
+
+  @override
   Future<void> seedSampleData() async {
     final db = await _db;
     await db.transaction((txn) async {
@@ -570,6 +608,7 @@ class SqliteCraftRepository implements CraftRepository {
   Future<void> clearAllData() async {
     final db = await _db;
     await db.transaction((txn) async {
+      await txn.delete('party_profiles');
       await txn.delete('vehicles');
       await txn.delete('craft_requests');
       await txn.delete('usage_logs');
@@ -595,6 +634,7 @@ class SqliteCraftRepository implements CraftRepository {
       'usage_logs': snap.usageLogs.map((l) => l.toMap()).toList(),
       'craft_requests': snap.requests.map((r) => r.toMap()).toList(),
       'vehicles': snap.vehicles.map((v) => v.toMap()).toList(),
+      'party_profiles': snap.parties.map((p) => p.toMap()).toList(),
     };
   }
 }

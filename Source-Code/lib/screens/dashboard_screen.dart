@@ -13,9 +13,9 @@ import '../widgets/cockpit_section_header.dart';
 import '../widgets/quantity_sheet.dart';
 import '../widgets/radial_gauge.dart';
 import '../widgets/telemetry_metric.dart';
-import 'add_edit_item_screen.dart';
 import 'agent/requests_queue_screen.dart';
 import 'item_detail_screen.dart';
+import 'parties/parties_screen.dart';
 import 'settings_screen.dart';
 import 'vehicles/register_vehicle_screen.dart';
 import 'vehicles/vehicles_screen.dart';
@@ -300,11 +300,11 @@ class DashboardScreen extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: QuickActionPill(
-                  icon: Icons.add,
-                  label: 'Add item',
+                  icon: Icons.people_outline,
+                  label: 'Buyers / Sellers',
                   onTap: () => CraftRoute.push<void>(
                     context,
-                    const AddEditItemScreen(),
+                    const PartiesScreen(),
                   ),
                 ),
               ),

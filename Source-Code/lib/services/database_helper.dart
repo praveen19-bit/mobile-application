@@ -3,6 +3,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../models/craft_item.dart';
 import '../models/craft_project.dart';
+import '../models/party_profile.dart';
 import '../models/vehicle.dart';
 import 'seed_data.dart';
 
@@ -11,7 +12,7 @@ class DatabaseHelper {
 
   static final DatabaseHelper instance = DatabaseHelper._();
   static const String _dbName = 'used_craft_track.db';
-  static const int _dbVersion = 4;
+  static const int _dbVersion = 5;
 
   Database? _database;
 
@@ -51,7 +52,36 @@ class DatabaseHelper {
         if (oldVersion < 4) {
           await _createVehiclesTable(db);
         }
+        if (oldVersion < 5) {
+          await _createPartiesTable(db);
+        }
       },
+    );
+  }
+
+  Future<void> _createPartiesTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS party_profiles (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        party_type TEXT NOT NULL,
+        full_name TEXT NOT NULL,
+        phone TEXT NOT NULL,
+        email TEXT NOT NULL DEFAULT '',
+        address_line TEXT NOT NULL DEFAULT '',
+        city TEXT NOT NULL DEFAULT '',
+        state TEXT NOT NULL DEFAULT '',
+        postal_code TEXT NOT NULL DEFAULT '',
+        id_doc_type TEXT NOT NULL DEFAULT 'aadhaar',
+        id_doc_number TEXT NOT NULL DEFAULT '',
+        id_doc_status TEXT NOT NULL DEFAULT 'pending',
+        id_doc_note TEXT NOT NULL DEFAULT '',
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_parties_type ON party_profiles(party_type)',
     );
   }
 
@@ -188,6 +218,7 @@ class DatabaseHelper {
     await db.execute('CREATE INDEX idx_usage_logs_item ON usage_logs(craft_item_id)');
     await _createRequestsTable(db);
     await _createVehiclesTable(db);
+    await _createPartiesTable(db);
   }
 
   Future<void> seedDefaults(DatabaseExecutor db, {required bool includeSamples}) async {
@@ -240,6 +271,10 @@ class DatabaseHelper {
         vehicle.toMap(),
         conflictAlgorithm: ConflictAlgorithm.ignore,
       );
+    }
+
+    for (final party in SeedData.sampleParties(now)) {
+      await db.insert('party_profiles', party.toMap());
     }
   }
 }

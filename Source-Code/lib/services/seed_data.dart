@@ -3,6 +3,7 @@ import '../models/category_model.dart';
 import '../models/craft_item.dart';
 import '../models/craft_project.dart';
 import '../models/craft_request.dart';
+import '../models/party_profile.dart';
 import '../models/project_material.dart';
 import '../models/usage_log.dart';
 import '../models/vehicle.dart';
@@ -348,6 +349,45 @@ abstract final class SeedData {
         notes: 'Commercial fitness certificate renewal due soon.',
         createdAt: now.subtract(const Duration(days: 3)),
         updatedAt: now.subtract(const Duration(hours: 2)),
+      ),
+    ];
+  }
+
+  static List<PartyProfile> sampleParties(DateTime now) {
+    return [
+      PartyProfile(
+        partyType: PartyType.seller,
+        fullName: 'Rohan Mehta',
+        phone: '+15550102200',
+        email: 'rohan.mehta@example.com',
+        addressLine: '18 MG Road, Indiranagar',
+        city: 'Bengaluru',
+        state: 'Karnataka',
+        postalCode: '560038',
+        idDocType: IdDocType.pan,
+        idDocNumber: 'ABCDE1234F',
+        idDocStatus: DocVerificationStatus.verified,
+        idDocNote: 'Verified against original card',
+        notes: 'Primary owner of MH12AB9044.',
+        createdAt: now.subtract(const Duration(days: 6)),
+        updatedAt: now.subtract(const Duration(days: 1)),
+      ),
+      PartyProfile(
+        partyType: PartyType.buyer,
+        fullName: 'Maya Patel',
+        phone: '+15550101001',
+        email: 'customer@crafttrack.local',
+        addressLine: '42 Race Course Road',
+        city: 'Coimbatore',
+        state: 'Tamil Nadu',
+        postalCode: '641018',
+        idDocType: IdDocType.aadhaar,
+        idDocNumber: '482199007654',
+        idDocStatus: DocVerificationStatus.pending,
+        idDocNote: 'Awaiting signed back copy',
+        notes: 'Prefers SMS updates for handover.',
+        createdAt: now.subtract(const Duration(days: 4)),
+        updatedAt: now.subtract(const Duration(hours: 5)),
       ),
     ];
   }

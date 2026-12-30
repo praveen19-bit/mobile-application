@@ -8,6 +8,7 @@ import '../models/craft_project.dart';
 import '../models/craft_request.dart';
 import '../models/project_material.dart';
 import '../models/studio_stats.dart';
+import '../models/party_profile.dart';
 import '../models/usage_log.dart';
 import '../models/vehicle.dart';
 import '../services/craft_repository.dart';
@@ -35,12 +36,14 @@ class CraftProvider extends ChangeNotifier {
   List<UsageLog> _usageLogs = [];
   List<CraftRequest> _requests = [];
   List<Vehicle> _vehicles = [];
+  List<PartyProfile> _parties = [];
 
   // O(1) lookup caches and derived memoization
   Map<int, CraftCategory> _categoryById = const {};
   Map<int, CraftItem> _itemById = const {};
   Map<int, CraftProject> _projectById = const {};
   Map<int, Vehicle> _vehicleById = const {};
+  Map<int, PartyProfile> _partyById = const {};
   StudioStats? _statsCache;
   List<CraftItem>? _lowStockCache;
   List<CraftItem>? _filteredItemsCache;
@@ -71,8 +74,10 @@ class CraftProvider extends ChangeNotifier {
   List<UsageLog> get usageLogs => List.unmodifiable(_usageLogs);
   List<CraftRequest> get requests => List.unmodifiable(_requests);
   List<Vehicle> get vehicles => List.unmodifiable(_vehicles);
+  List<PartyProfile> get parties => List.unmodifiable(_parties);
 
   Vehicle? vehicleById(int id) => _vehicleById[id];
+  PartyProfile? partyById(int id) => _partyById[id];
 
   int get pendingRcVehicleCount =>
       _vehicles.where((v) => v.rcStatus != RcStatus.verified).length;
@@ -158,6 +163,7 @@ class CraftProvider extends ChangeNotifier {
     _usageLogs = snapshot.usageLogs;
     _requests = snapshot.requests;
     _vehicles = snapshot.vehicles;
+    _parties = snapshot.parties;
     _rebuildCaches();
     _errorMessage = null;
     notifyListeners();
@@ -179,6 +185,10 @@ class CraftProvider extends ChangeNotifier {
     _vehicleById = {
       for (final v in _vehicles)
         if (v.id != null) v.id!: v,
+    };
+    _partyById = {
+      for (final p in _parties)
+        if (p.id != null) p.id!: p,
     };
     _statsCache = null;
     _lowStockCache = null;
@@ -539,6 +549,22 @@ class CraftProvider extends ChangeNotifier {
 
   Future<void> deleteVehicle(int vehicleId) async {
     await _repository.deleteVehicle(vehicleId);
+    await _reload();
+  }
+
+  Future<PartyProfile> addParty(PartyProfile party) async {
+    final created = await _repository.addParty(party);
+    await _reload();
+    return created;
+  }
+
+  Future<void> updateParty(PartyProfile party) async {
+    await _repository.updateParty(party);
+    await _reload();
+  }
+
+  Future<void> deleteParty(int partyId) async {
+    await _repository.deleteParty(partyId);
     await _reload();
   }
 

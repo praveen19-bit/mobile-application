@@ -10,6 +10,7 @@ import '../widgets/role_gate.dart';
 import 'activity_screen.dart';
 import 'admin/user_management_screen.dart';
 import 'auth/profile_setup_screen.dart';
+import 'parties/parties_screen.dart';
 import 'settings_screen.dart';
 import 'vehicles/vehicles_screen.dart';
 
@@ -120,6 +121,17 @@ class AccountScreen extends StatelessWidget {
                   onTap: () => CraftRoute.push<void>(
                     context,
                     const VehiclesScreen(),
+                  ),
+                ),
+                const Divider(height: 1, indent: 56),
+                ListTile(
+                  leading: const Icon(Icons.people_outline),
+                  title: const Text('Buyers & Sellers (KYC)'),
+                  subtitle: const Text('Contacts, addresses & identity documents'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => CraftRoute.push<void>(
+                    context,
+                    const PartiesScreen(),
                   ),
                 ),
                 const Divider(height: 1, indent: 56),

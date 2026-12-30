@@ -3,6 +3,7 @@ import '../models/craft_item.dart';
 import '../models/craft_project.dart';
 import '../models/craft_request.dart';
 import '../models/project_material.dart';
+import '../models/party_profile.dart';
 import '../models/usage_log.dart';
 import '../models/vehicle.dart';
 import '../core/constants/craft_constants.dart';
@@ -16,6 +17,7 @@ class StudioSnapshot {
     required this.usageLogs,
     required this.requests,
     required this.vehicles,
+    required this.parties,
   });
 
   final List<CraftCategory> categories;
@@ -25,6 +27,7 @@ class StudioSnapshot {
   final List<UsageLog> usageLogs;
   final List<CraftRequest> requests;
   final List<Vehicle> vehicles;
+  final List<PartyProfile> parties;
 }
 
 abstract class CraftRepository {
@@ -84,6 +87,11 @@ abstract class CraftRepository {
   Future<Vehicle> addVehicle(Vehicle vehicle);
   Future<Vehicle> updateVehicle(Vehicle vehicle);
   Future<void> deleteVehicle(int vehicleId);
+
+  // Buyer / Seller profiles & identity documents
+  Future<PartyProfile> addParty(PartyProfile party);
+  Future<PartyProfile> updateParty(PartyProfile party);
+  Future<void> deleteParty(int partyId);
 
   // Maintenance & backup
   Future<void> seedSampleData();
