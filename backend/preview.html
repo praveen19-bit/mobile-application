@@ -2,17 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Used Craft Track — Royal Blue Mobile UI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#041330" />
+  <title>Used Craft Track — Mobile App</title>
   <style>
     :root {
-      --studio: #cbccd0;
+      --studio: #d4d6da;
       --navy: #041330;
       --royal: #072f73;
       --glow: #1266d4;
       --snow: #ffffff;
       --soft: #f3f4f6;
-      --soft2: #e9ecf0;
+      --soft2: #e7eaf0;
       --obsidian: #0d0f14;
       --ink: #111318;
       --muted: #6b7280;
@@ -22,141 +23,154 @@
       --red: #dc2626;
       --amber: #d97706;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(circle at 18% 15%, rgba(255,255,255,0.45), transparent 45%),
-        radial-gradient(circle at 82% 88%, rgba(160,165,175,0.35), transparent 45%),
-        var(--studio);
       color: var(--ink);
-      min-height: 100vh;
-      padding: 18px 14px 44px;
+      background: var(--navy);
+      overflow-x: hidden;
+    }
+
+    /* Mobile-First Shell: edge-to-edge full screen on phones */
+    body {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
     }
 
-    /* Top floating studio bar */
-    .studio-bar {
+    .app-root {
       width: 100%;
-      max-width: 1120px;
+      min-height: 100dvh;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      background: rgba(255,255,255,0.72);
-      backdrop-filter: blur(18px);
-      border: 1px solid rgba(255,255,255,0.85);
-      border-radius: 999px;
-      padding: 7px 10px 7px 16px;
-      box-shadow: 0 10px 30px rgba(4,19,48,0.08);
+      position: relative;
     }
-    .studio-brand {
+
+    /* Compact desktop top switcher (slim & non-intrusive on mobile) */
+    .desktop-bar {
+      display: none;
+    }
+
+    /* Mobile-First Phone Viewport */
+    .mobile-shell {
+      width: 100%;
+      height: 100dvh;
       display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: -0.2px;
-      color: var(--obsidian);
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(28,125,240,0.92) 0%, rgba(11,72,158,0.88) 44%, rgba(4,19,48,1) 88%),
+        linear-gradient(180deg, #041330 0%, #072f73 55%, #1162cf 100%);
+      color: #fff;
     }
-    .studio-dot {
+
+    /* Desktop framing (clean centered mobile app with optional 3-screen view) */
+    @media (min-width: 640px) {
+      body {
+        background:
+          radial-gradient(circle at 18% 15%, rgba(255,255,255,0.48), transparent 45%),
+          radial-gradient(circle at 82% 88%, rgba(155,162,175,0.35), transparent 45%),
+          var(--studio);
+        padding: 16px 16px 28px;
+        gap: 14px;
+        min-height: 100dvh;
+        height: auto;
+      }
+      .desktop-bar {
+        display: flex;
+        width: 100%;
+        max-width: 1080px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: rgba(255,255,255,0.78);
+        backdrop-filter: blur(18px);
+        border: 1px solid rgba(255,255,255,0.9);
+        border-radius: 999px;
+        padding: 6px 10px 6px 16px;
+        box-shadow: 0 10px 28px rgba(4,19,48,0.08);
+      }
+      .mobile-shell {
+        width: 400px;
+        height: min(820px, calc(100dvh - 102px));
+        min-height: 640px;
+        border-radius: 42px;
+        border: 3px solid rgba(255,255,255,0.9);
+        box-shadow:
+          0 34px 64px -18px rgba(4,19,48,0.32),
+          0 10px 24px -10px rgba(4,19,48,0.18);
+      }
+    }
+
+    .brand-row {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 800; color: var(--obsidian);
+    }
+    .brand-dot {
       width: 8px; height: 8px; border-radius: 50%; background: var(--glow);
       box-shadow: 0 0 0 4px rgba(18,102,212,0.16);
     }
-    .studio-controls {
-      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-    }
+    .ctrl-group { display: flex; align-items: center; gap: 6px; }
     .seg {
       display: flex; background: rgba(13,15,20,0.06); border-radius: 999px; padding: 3px;
     }
     .seg button {
       border: 0; background: transparent; padding: 6px 12px; border-radius: 999px;
-      font-size: 11.5px; font-weight: 700; color: #4b5563; cursor: pointer; transition: all 0.2s;
+      font-size: 11.5px; font-weight: 700; color: #4b5563; cursor: pointer;
     }
-    .seg button.active {
-      background: var(--obsidian); color: #fff;
+    .seg button.active { background: var(--obsidian); color: #fff; }
+    .role-btn {
+      border: 1px solid rgba(13,15,20,0.1); background: #fff; color: var(--obsidian);
+      padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .role-chip {
-      border: 1px solid rgba(13,15,20,0.1);
-      background: #fff;
-      color: var(--obsidian);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .role-chip.active {
-      background: var(--royal); color: #fff; border-color: var(--royal);
-    }
+    .role-btn.active { background: var(--royal); color: #fff; border-color: var(--royal); }
 
-    /* 3-Phone Showcase Layout */
+    /* Showcase Grid (Desktop secondary mode only) */
     .showcase {
-      width: 100%;
-      max-width: 1120px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 32px;
-      padding: 14px 4px 20px;
+      display: flex; align-items: center; justify-content: center;
+      gap: 28px; width: 100%; max-width: 1120px; padding: 12px 0 24px;
+      flex-wrap: wrap;
     }
-    @media (max-width: 1040px) {
-      .showcase { flex-wrap: wrap; gap: 24px; }
-    }
-
-    /* Phone Frame */
-    .phone {
-      width: 320px;
-      height: 676px;
-      border-radius: 40px;
-      border: 3px solid rgba(255,255,255,0.88);
-      background: var(--navy);
-      overflow: hidden;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      box-shadow:
-        0 34px 64px -18px rgba(4,19,48,0.34),
-        0 10px 24px -10px rgba(4,19,48,0.2);
-      flex-shrink: 0;
-    }
-    .phone.center {
-      width: 332px;
-      height: 708px;
-      transform: translateY(-20px);
-    }
-    @media (max-width: 1040px) {
-      .phone.center { transform: none; }
-    }
-    .phone.single {
-      width: 100%;
-      max-width: 400px;
-      height: 760px;
-      border-radius: 42px;
-    }
-
-    /* Royal Blue Gradient Canvas */
-    .royal-bg {
+    .mini-phone {
+      width: 318px; height: 670px; border-radius: 40px;
+      border: 3px solid rgba(255,255,255,0.9);
+      overflow: hidden; position: relative; display: flex; flex-direction: column;
       background:
-        radial-gradient(circle at 50% 62%, rgba(28,125,240,0.9) 0%, rgba(11,72,158,0.88) 42%, rgba(4,19,48,1) 86%),
+        radial-gradient(circle at 50% 42%, rgba(28,125,240,0.92) 0%, rgba(11,72,158,0.88) 44%, rgba(4,19,48,1) 88%),
         linear-gradient(180deg, #041330 0%, #072f73 55%, #1162cf 100%);
       color: #fff;
+      box-shadow: 0 32px 60px -18px rgba(4,19,48,0.34);
+      flex-shrink: 0;
     }
+    .mini-phone.elevated { width: 332px; height: 704px; transform: translateY(-16px); }
+    @media (max-width: 1060px) { .mini-phone.elevated { transform: none; } }
 
-    /* Icon circle buttons on blue */
+    /* Shared Top Bar inside Phone */
+    .top-area {
+      flex-shrink: 0;
+      padding: max(16px, env(safe-area-inset-top)) 18px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .top-row {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
     .glass-circle {
       width: 38px; height: 38px; border-radius: 50%;
-      background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.13);
+      border: 1px solid rgba(255,255,255,0.22);
       backdrop-filter: blur(12px);
       display: flex; align-items: center; justify-content: center;
       color: #fff; cursor: pointer; position: relative; flex-shrink: 0;
+      transition: background 0.18s;
     }
-    .glass-circle:hover { background: rgba(255,255,255,0.2); }
+    .glass-circle:hover { background: rgba(255,255,255,0.22); }
     .notif-dot {
       position: absolute; top: 8px; right: 9px;
       width: 7px; height: 7px; border-radius: 50%; background: #ef4444;
@@ -164,152 +178,116 @@
     }
     .avatar-circle {
       width: 40px; height: 40px; border-radius: 50%;
-      background:
-        radial-gradient(circle at 35% 30%, #f7d9c4 0%, #c98a6b 48%, #3c261f 100%);
-      border: 2px solid rgba(255,255,255,0.72);
+      background: radial-gradient(circle at 32% 28%, #f7d9c4 0%, #c98a6b 48%, #3c261f 100%);
+      border: 2px solid rgba(255,255,255,0.78);
       display: flex; align-items: center; justify-content: center;
-      font-size: 13px; font-weight: 800; color: #fff;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.4);
-      cursor: pointer; flex-shrink: 0;
+      font-size: 13px; font-weight: 800; color: #fff; cursor: pointer; flex-shrink: 0;
     }
+    .hdr-title-wrap { text-align: center; flex: 1; min-width: 0; }
+    .hdr-title { font-size: 16px; font-weight: 700; color: #fff; letter-spacing: -0.2px; }
+    .hdr-sub { font-size: 11px; color: rgba(255,255,255,0.74); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* HOME TOP (Screen Left) */
-    .home-top {
-      padding: 18px 18px 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      position: relative;
-    }
-    .top-row {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .balance-lbl {
-      font-size: 12px; font-weight: 500;
-      color: rgba(255,255,255,0.76);
-      margin-top: 10px;
-    }
+    /* Home Hero Header & Stacked Cards */
+    .balance-lbl { font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.78); margin-top: 8px; }
     .balance-num {
-      font-size: 38px; font-weight: 600; letter-spacing: -1.4px;
-      line-height: 1.1; margin-top: 4px;
-      font-variant-numeric: tabular-nums;
-      color: #fff;
+      font-size: clamp(34px, 9.5vw, 42px);
+      font-weight: 600; letter-spacing: -1.5px; line-height: 1.1; margin-top: 4px;
+      font-variant-numeric: tabular-nums; color: #fff;
     }
+    @media (min-width: 640px) { .balance-num { font-size: 38px; } }
     .balance-num .frac { color: rgba(255,255,255,0.52); font-weight: 500; }
     .trend-pill {
-      margin-top: 10px;
+      margin-top: 9px;
       display: inline-flex; align-items: center; gap: 5px;
-      padding: 4px 11px; border-radius: 999px;
+      padding: 4px 12px; border-radius: 999px;
       background: rgba(255,255,255,0.14);
-      border: 1px solid rgba(255,255,255,0.18);
-      backdrop-filter: blur(10px);
-      font-size: 10.5px; font-weight: 600; color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      font-size: 11px; font-weight: 600; color: #fff;
     }
 
-    /* Stacked frosted glass Smart Cards */
     .card-deck {
-      width: 100%;
-      height: 126px;
-      position: relative;
-      margin-top: 18px;
+      width: 100%; height: 128px; position: relative; margin-top: 18px;
     }
     .deck-layer {
-      position: absolute;
-      left: 50%; transform: translateX(-50%);
+      position: absolute; left: 50%; transform: translateX(-50%);
       border-radius: 16px 16px 0 0;
-      background: linear-gradient(180deg, rgba(160,205,255,0.22), rgba(255,255,255,0.06));
-      border: 1px solid rgba(255,255,255,0.16);
-      border-bottom: 0;
-      backdrop-filter: blur(12px);
+      background: linear-gradient(180deg, rgba(160,205,255,0.24), rgba(255,255,255,0.06));
+      border: 1px solid rgba(255,255,255,0.18); border-bottom: 0;
     }
-    .deck-layer.l3 { width: 72%; height: 112px; top: 0; opacity: 0.45; }
-    .deck-layer.l2 { width: 85%; height: 110px; top: 10px; opacity: 0.72; }
+    .deck-layer.l3 { width: 72%; height: 128px; top: 0; opacity: 0.45; }
+    .deck-layer.l2 { width: 86%; height: 118px; top: 10px; opacity: 0.72; }
     .deck-layer.l1 {
-      width: 100%; height: 110px; top: 20px;
+      width: 100%; height: 108px; top: 20px;
       border-radius: 18px 18px 0 0;
-      background: linear-gradient(135deg, rgba(130,190,255,0.34) 0%, rgba(40,120,220,0.28) 50%, rgba(160,210,255,0.3) 100%);
-      border: 1px solid rgba(255,255,255,0.32);
-      border-bottom: 0;
-      padding: 16px 18px;
+      background: linear-gradient(135deg, rgba(140,198,255,0.38) 0%, rgba(40,120,220,0.32) 55%, rgba(165,212,255,0.32) 100%);
+      border: 1px solid rgba(255,255,255,0.36); border-bottom: 0;
+      backdrop-filter: blur(14px);
+      padding: 15px 18px 16px;
       display: flex; flex-direction: column; justify-content: space-between;
       cursor: pointer;
     }
-    .deck-row {
-      display: flex; align-items: flex-end; justify-content: space-between;
-      color: #fff; font-size: 11px; font-weight: 600; letter-spacing: 0.4px;
-    }
-    .deck-mark {
-      font-size: 14px; font-weight: 800; font-style: italic;
-      letter-spacing: 0.6px; color: rgba(255,255,255,0.55);
-    }
+    .deck-meta { font-size: 10px; font-weight: 700; letter-spacing: 0.7px; color: rgba(255,255,255,0.88); }
+    .deck-row { display: flex; align-items: flex-end; justify-content: space-between; font-size: 11.5px; font-weight: 600; color: #fff; }
+    .deck-mark { font-size: 15px; font-weight: 800; font-style: italic; color: rgba(255,255,255,0.68); }
 
-    /* Snow white bottom sheet */
+    /* Snow Bottom Sheet (Proper Flex Scrolling — zero clipping!) */
     .snow-sheet {
       flex: 1;
+      min-height: 0;
       background: #f5f6f8;
+      color: var(--ink);
       border-radius: 28px 28px 0 0;
-      padding: 14px 16px 80px;
-      display: flex;
-      flex-direction: column;
+      padding: 16px 16px calc(96px + env(safe-area-inset-bottom));
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       position: relative;
       z-index: 2;
-      margin-top: -8px;
+      box-shadow: 0 -10px 28px rgba(4,19,48,0.12);
     }
     .snow-sheet.white { background: #fff; }
-    .snow-sheet::-webkit-scrollbar { width: 0; }
+    .snow-sheet::-webkit-scrollbar { width: 0; height: 0; }
 
-    /* Deposit / Swap / Withdraw Pill Row */
-    .action-row {
-      display: flex; align-items: center; gap: 8px;
-    }
+    /* Action Pills */
+    .action-row { display: flex; align-items: center; gap: 8px; }
     .act-pill {
-      flex: 1;
-      height: 40px;
-      border-radius: 999px;
-      border: 0;
-      background: #eaedf1;
-      color: var(--obsidian);
-      font-size: 12px; font-weight: 600;
+      flex: 1; height: 42px; border-radius: 999px; border: 0;
+      background: #e9ecf1; color: var(--obsidian);
+      font-size: 12.5px; font-weight: 600;
       display: flex; align-items: center; justify-content: center; gap: 6px;
-      cursor: pointer;
+      cursor: pointer; transition: background 0.16s;
     }
-    .act-pill:hover { background: #dfe4ea; }
+    .act-pill:hover { background: #dde2e9; }
     .swap-circle {
-      width: 40px; height: 40px; border-radius: 50%;
-      border: 0; background: #eaedf1; color: var(--obsidian);
+      width: 42px; height: 42px; border-radius: 50%; border: 0;
+      background: #e9ecf1; color: var(--obsidian);
       display: flex; align-items: center; justify-content: center;
       cursor: pointer; flex-shrink: 0;
     }
-    .swap-circle:hover { background: #dfe4ea; }
+    .swap-circle:hover { background: #dde2e9; }
 
-    /* Section Header */
+    /* Section Headers & Transaction Rows */
     .sec-hdr {
       display: flex; align-items: center; justify-content: space-between;
-      margin-top: 16px; margin-bottom: 8px;
+      margin: 16px 0 10px;
     }
-    .sec-hdr h3 { font-size: 15px; font-weight: 700; letter-spacing: -0.3px; color: var(--obsidian); }
+    .sec-hdr h3 { font-size: 15px; font-weight: 700; letter-spacing: -0.2px; color: var(--obsidian); }
     .sec-hdr button {
-      border: 0; background: transparent; font-size: 11.5px; font-weight: 600;
+      border: 0; background: transparent; font-size: 12px; font-weight: 600;
       color: var(--muted); cursor: pointer;
     }
     .sec-hdr button:hover { color: var(--royal); }
 
-    /* Recent List Rows */
-    .tx-list { display: flex; flex-direction: column; gap: 10px; }
+    .tx-list { display: flex; flex-direction: column; gap: 8px; }
     .tx-row {
-      display: flex; align-items: center; gap: 11px; cursor: pointer;
-      padding: 4px 2px; border-radius: 12px;
+      display: flex; align-items: center; gap: 11px;
+      padding: 8px 10px; border-radius: 14px;
+      background: #fff; border: 1px solid #eceff3;
+      cursor: pointer; transition: border-color 0.15s;
     }
-    .tx-row:hover { background: rgba(13,15,20,0.03); }
+    .tx-row:hover { border-color: #cbd5e1; }
     .tx-ico {
       width: 38px; height: 38px; border-radius: 50%;
-      background: #e9ecf1; color: var(--obsidian);
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .tx-ico.blue { background: #e6f0ff; color: #1266d4; }
     .tx-ico.green { background: #e6f7ef; color: #059669; }
@@ -317,30 +295,38 @@
     .tx-ico.red { background: #fee2e2; color: #dc2626; }
     .tx-mid { flex: 1; min-width: 0; }
     .tx-title { font-size: 12.5px; font-weight: 600; color: var(--obsidian); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tx-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tx-amt { font-size: 12.5px; font-weight: 700; color: var(--obsidian); font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .tx-amt.neg { color: #111318; }
+    .tx-sub { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-right { text-align: right; flex-shrink: 0; }
+    .tx-amt { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--obsidian); }
     .tx-amt.pos { color: var(--emerald); }
+    .tx-amt.neg { color: var(--red); }
+    .tx-amt.pending { color: var(--amber); }
 
-    /* Floating Bottom Dock */
-    .dock-wrap {
-      position: absolute; left: 16px; right: 16px; bottom: 14px; z-index: 10;
+    /* Floating Bottom Dock with soft fade backdrop */
+    .dock-fade {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 10;
+      padding: 16px 16px max(14px, env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, rgba(245,246,248,0) 0%, rgba(245,246,248,0.88) 45%, rgba(245,246,248,0.98) 100%);
+      pointer-events: none;
+    }
+    .dock-fade.white-fade {
+      background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.9) 45%, rgba(255,255,255,1) 100%);
     }
     .dock {
+      pointer-events: auto;
       height: 58px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.92);
-      backdrop-filter: blur(20px);
-      border: 1px solid rgba(255,255,255,0.95);
-      box-shadow: 0 12px 28px rgba(4,19,48,0.12);
+      background: rgba(255,255,255,0.96);
+      border: 1px solid rgba(13,15,20,0.08);
+      box-shadow: 0 12px 30px rgba(4,19,48,0.14);
       display: flex; align-items: center; justify-content: space-between;
       padding: 0 6px;
     }
     .dock-btn {
-      width: 44px; height: 44px; border-radius: 50%; border: 0;
-      background: transparent; color: #374151;
+      width: 46px; height: 46px; border-radius: 50%; border: 0;
+      background: transparent; color: #4b5563;
       display: flex; align-items: center; justify-content: center;
-      cursor: pointer; transition: all 0.22s ease;
+      cursor: pointer; transition: all 0.2s ease;
     }
     .dock-btn:hover { background: rgba(13,15,20,0.06); }
     .dock-btn.active {
@@ -348,389 +334,348 @@
       box-shadow: 0 6px 14px rgba(13,15,20,0.28);
     }
 
-    /* CENTER HERO (Screen 2) */
-    .hero-screen {
-      padding: 52px 22px 24px;
-      display: flex; flex-direction: column; justify-content: space-between;
-      position: relative;
-      height: 100%;
-    }
-    .hero-title {
-      font-size: 38px; font-weight: 500; line-height: 1.04;
-      letter-spacing: -1.4px; text-align: center; color: #fff;
-      position: relative; z-index: 2;
-    }
-    .hero-stage {
-      flex: 1;
-      display: flex; align-items: center; justify-content: center;
-      position: relative;
-    }
-    .hero-halo {
-      position: absolute;
-      width: 240px; height: 240px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(78,162,255,0.68) 0%, rgba(16,90,198,0.2) 55%, transparent 75%);
-      filter: blur(18px);
-    }
-    .obsidian-card {
-      width: 244px; height: 156px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #27292f 0%, #111215 48%, #090a0c 100%);
-      border: 1px solid rgba(255,255,255,0.16);
-      box-shadow:
-        0 26px 46px rgba(2,10,26,0.65),
-        inset 0 1px 0 rgba(255,255,255,0.18);
-      position: relative; overflow: hidden;
-      padding: 20px;
-      display: flex; flex-direction: column; justify-content: space-between;
-      z-index: 2;
-    }
-    /* Diagonal glossy architectural stripe matching reference card */
-    .obsidian-card::before {
-      content: ""; position: absolute; right: 26px; top: -20px;
-      width: 26px; height: 200px; transform: rotate(24deg);
-      background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.03));
-    }
-    .obsidian-card::after {
-      content: ""; position: absolute; right: -8px; top: -20px;
-      width: 22px; height: 200px; transform: rotate(24deg);
-      background: linear-gradient(180deg, rgba(255,255,255,0.2), rgba(255,255,255,0.04));
-    }
-    .card-chip {
-      width: 34px; height: 24px; border-radius: 5px;
-      background: linear-gradient(135deg, #f3f4f6 0%, #9ca3af 52%, #d1d5db 100%);
-      border: 1px solid rgba(0,0,0,0.35);
-      margin-top: 12px;
-      position: relative; z-index: 1;
-    }
-    .card-chip::after {
-      content: ""; position: absolute; inset: 4px;
-      border: 1px solid rgba(0,0,0,0.25); border-radius: 2px;
-    }
-    .hero-card-meta {
-      position: relative; z-index: 1;
-      display: flex; justify-content: space-between; align-items: flex-end;
-      color: rgba(255,255,255,0.68); font-size: 10px; font-weight: 700; letter-spacing: 1px;
-    }
-    .hero-cta-row {
-      display: flex; align-items: center; gap: 10px; position: relative; z-index: 2;
-    }
-    .cta-pill {
-      flex: 1; height: 50px; border-radius: 999px; border: 0;
-      background: #fff; color: var(--obsidian);
-      font-size: 13.5px; font-weight: 700; cursor: pointer;
-      box-shadow: 0 12px 26px rgba(3,12,30,0.3);
-    }
-    .cta-pill:hover { background: #f3f4f6; }
-    .cta-arrow {
-      width: 50px; height: 50px; border-radius: 50%; border: 0;
-      background: #fff; color: var(--obsidian);
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer; flex-shrink: 0;
-      box-shadow: 0 12px 26px rgba(3,12,30,0.3);
-    }
-    .cta-arrow:hover { background: #f3f4f6; }
-
-    /* ANALYTICS BUBBLES (Screen Right) */
+    /* Glass Bubble Analytics (Non-overlapping mathematically verified coords inside 304×292) */
     .bubble-stage {
-      height: 418px;
-      padding: 18px 18px 0;
-      position: relative;
-      display: flex; flex-direction: column;
+      width: 100%;
+      flex-shrink: 0;
+      padding: max(14px, env(safe-area-inset-top)) 16px 10px;
+      display: flex; flex-direction: column; align-items: center;
     }
     .bubble-canvas {
       position: relative;
-      flex: 1;
-      width: 278px;
+      width: 304px;
+      height: 292px;
       margin: 6px auto 0;
+      flex-shrink: 0;
+    }
+    @media (max-width: 340px) {
+      .bubble-canvas { transform: scale(0.88); transform-origin: top center; height: 264px; }
     }
     .bubble {
-      position: absolute;
-      border-radius: 50%;
+      position: absolute; border-radius: 50%;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center;
-      color: #fff;
-      cursor: pointer;
-      padding: 8px;
-      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.28) 0%, rgba(120,175,255,0.14) 38%, rgba(4,24,62,0.42) 100%);
-      border: 1px solid rgba(255,255,255,0.22);
+      text-align: center; color: #fff; cursor: pointer; padding: 6px;
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.28) 0%, rgba(120,175,255,0.16) 40%, rgba(4,24,62,0.44) 100%);
+      border: 1px solid rgba(255,255,255,0.24);
       box-shadow:
-        inset 2px 2px 10px rgba(255,255,255,0.32),
-        inset -3px -6px 14px rgba(3,18,52,0.45),
-        0 10px 24px rgba(2,14,40,0.32);
+        inset 2px 2px 10px rgba(255,255,255,0.3),
+        inset -3px -6px 14px rgba(3,18,52,0.42),
+        0 10px 22px rgba(2,14,40,0.3);
       backdrop-filter: blur(8px);
-      transition: transform 0.22s ease, border-color 0.22s ease;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    /* Crisp directional arc specular rim */
     .bubble::before {
-      content: ""; position: absolute; inset: -1px; border-radius: 50%;
-      padding: 2px;
-      background: linear-gradient(140deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.08) 38%, transparent 65%, rgba(255,255,255,0.28) 100%);
+      content: ""; position: absolute; inset: -1px; border-radius: 50%; padding: 2px;
+      background: linear-gradient(140deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.08) 40%, transparent 68%, rgba(255,255,255,0.25) 100%);
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      pointer-events: none;
+      -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
     }
-    .bubble:hover, .bubble.selected {
-      transform: scale(1.06);
-      border-color: rgba(255,255,255,0.75);
-    }
-    .b-lbl { font-size: 9px; font-weight: 500; opacity: 0.9; margin-top: 3px; line-height: 1.15; }
-    .b-pct { font-size: 11px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .bubble:hover, .bubble.selected { transform: scale(1.06); border-color: rgba(255,255,255,0.85); }
+    .b-lbl { font-size: 9.5px; font-weight: 500; opacity: 0.92; margin-top: 2px; line-height: 1.1; white-space: nowrap; }
+    .b-pct { font-size: 11px; font-weight: 700; margin-top: 1px; font-variant-numeric: tabular-nums; }
 
     .exp-total {
-      text-align: center;
-      font-size: 30px; font-weight: 600; letter-spacing: -1px;
-      margin: 4px 0 14px; font-variant-numeric: tabular-nums;
-      color: var(--obsidian);
+      text-align: center; font-size: 32px; font-weight: 600; letter-spacing: -1.1px;
+      margin: 2px 0 14px; font-variant-numeric: tabular-nums; color: var(--obsidian);
     }
     .exp-total .frac { color: var(--muted-num); font-weight: 500; }
     .stat-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .stat-box {
       background: var(--soft); border-radius: 18px; padding: 12px 13px;
-      display: flex; flex-direction: column; justify-content: space-between; min-height: 76px;
+      display: flex; flex-direction: column; justify-content: space-between; min-height: 78px;
     }
     .stat-top {
       display: flex; align-items: center; justify-content: space-between;
-      font-size: 10.5px; font-weight: 500; color: var(--muted);
+      font-size: 11px; font-weight: 600; color: var(--muted); gap: 6px;
     }
-    .stat-val {
-      font-size: 17px; font-weight: 600; color: var(--obsidian);
-      margin-top: 10px; font-variant-numeric: tabular-nums;
-    }
+    .stat-val { font-size: 17px; font-weight: 600; color: var(--obsidian); margin-top: 10px; font-variant-numeric: tabular-nums; }
     .stat-val .frac { color: var(--muted-num); font-weight: 500; }
 
-    /* Interactive Single-Phone Module Styling */
+    /* Center Hero Welcome Screen */
+    .hero-screen {
+      padding: 46px 22px 24px; display: flex; flex-direction: column; justify-content: space-between; height: 100%;
+    }
+    .hero-title { font-size: 36px; font-weight: 500; line-height: 1.06; letter-spacing: -1.3px; text-align: center; color: #fff; }
+    .hero-stage { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
+    .hero-halo {
+      position: absolute; width: 220px; height: 220px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(78,162,255,0.68) 0%, rgba(16,90,198,0.22) 55%, transparent 75%);
+      filter: blur(18px);
+    }
+    .obsidian-card {
+      width: 242px; height: 152px; border-radius: 16px;
+      background: linear-gradient(135deg, #27292f 0%, #111215 48%, #090a0c 100%);
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 26px 46px rgba(2,10,26,0.65), inset 0 1px 0 rgba(255,255,255,0.2);
+      position: relative; overflow: hidden; padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between; z-index: 2;
+    }
+    .obsidian-card::before {
+      content: ""; position: absolute; right: 26px; top: -20px; width: 26px; height: 200px;
+      transform: rotate(24deg); background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.03));
+    }
+    .obsidian-card::after {
+      content: ""; position: absolute; right: -8px; top: -20px; width: 22px; height: 200px;
+      transform: rotate(24deg); background: linear-gradient(180deg, rgba(255,255,255,0.2), rgba(255,255,255,0.04));
+    }
+    .card-chip {
+      width: 34px; height: 24px; border-radius: 5px;
+      background: linear-gradient(135deg, #f3f4f6 0%, #9ca3af 52%, #d1d5db 100%);
+      border: 1px solid rgba(0,0,0,0.35); position: relative; z-index: 1;
+    }
+    .hero-cta-row { display: flex; align-items: center; gap: 10px; }
+    .cta-pill {
+      flex: 1; height: 50px; border-radius: 999px; border: 0; background: #fff;
+      color: var(--obsidian); font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+    .cta-arrow {
+      width: 50px; height: 50px; border-radius: 50%; border: 0; background: #fff;
+      color: var(--obsidian); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+
+    /* Inner Module Cards, Forms, Pills & Badges */
     .sub-card {
-      background: #fff; border: 1px solid var(--line); border-radius: 18px;
-      padding: 13px; margin-top: 10px;
+      background: #fff; border: 1px solid #e7eaf0; border-radius: 16px;
+      padding: 13px; margin-bottom: 10px;
     }
     .sub-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .badge {
       font-size: 9.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
-      text-transform: uppercase; letter-spacing: 0.3px;
+      text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap;
     }
     .b-ok { background: #e6f7ef; color: #059669; }
     .b-warn { background: #fef3c7; color: #b45309; }
     .b-err { background: #fee2e2; color: #dc2626; }
     .b-blue { background: #e6f0ff; color: #1266d4; }
     .progress { height: 5px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin-top: 9px; }
-    .progress > div { height: 100%; background: linear-gradient(90deg, var(--royal), var(--glow)); }
-    .mini-btn {
-      border: 0; border-radius: 999px; padding: 6px 12px; font-size: 11px; font-weight: 700;
-      background: var(--obsidian); color: #fff; cursor: pointer; margin-top: 8px;
+    .progress > div { height: 100%; background: linear-gradient(90deg, var(--royal), var(--glow)); border-radius: 999px; }
+    .btn {
+      border: 0; border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 700;
+      background: var(--obsidian); color: #fff; cursor: pointer;
     }
-    .mini-btn.soft { background: var(--soft); color: var(--obsidian); }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .btn.soft { background: var(--soft); color: var(--obsidian); }
+    .btn.full { width: 100%; padding: 11px; margin-top: 8px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     .inp {
       width: 100%; background: var(--soft); border: 1px solid transparent;
-      border-radius: 12px; padding: 9px 11px; font-size: 12px; outline: none;
+      border-radius: 12px; padding: 10px 12px; font-size: 12.5px; outline: none;
       color: var(--obsidian); font-family: inherit;
     }
     .inp:focus { border-color: var(--glow); background: #fff; }
-    .module-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
-    .module-pills::-webkit-scrollbar { height: 0; }
+    .module-pills {
+      display: flex; gap: 6px; overflow-x: auto; padding: 0 0 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .module-pills::-webkit-scrollbar { display: none; }
     .mpill {
       border: 1px solid var(--line); background: #fff; color: #4b5563;
-      padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 700;
-      white-space: nowrap; cursor: pointer;
+      padding: 7px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      white-space: nowrap; cursor: pointer; flex-shrink: 0;
     }
     .mpill.active { background: var(--obsidian); color: #fff; border-color: var(--obsidian); }
+    .chat-box { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
     .chat-bubble {
-      padding: 9px 12px; border-radius: 14px; font-size: 12px; line-height: 1.4; max-width: 85%;
+      padding: 9px 12px; border-radius: 14px; font-size: 12.5px; line-height: 1.4; max-width: 84%;
+      word-break: break-word;
     }
     .chat-bubble.customer { background: #e6f0ff; color: var(--navy); align-self: flex-end; }
-    .chat-bubble.agent, .chat-bubble.admin { background: var(--soft); color: var(--obsidian); align-self: flex-start; }
+    .chat-bubble.agent, .chat-bubble.admin { background: #fff; border: 1px solid var(--line); color: var(--obsidian); align-self: flex-start; }
+
+    /* Profile / Role Switch Modal inside phone */
+    .modal-backdrop {
+      position: absolute; inset: 0; z-index: 30;
+      background: rgba(4,19,48,0.52); backdrop-filter: blur(4px);
+      display: flex; align-items: flex-end;
+    }
+    .modal-sheet {
+      width: 100%; background: #fff; color: var(--obsidian);
+      border-radius: 26px 26px 0 0; padding: 18px 18px max(22px, env(safe-area-inset-bottom));
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 40; padding: 8px 14px; border-radius: 999px;
+      background: var(--obsidian); color: #fff; font-size: 12px; font-weight: 600;
+      box-shadow: 0 10px 26px rgba(4,19,48,0.3); white-space: nowrap;
+      pointer-events: none; opacity: 0; transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 4px); }
+    .toast.err { background: var(--red); }
+
     .hidden { display: none !important; }
-    .note-foot { font-size: 11px; color: #4b5563; text-align: center; max-width: 780px; }
   </style>
 </head>
 <body>
 
-  <!-- Studio Switcher Bar -->
-  <div class="studio-bar">
-    <div class="studio-brand">
-      <span class="studio-dot"></span>
+  <!-- Desktop-only sleek studio switcher -->
+  <div class="desktop-bar">
+    <div class="brand-row">
+      <span class="brand-dot"></span>
       <span>Used Craft Track</span>
-      <span style="font-weight:500;color:#6b7280;" id="statusTxt">· Live Demo API</span>
+      <span style="font-weight:500;color:#6b7280;" id="statusTxt">· Demo Live</span>
     </div>
-    <div class="studio-controls">
+    <div class="ctrl-group">
       <div class="seg">
-        <button id="modeShowcase" class="active" onclick="setMode('showcase')">3-Screen UI</button>
-        <button id="modeApp" onclick="setMode('app')">Interactive App</button>
+        <button id="btnMobile" class="active" onclick="setView('mobile')">Mobile App</button>
+        <button id="btnShowcase" onclick="setView('showcase')">3-Screen View</button>
       </div>
-      <button class="role-chip active" data-role="admin" onclick="switchRole('admin@crafttrack.local', this)">Admin</button>
-      <button class="role-chip" data-role="agent" onclick="switchRole('agent@crafttrack.local', this)">Agent</button>
-      <button class="role-chip" data-role="customer" onclick="switchRole('customer@crafttrack.local', this)">Customer</button>
+      <button class="role-btn active" data-role="admin" onclick="switchRole('admin@crafttrack.local', this)">Admin</button>
+      <button class="role-btn" data-role="agent" onclick="switchRole('agent@crafttrack.local', this)">Agent</button>
+      <button class="role-btn" data-role="customer" onclick="switchRole('customer@crafttrack.local', this)">Customer</button>
     </div>
   </div>
 
-  <!-- 3-SCREEN SHOWCASE (Matches Uploaded Image) -->
-  <div id="showcaseView" class="showcase">
+  <!-- DEFAULT: MOBILE-FIRST INTERACTIVE APP -->
+  <div id="mobileView" class="mobile-shell">
+    <div id="toast" class="toast"></div>
+    <div id="mobileTop"></div>
+    <div id="mobileSheet" class="snow-sheet"></div>
 
-    <!-- LEFT PHONE: Home / Revenue & Recent Transfers -->
-    <div class="phone royal-bg">
-      <div class="home-top">
-        <div class="top-row">
-          <div class="avatar-circle" id="shAvatar" onclick="openAppTab('alerts')">PA</div>
-          <button class="glass-circle" onclick="openAppTab('alerts')" title="Alerts">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            <span class="notif-dot" id="shNotifDot"></span>
-          </button>
+    <!-- Floating Bottom Dock -->
+    <div id="dockFade" class="dock-fade">
+      <div class="dock" id="mobileDock">
+        <button class="dock-btn active" data-t="home" onclick="openTab('home')" aria-label="Home">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>
+        </button>
+        <button class="dock-btn" data-t="transfers" onclick="openTab('transfers')" aria-label="Transfers">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4v16M3 8l4-4 4 4M17 20V4m-4 12 4 4 4-4"/></svg>
+        </button>
+        <button class="dock-btn" data-t="analytics" onclick="openTab('analytics')" aria-label="Analytics">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12A9 9 0 1 1 12 3v9Z"/><path d="M15.5 3.6A9 9 0 0 1 20.4 8.5H15.5Z"/></svg>
+        </button>
+        <button class="dock-btn" data-t="parties" onclick="openTab('parties')" aria-label="KYC & Vault">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+        </button>
+        <button class="dock-btn" data-t="more" onclick="openTab('more')" aria-label="More">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Account & Role Switcher Modal (Accessible right on mobile!) -->
+    <div id="profileModal" class="modal-backdrop hidden" onclick="if(event.target===this)toggleProfile(false)">
+      <div class="modal-sheet">
+        <div class="sub-top">
+          <div>
+            <div style="font-size:11px;font-weight:800;color:var(--royal);letter-spacing:0.8px;">SWITCH DEMO ROLE</div>
+            <div style="font-size:17px;font-weight:800;margin-top:2px;" id="modalUserName">Praveen Admin</div>
+            <div class="tx-sub" id="modalUserEmail">admin@crafttrack.local</div>
+          </div>
+          <button class="btn soft" onclick="toggleProfile(false)">Close</button>
         </div>
-        <div class="balance-lbl">Net Revenue</div>
-        <div class="balance-num" id="shBalance">₹6,850<span class="frac">.00</span></div>
-        <div class="trend-pill" id="shTrend">↗ 3 active · 1 completed</div>
-
-        <div class="card-deck">
-          <div class="deck-layer l3"></div>
-          <div class="deck-layer l2"></div>
-          <div class="deck-layer l1" onclick="openAppTab('transfers')">
-            <div style="font-size:10px;opacity:0.75;font-weight:600;letter-spacing:0.6px;">USED CRAFT · SMART RC</div>
-            <div class="deck-row">
-              <span>•••• 4081 &nbsp; 08 / 26</span>
-              <span class="deck-mark">RC</span>
-            </div>
+        <div class="action-row" style="margin-top:14px;">
+          <button class="act-pill" onclick="switchRole('admin@crafttrack.local');toggleProfile(false);">Admin</button>
+          <button class="act-pill" onclick="switchRole('agent@crafttrack.local');toggleProfile(false);">Agent</button>
+          <button class="act-pill" onclick="switchRole('customer@crafttrack.local');toggleProfile(false);">Customer</button>
+        </div>
+        <div class="sub-card" style="margin-top:12px;margin-bottom:0;">
+          <div style="font-size:12px;font-weight:700;">Quick Navigation</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+            <button class="btn soft" onclick="openMore('vehicles');toggleProfile(false);">Vehicles</button>
+            <button class="btn soft" onclick="openMore('rto');toggleProfile(false);">RTO & Pay</button>
+            <button class="btn soft" onclick="openMore('support');toggleProfile(false);">Support Chat</button>
+            <button class="btn soft" onclick="openMore('alerts');toggleProfile(false);">Alerts</button>
+            <button class="btn soft" onclick="openMore('audit');toggleProfile(false);">Audit Logs</button>
           </div>
         </div>
       </div>
+    </div>
+  </div>
 
-      <div class="snow-sheet">
+  <!-- SECONDARY: 3-SCREEN DESKTOP SHOWCASE -->
+  <div id="showcaseView" class="showcase hidden">
+    <div class="mini-phone">
+      <div class="top-area">
+        <div class="top-row">
+          <div class="avatar-circle" id="shAvatar" onclick="setView('mobile')">PA</div>
+          <button class="glass-circle" onclick="setView('mobile');openMore('alerts');" aria-label="Alerts">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="notif-dot" id="shDot"></span>
+          </button>
+        </div>
+        <div class="balance-lbl">Net Revenue</div>
+        <div class="balance-num" id="shBal">₹6,850<span class="frac">.00</span></div>
+        <div class="trend-pill" id="shTrend">↗ 3 active · 1 completed</div>
+        <div class="card-deck">
+          <div class="deck-layer l3"></div>
+          <div class="deck-layer l2"></div>
+          <div class="deck-layer l1" onclick="setView('mobile');openTab('transfers');">
+            <div class="deck-meta">USED CRAFT · SMART RC</div>
+            <div class="deck-row"><span>•••• 4081 &nbsp; 08 / 26</span><span class="deck-mark">RC</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="snow-sheet" style="padding-bottom:84px;">
         <div class="action-row">
-          <button class="act-pill" onclick="openAppTab('transfers')">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7M7 7h10v10"/></svg>
-            New Transfer
-          </button>
-          <button class="swap-circle" onclick="openAppTab('rto')" title="RTO & Payments">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m7 4 0 16M3 8l4-4 4 4M17 20V4m-4 12 4 4 4-4"/></svg>
-          </button>
-          <button class="act-pill" onclick="openAppTab('vehicles')">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 7 7 17M17 17H7V7"/></svg>
-            Register
-          </button>
+          <button class="act-pill" onclick="setView('mobile');openTab('transfers');">Transfer</button>
+          <button class="swap-circle" onclick="setView('mobile');openMore('rto');"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m7 4 0 16M3 8l4-4 4 4M17 20V4m-4 12 4 4 4-4"/></svg></button>
+          <button class="act-pill" onclick="setView('mobile');openMore('vehicles');">Register</button>
         </div>
-
-        <div class="sec-hdr">
-          <h3>Recent Transactions</h3>
-          <button onclick="openAppTab('rto')">View All</button>
-        </div>
+        <div class="sec-hdr"><h3>Recent Transactions</h3><button onclick="setView('mobile');openMore('rto');">View All</button></div>
         <div class="tx-list" id="shTxList"></div>
       </div>
-
-      <div class="dock-wrap">
+      <div class="dock-fade">
         <div class="dock">
-          <button class="dock-btn active" onclick="openAppTab('home')" title="Home">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>
-          </button>
-          <button class="dock-btn" onclick="openAppTab('transfers')" title="Transfers">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4v16M3 8l4-4 4 4M17 20V4m-4 12 4 4 4-4"/></svg>
-          </button>
-          <button class="dock-btn" onclick="openAppTab('analytics')" title="Analytics">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12A9 9 0 1 1 12 3v9Z"/><path d="M15.5 3.6A9 9 0 0 1 20.4 8.5H15.5Z"/></svg>
-          </button>
-          <button class="dock-btn" onclick="openAppTab('parties')" title="OCR & Vault">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
-          </button>
-          <button class="dock-btn" onclick="openAppTab('more')" title="All Modules">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>
-          </button>
+          <button class="dock-btn active" onclick="setView('mobile');openTab('home');"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg></button>
+          <button class="dock-btn" onclick="setView('mobile');openTab('transfers');"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4v16M3 8l4-4 4 4M17 20V4m-4 12 4 4 4-4"/></svg></button>
+          <button class="dock-btn" onclick="setView('mobile');openTab('analytics');"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12A9 9 0 1 1 12 3v9Z"/></svg></button>
+          <button class="dock-btn" onclick="setView('mobile');openTab('parties');"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg></button>
+          <button class="dock-btn" onclick="setView('mobile');openTab('more');"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="2.3"/><circle cx="17" cy="7" r="2.3"/><circle cx="7" cy="17" r="2.3"/><circle cx="17" cy="17" r="2.3"/></svg></button>
         </div>
       </div>
     </div>
 
-    <!-- CENTER PHONE: Hero Welcome Screen -->
-    <div class="phone center royal-bg">
+    <div class="mini-phone elevated">
       <div class="hero-screen">
         <div class="hero-title">Modern Tools<br />for Seamless<br />Transfers</div>
         <div class="hero-stage">
           <div class="hero-halo"></div>
           <div class="obsidian-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1;">
-              <span style="font-size:10px;font-weight:700;letter-spacing:1.4px;color:rgba(255,255,255,0.62);">SMART RC PASS</span>
-              <span style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.45);">V14</span>
+            <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:1.3px;color:rgba(255,255,255,0.65);position:relative;z-index:1;">
+              <span>SMART RC PASS</span><span>V14</span>
             </div>
             <div class="card-chip"></div>
-            <div class="hero-card-meta">
-              <span>UCT · 2026</span>
-              <span id="heroVehiclesBadge">5 VEHICLES</span>
+            <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,0.7);position:relative;z-index:1;">
+              <span>UCT · 2026</span><span id="shVehBadge">5 VEHICLES</span>
             </div>
           </div>
         </div>
         <div class="hero-cta-row">
-          <button class="cta-pill" onclick="openAppTab('home')">Learn More</button>
-          <button class="cta-arrow" onclick="openAppTab('home')" title="Enter App">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          <button class="cta-pill" onclick="setView('mobile');openTab('home');">Open Mobile App</button>
+          <button class="cta-arrow" onclick="setView('mobile');openTab('home');">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- RIGHT PHONE: Bubble Analytics -->
-    <div class="phone royal-bg">
+    <div class="mini-phone">
       <div class="bubble-stage">
         <div class="top-row">
-          <button class="glass-circle" onclick="openAppTab('home')" title="Back">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m6 6-6-6 6-6"/></svg>
-          </button>
-          <button class="glass-circle" onclick="openAppTab('rto')" title="RTO Calendar">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
-          </button>
+          <button class="glass-circle" onclick="setView('mobile');openTab('home');"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m6 6-6-6 6-6"/></svg></button>
+          <button class="glass-circle" onclick="setView('mobile');openMore('rto');"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button>
         </div>
         <div class="bubble-canvas" id="shBubbleCanvas"></div>
       </div>
-
       <div class="snow-sheet white" style="padding-bottom:20px;">
-        <div class="sec-hdr" style="margin-top:4px;">
-          <h3>Transfer Volume</h3>
-          <button onclick="openAppTab('analytics')">View All</button>
-        </div>
-        <div class="exp-total" id="shExpTotal">₹11,950<span class="frac">.00</span></div>
+        <div class="sec-hdr" style="margin-top:2px;"><h3>Transfer Volume</h3><button onclick="setView('mobile');openTab('analytics');">View All</button></div>
+        <div class="exp-total" id="shExpTotal"></div>
         <div class="stat-pair" id="shStatPair"></div>
       </div>
     </div>
-  </div>
-
-  <!-- SINGLE INTERACTIVE APP MODE -->
-  <div id="appModeView" class="hidden">
-    <div class="phone single royal-bg" id="singlePhone">
-      <!-- Top dynamic header -->
-      <div id="singleTopArea"></div>
-      <!-- White rounded workspace sheet -->
-      <div class="snow-sheet" id="singleSheet"></div>
-      <!-- Floating Bottom Dock -->
-      <div class="dock-wrap">
-        <div class="dock" id="singleDock">
-          <button class="dock-btn active" data-t="home" onclick="openAppTab('home')" title="Home">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>
-          </button>
-          <button class="dock-btn" data-t="transfers" onclick="openAppTab('transfers')" title="Transfers">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4v16M3 8l4-4 4 4M17 20V4m-4 12 4 4 4-4"/></svg>
-          </button>
-          <button class="dock-btn" data-t="analytics" onclick="openAppTab('analytics')" title="Analytics">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12A9 9 0 1 1 12 3v9Z"/><path d="M15.5 3.6A9 9 0 0 1 20.4 8.5H15.5Z"/></svg>
-          </button>
-          <button class="dock-btn" data-t="parties" onclick="openAppTab('parties')" title="KYC & Vault">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
-          </button>
-          <button class="dock-btn" data-t="more" onclick="openAppTab('more')" title="More Modules">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="note-foot">
-    Auto-connected to live backend <code>/api/*</code> with seeded Vehicle Transfer demo data. Switch roles above (<strong>Admin · Agent · Customer</strong>) or click any card, pill, bubble, or dock icon to interact.
   </div>
 
   <script>
     let token = '';
     let user = null;
     let activeTab = 'home';
-    let moreSub = 'vehicles'; // vehicles | rto | support | alerts | audit
+    let moreSub = 'vehicles';
     let revealIds = false;
     let selectedBubbleIdx = 0;
+    let vehicleFilter = 'all';
     const expandedEvents = new Set();
+    let toastTimer = null;
 
     let state = {
       overview: {},
@@ -750,6 +695,19 @@
     const stagePct = { initiated: 20, docs_verified: 40, rto_submitted: 65, rto_processing: 85, completed: 100 };
     const nextStageMap = { initiated: 'docs_verified', docs_verified: 'rto_submitted', rto_submitted: 'rto_processing', rto_processing: 'completed' };
 
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+    ));
+
+    function showToast(text, isErr = false) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'toast show' + (isErr ? ' err' : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = 'toast'; }, 2400);
+    }
+
     const api = async (path, opts = {}) => {
       const res = await fetch(path, {
         ...opts,
@@ -763,166 +721,184 @@
       return data;
     };
 
+    const fmtInr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
     function splitInr(val) {
-      const n = Number(val || 0);
-      const parts = n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).split('.');
+      const parts = Number(val || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).split('.');
       return `₹${parts[0]}<span class="frac">.${parts[1]}</span>`;
     }
-    const fmtInr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+    const initials = (name) => String(name || 'UC').split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
 
-    function initials(name) {
-      return String(name || 'UC').split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
-    }
-
-    // Category bubble definitions derived from live transfers & payments
-    function getBubbles() {
-      const total = state.transfers.reduce((s, t) => s + (Number(t.fee_amount) || 0), 0) || 1;
-      const sumType = (fn) => state.transfers.filter(fn).reduce((s, t) => s + (Number(t.fee_amount) || 0), 0);
-      const commercial = sumType(t => t.transfer_type.includes('commercial'));
-      const interstate = sumType(t => t.transfer_type.includes('interstate'));
-      const ownershipCar = sumType(t => t.transfer_type === 'ownership' && /i20|Swift|Car/i.test(t.vehicle_label));
-      const ownership2W = sumType(t => t.transfer_type === 'ownership' && !/i20|Swift|Car/i.test(t.vehicle_label));
-      const items = [
-        { label: 'Commercial', amt: commercial, icon: 'truck', size: 112, x: 146, y: 100 },
-        { label: 'Interstate NOC', amt: interstate, icon: 'doc', size: 106, x: 18, y: 12 },
-        { label: 'Ownership', amt: ownershipCar, icon: 'car', size: 92, x: 30, y: 214 },
-        { label: 'Two-Wheelers', amt: ownership2W, icon: 'bolt', size: 86, x: 20, y: 122 },
-        { label: 'OCR Checks', amt: state.documents.length * 190, icon: 'scan', size: 82, x: 162, y: 10 },
-        { label: 'RTO Slots', amt: state.appointments.length * 260, icon: 'cal', size: 82, x: 150, y: 222 },
-      ];
-      const grand = items.reduce((s, i) => s + i.amt, 0) || 1;
-      return items.map(i => ({ ...i, pct: ((i.amt / grand) * 100).toFixed(1).replace('.', ',') + '%' }));
-    }
-
-    const iconSvg = (k) => {
-      const m = {
-        truck: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
-        doc: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',
-        car: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m5 11 2-5h10l2 5M3 16v-3a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3"/><circle cx="7" cy="16" r="2"/><circle cx="17" cy="16" r="2"/></svg>',
-        bolt: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>',
-        scan: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg>',
-        cal: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
-      };
-      return m[k] || m.doc;
+    const svg = {
+      back: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m6 6-6-6 6-6"/></svg>',
+      bell: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+      cal: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+      swap: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m7 4 0 16M3 8l4-4 4 4M17 20V4m-4 12 4 4 4-4"/></svg>',
+      upRight: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7M7 7h10v10"/></svg>',
+      downLeft: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 7 7 17M17 17H7V7"/></svg>',
+      truck: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
+      doc: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',
+      car: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m5 11 2-5h10l2 5M3 16v-3a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3"/><circle cx="7" cy="16" r="2"/><circle cx="17" cy="16" r="2"/></svg>',
+      bolt: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>',
+      scan: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg>',
     };
 
-    function txRowsHtml(limit = 4) {
-      return state.payments.slice(0, limit).map((p) => {
+    // Reconciled, non-overlapping bubble coordinates inside 304×292 stage
+    function getBubbles() {
+      const sumType = (fn) => state.transfers.filter(fn).reduce((s, t) => s + (Number(t.fee_amount) || 0), 0);
+      const commercial = sumType(t => /commercial/i.test(t.transfer_type));
+      const noc = sumType(t => /interstate/i.test(t.transfer_type));
+      const car = sumType(t => !/commercial|interstate/i.test(t.transfer_type) && /i20|Swift|Glanza|Car/i.test(t.vehicle_label));
+      const twoW = sumType(t => !/commercial|interstate/i.test(t.transfer_type) && !/i20|Swift|Glanza|Car/i.test(t.vehicle_label));
+      const total = commercial + noc + car + twoW;
+      const denom = total || 1;
+      const items = [
+        { label: 'Commercial', amt: commercial, icon: 'truck', size: 112, x: 164, y: 84 },
+        { label: 'NOC', amt: noc, icon: 'doc', size: 96, x: 26, y: 12 },
+        { label: 'Car', amt: car, icon: 'car', size: 90, x: 54, y: 196 },
+        { label: '2-Wheeler', amt: twoW, icon: 'bolt', size: 76, x: 18, y: 116 },
+        { label: 'OCR Docs', amt: state.documents.length, icon: 'scan', size: 74, x: 170, y: 4, isCount: true },
+        { label: 'RTO Visits', amt: state.appointments.length, icon: 'cal', size: 74, x: 170, y: 204, isCount: true },
+      ];
+      return {
+        total,
+        items: items.map(i => ({
+          ...i,
+          pct: i.isCount ? `${i.amt} items` : `${((i.amt / denom) * 100).toFixed(1)}%`,
+        })),
+      };
+    }
+
+    function renderBubbles(canvasId, statId, totalId) {
+      const { total, items } = getBubbles();
+      const canvas = document.getElementById(canvasId);
+      if (canvas) {
+        canvas.innerHTML = items.map((b, i) => `
+          <div class="bubble ${i === selectedBubbleIdx ? 'selected' : ''}"
+            style="width:${b.size}px;height:${b.size}px;left:${b.x}px;top:${b.y}px;"
+            onclick="selectedBubbleIdx=${i};renderAll();">
+            ${svg[b.icon]}
+            <div class="b-lbl">${esc(b.label)}</div>
+            <div class="b-pct">${esc(b.pct)}</div>
+          </div>
+        `).join('');
+      }
+      const tEl = document.getElementById(totalId);
+      if (tEl) tEl.innerHTML = splitInr(total);
+      const sEl = document.getElementById(statId);
+      if (sEl) {
+        const pair = [items[selectedBubbleIdx] || items[0], items[(selectedBubbleIdx + 1) % 4]];
+        sEl.innerHTML = pair.map(b => `
+          <div class="stat-box">
+            <div class="stat-top"><span>${esc(b.label)}</span>${svg[b.icon]}</div>
+            <div class="stat-val">${b.isCount ? `${b.amt} <span class="frac">docs</span>` : splitInr(b.amt)}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function txRowsHtml(limit = 5) {
+      return state.payments.slice(0, limit).map(p => {
         const isRefund = p.refunded_amount_inr > 0;
         const isPending = p.status === 'pending';
-        const cls = isRefund ? 'red' : isPending ? 'amber' : p.method === 'UPI' ? 'blue' : 'green';
         const net = p.amount_inr - p.refunded_amount_inr;
+        const cls = isRefund ? 'red' : isPending ? 'amber' : p.method === 'UPI' ? 'blue' : 'green';
+        const amtCls = isRefund ? 'neg' : isPending ? 'pending' : 'pos';
+        const amtTxt = isRefund ? `-${fmtInr(p.refunded_amount_inr)}` : isPending ? fmtInr(p.amount_inr) : `+${fmtInr(net)}`;
         return `
-          <div class="tx-row" onclick="openAppTab('rto')">
-            <div class="tx-ico ${cls}">${iconSvg(isRefund ? 'doc' : isPending ? 'cal' : 'car')}</div>
+          <div class="tx-row" onclick="openMore('rto')">
+            <div class="tx-ico ${cls}">${svg[isRefund ? 'doc' : isPending ? 'cal' : 'car']}</div>
             <div class="tx-mid">
-              <div class="tx-title">${p.service_label}</div>
-              <div class="tx-sub">${p.customer_name} · ${p.method} · ${p.status.replace('_',' ')}</div>
+              <div class="tx-title">${esc(p.service_label)}</div>
+              <div class="tx-sub">${esc(p.customer_name)} · ${esc(p.method)} · ${esc(p.status.replace('_', ' '))}</div>
             </div>
-            <div class="tx-amt ${isPending ? '' : isRefund ? 'neg' : 'pos'}">${isRefund ? '-' : isPending ? '' : '+'}${fmtInr(isRefund ? p.refunded_amount_inr : net)}</div>
+            <div class="tx-right">
+              <div class="tx-amt ${amtCls}">${amtTxt}</div>
+              ${isPending ? '<div style="font-size:9.5px;color:var(--amber);font-weight:700;">PENDING</div>' : ''}
+            </div>
           </div>`;
       }).join('');
     }
 
-    function renderBubbles(targetId, statTargetId, totalTargetId) {
-      const bubbles = getBubbles();
-      const el = document.getElementById(targetId);
-      if (el) {
-        el.innerHTML = bubbles.map((b, i) => `
-          <div class="bubble ${i === selectedBubbleIdx ? 'selected' : ''}"
-            style="width:${b.size}px;height:${b.size}px;left:${b.x}px;top:${b.y}px;"
-            onclick="selectedBubbleIdx=${i};renderAll();">
-            ${iconSvg(b.icon)}
-            <div class="b-lbl">${b.label}</div>
-            <div class="b-pct">${b.pct}</div>
+    function headerBar(title, sub) {
+      return `
+        <div class="top-area" style="padding-bottom:16px;">
+          <div class="top-row">
+            <button class="glass-circle" onclick="openTab('home')" aria-label="Back">${svg.back}</button>
+            <div class="hdr-title-wrap">
+              <div class="hdr-title">${esc(title)}</div>
+              <div class="hdr-sub">${esc(sub)}</div>
+            </div>
+            <button class="glass-circle" onclick="toggleProfile(true)" aria-label="Account & Roles">
+              <span style="font-size:11px;font-weight:800;">${esc(initials(user?.full_name))}</span>
+            </button>
           </div>
-        `).join('');
-      }
-      const vol = state.transfers.reduce((s, t) => s + (Number(t.fee_amount) || 0), 0);
-      const tEl = document.getElementById(totalTargetId);
-      if (tEl) tEl.innerHTML = splitInr(vol);
-      const sEl = document.getElementById(statTargetId);
-      if (sEl) {
-        const first = bubbles[selectedBubbleIdx] || bubbles[0];
-        const second = bubbles[(selectedBubbleIdx + 1) % bubbles.length];
-        sEl.innerHTML = [first, second].map(b => `
-          <div class="stat-box">
-            <div class="stat-top"><span>${b.label}</span>${iconSvg(b.icon)}</div>
-            <div class="stat-val">${splitInr(b.amt)}</div>
-          </div>
-        `).join('');
-      }
+        </div>`;
     }
 
-    function renderShowcase() {
-      document.getElementById('shAvatar').textContent = initials(user?.full_name);
-      document.getElementById('shBalance').innerHTML = splitInr(state.overview.netRevenueInr || 0);
-      document.getElementById('shTrend').textContent =
-        `↗ ${state.overview.activeTransfers || 0} active · ${state.overview.completedTransfers || 0} completed`;
-      document.getElementById('shNotifDot').style.display = (state.overview.unreadAlerts || 0) > 0 ? 'block' : 'none';
-      document.getElementById('heroVehiclesBadge').textContent = `${state.vehicles.length} VEHICLES`;
-      document.getElementById('shTxList').innerHTML = txRowsHtml(4);
-      renderBubbles('shBubbleCanvas', 'shStatPair', 'shExpTotal');
-    }
+    function renderMobile() {
+      const top = document.getElementById('mobileTop');
+      const sheet = document.getElementById('mobileSheet');
+      const fade = document.getElementById('dockFade');
 
-    function renderSingleApp() {
-      const top = document.getElementById('singleTopArea');
-      const sheet = document.getElementById('singleSheet');
-      document.querySelectorAll('#singleDock .dock-btn').forEach(b => {
+      document.querySelectorAll('#mobileDock .dock-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.t === activeTab);
       });
+      fade.className = 'dock-fade' + (activeTab === 'analytics' ? ' white-fade' : '');
 
       if (activeTab === 'home') {
         top.innerHTML = `
-          <div class="home-top">
+          <div class="top-area">
             <div class="top-row">
-              <div class="avatar-circle" onclick="setMode('showcase')" title="Back to 3-Screen Showcase">${initials(user?.full_name)}</div>
-              <button class="glass-circle" onclick="openMore('alerts')" title="Alerts">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                ${(state.overview.unreadAlerts||0) > 0 ? '<span class="notif-dot"></span>' : ''}
+              <div class="avatar-circle" onclick="toggleProfile(true)" title="Switch role / profile">${esc(initials(user?.full_name))}</div>
+              <button class="glass-circle" onclick="openMore('alerts')" aria-label="Alerts">
+                ${svg.bell}
+                ${(state.overview.unreadAlerts || 0) > 0 ? '<span class="notif-dot"></span>' : ''}
               </button>
             </div>
-            <div class="balance-lbl">Net Revenue · ${user?.role?.toUpperCase() || ''}</div>
+            <div class="balance-lbl">Net Revenue · ${esc(user?.role?.toUpperCase() || 'DEMO')}</div>
             <div class="balance-num">${splitInr(state.overview.netRevenueInr || 0)}</div>
-            <div class="trend-pill">↗ ${state.overview.activeTransfers || 0} active · ${state.overview.pendingDocuments || 0} docs pending</div>
+            <div class="trend-pill">↗ ${state.overview.activeTransfers || 0} active · ${state.overview.completedTransfers || 0} completed</div>
             <div class="card-deck">
               <div class="deck-layer l3"></div>
               <div class="deck-layer l2"></div>
-              <div class="deck-layer l1" onclick="openAppTab('transfers')">
-                <div style="font-size:10px;opacity:0.8;font-weight:700;letter-spacing:0.6px;">${user?.full_name || 'DEMO'} · SMART RC PASS</div>
-                <div class="deck-row"><span>•••• 4081 &nbsp; ${state.vehicles.length} VEHICLES</span><span class="deck-mark">RC</span></div>
+              <div class="deck-layer l1" onclick="openTab('transfers')">
+                <div class="deck-meta">${esc(user?.full_name || 'USED CRAFT')} · SMART RC PASS</div>
+                <div class="deck-row">
+                  <span>•••• 4081 &nbsp; ${state.vehicles.length} VEHICLES</span>
+                  <span class="deck-mark">RC</span>
+                </div>
               </div>
             </div>
           </div>`;
         sheet.className = 'snow-sheet';
         sheet.innerHTML = `
           <div class="action-row">
-            <button class="act-pill" onclick="openAppTab('transfers')">↗ New Transfer</button>
-            <button class="swap-circle" onclick="openMore('rto')" title="RTO">⇅</button>
-            <button class="act-pill" onclick="openMore('vehicles')">↙ Register</button>
+            <button class="act-pill" onclick="openTab('transfers')">${svg.upRight} Transfer</button>
+            <button class="swap-circle" onclick="openMore('rto')" aria-label="RTO & Payments">${svg.swap}</button>
+            <button class="act-pill" onclick="openMore('vehicles')">${svg.downLeft} Register</button>
           </div>
           <div class="sec-hdr"><h3>Recent Transactions</h3><button onclick="openMore('rto')">View All</button></div>
           <div class="tx-list">${txRowsHtml(5)}</div>`;
       } else if (activeTab === 'analytics') {
         top.innerHTML = `
-          <div class="bubble-stage" style="height:400px;">
+          <div class="bubble-stage">
             <div class="top-row">
-              <button class="glass-circle" onclick="openAppTab('home')">←</button>
-              <button class="glass-circle" onclick="openMore('rto')">${iconSvg('cal')}</button>
+              <button class="glass-circle" onclick="openTab('home')" aria-label="Back">${svg.back}</button>
+              <button class="glass-circle" onclick="openMore('rto')" aria-label="RTO Calendar">${svg.cal}</button>
             </div>
-            <div class="bubble-canvas" id="sgBubbleCanvas"></div>
+            <div class="bubble-canvas" id="mobBubbleCanvas"></div>
           </div>`;
         sheet.className = 'snow-sheet white';
         sheet.innerHTML = `
-          <div class="sec-hdr" style="margin-top:2px;"><h3>Transfer Volume</h3><button onclick="openAppTab('transfers')">Cases</button></div>
-          <div class="exp-total" id="sgExpTotal"></div>
-          <div class="stat-pair" id="sgStatPair"></div>`;
-        renderBubbles('sgBubbleCanvas', 'sgStatPair', 'sgExpTotal');
+          <div class="sec-hdr" style="margin-top:2px;"><h3>Transfer Volume</h3><button onclick="openTab('transfers')">View Cases</button></div>
+          <div class="exp-total" id="mobExpTotal"></div>
+          <div class="stat-pair" id="mobStatPair"></div>`;
+        renderBubbles('mobBubbleCanvas', 'mobStatPair', 'mobExpTotal');
       } else if (activeTab === 'transfers') {
         top.innerHTML = headerBar('Transfer Cases', `${state.overview.activeTransfers || 0} active · ${state.overview.completedTransfers || 0} completed`);
         sheet.className = 'snow-sheet';
         sheet.innerHTML = `
-          <div class="sub-card" style="margin-top:0;">
+          <div class="sub-card">
             <div style="font-size:11px;font-weight:800;color:var(--royal);letter-spacing:0.6px;">NEW TRANSFER CASE</div>
             <input class="inp" id="tVeh" placeholder="TN09BP8811 · Royal Enfield Classic 350" style="margin-top:8px;" />
             <div class="form-grid">
@@ -933,25 +909,24 @@
               <input class="inp" id="tRto" value="TN-09 Chennai West" placeholder="RTO Office" />
               <input class="inp" id="tFee" type="number" value="1850" placeholder="Fee INR" />
             </div>
-            <button class="mini-btn" style="width:100%;padding:10px;" onclick="createTransfer()">Create Transfer Case</button>
-            <div id="tMsg" style="font-size:11px;margin-top:6px;color:var(--emerald);"></div>
+            <button class="btn full" onclick="createTransfer()">Create Transfer Case</button>
           </div>
           ${state.transfers.map(x => {
             const nxt = nextStageMap[x.status];
             return `
               <div class="sub-card">
                 <div class="sub-top">
-                  <strong style="font-size:12.5px;color:var(--royal);">${x.application_id}</strong>
-                  <span class="badge ${x.status==='completed'?'b-ok':'b-blue'}">${x.status.replace('_',' ')}</span>
+                  <strong style="font-size:13px;color:var(--royal);">${esc(x.application_id)}</strong>
+                  <span class="badge ${x.status==='completed'?'b-ok':'b-blue'}">${esc(x.status.replace('_',' '))}</span>
                 </div>
-                <div style="font-size:12.5px;font-weight:700;margin-top:4px;">${x.vehicle_label}</div>
-                <div class="tx-sub">${x.seller_name} → ${x.buyer_name} · ${x.rto_office} · ${fmtInr(x.fee_amount)}</div>
+                <div style="font-size:13px;font-weight:700;margin-top:4px;">${esc(x.vehicle_label)}</div>
+                <div class="tx-sub">${esc(x.seller_name)} → ${esc(x.buyer_name)} · ${esc(x.rto_office)} · ${fmtInr(x.fee_amount)}</div>
                 <div class="progress"><div style="width:${stagePct[x.status]||0}%"></div></div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  ${nxt && user?.role !== 'customer' ? `<button class="mini-btn" onclick="advanceCase(${x.id},'${nxt}')">Advance → ${nxt.replace('_',' ')}</button>` : ''}
-                  <button class="mini-btn soft" onclick="toggleEvents(${x.id})">${expandedEvents.has(x.id)?'Hide':'Timeline'}</button>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+                  ${nxt && user?.role !== 'customer' ? `<button class="btn" onclick="advanceCase(${x.id},'${nxt}')">Advance → ${esc(nxt.replace('_',' '))}</button>` : ''}
+                  <button class="btn soft" onclick="toggleEvents(${x.id})">${expandedEvents.has(x.id)?'Hide Timeline':'Timeline'}</button>
                 </div>
-                <div id="tl-${x.id}" style="font-size:11px;color:var(--muted);margin-top:6px;"></div>
+                <div id="tl-${x.id}" style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5;"></div>
               </div>`;
           }).join('')}`;
       } else if (activeTab === 'parties') {
@@ -960,39 +935,39 @@
         sheet.innerHTML = `
           <div class="sec-hdr" style="margin-top:0;">
             <h3>Buyer / Seller KYC</h3>
-            <button onclick="revealIds=!revealIds;renderSingleApp();">${revealIds?'Mask IDs':'Reveal IDs'}</button>
+            <button onclick="revealIds=!revealIds;renderMobile();">${revealIds?'Mask IDs':'Reveal IDs'}</button>
           </div>
           ${state.parties.map(p => `
             <div class="sub-card">
               <div class="sub-top">
-                <strong style="font-size:12.5px;">${p.full_name}</strong>
-                <span class="badge ${p.kyc_status==='verified'?'b-ok':'b-warn'}">${p.party_type} · ${p.kyc_status}</span>
+                <strong style="font-size:13px;">${esc(p.full_name)}</strong>
+                <span class="badge ${p.kyc_status==='verified'?'b-ok':'b-warn'}">${esc(p.party_type)} · ${esc(p.kyc_status)}</span>
               </div>
-              <div class="tx-sub">${p.phone} · ${p.city}, ${p.state}</div>
-              <div class="tx-sub">${p.id_doc_type}: <code>${revealIds?p.id_doc_number:p.id_doc_masked}</code></div>
+              <div class="tx-sub">${esc(p.phone)} · ${esc(p.city)}, ${esc(p.state)}</div>
+              <div class="tx-sub">${esc(p.id_doc_type)}: <code>${esc(revealIds ? p.id_doc_number : p.id_doc_masked)}</code></div>
             </div>`).join('')}
           <div class="sec-hdr"><h3>Document Vault & OCR</h3></div>
           ${state.documents.map(d => `
             <div class="sub-card">
               <div class="sub-top">
-                <strong style="font-size:12px;">${d.title}</strong>
-                <span class="badge ${d.status==='verified'?'b-ok':d.status==='flagged'?'b-err':'b-warn'}">${d.status}</span>
+                <strong style="font-size:12.5px;">${esc(d.title)}</strong>
+                <span class="badge ${d.status==='verified'?'b-ok':d.status==='flagged'?'b-err':'b-warn'}">${esc(d.status)}</span>
               </div>
-              <div class="tx-sub">${d.category} · ${d.file_name} (${d.size_kb} KB)</div>
-              <div style="font-size:11px;margin-top:4px;color:${d.ocr_status==='matched'?'var(--emerald)':'var(--amber)'};">OCR: ${d.ocr_summary}</div>
+              <div class="tx-sub">${esc(d.category)} · ${esc(d.file_name)} (${d.size_kb} KB)</div>
+              <div style="font-size:11.5px;margin-top:5px;color:${d.ocr_status==='matched'?'var(--emerald)':'var(--amber)'};font-weight:600;">OCR: ${esc(d.ocr_summary)}</div>
             </div>`).join('')}`;
       } else {
-        // MORE tab: Vehicles | RTO & Payments | Support Chat | Alerts | Audit
         top.innerHTML = headerBar('All Modules', `${user?.full_name || ''} · ${user?.role?.toUpperCase() || ''}`);
         sheet.className = 'snow-sheet';
         const pills = `
           <div class="module-pills">
-            ${[['vehicles','Vehicles'],['rto','RTO & Pay'],['support','Support'],['alerts','Alerts ('+(state.overview.unreadAlerts||0)+')'],['audit','Audit']].map(([k,l]) =>
-              `<button class="mpill ${moreSub===k?'active':''}" onclick="moreSub='${k}';renderSingleApp();">${l}</button>`
+            ${[['vehicles','Vehicles'],['rto','RTO & Pay'],['support','Support'],['alerts',`Alerts (${state.overview.unreadAlerts||0})`],['audit','Audit']].map(([k,l]) =>
+              `<button class="mpill ${moreSub===k?'active':''}" onclick="moreSub='${k}';renderMobile();">${esc(l)}</button>`
             ).join('')}
           </div>`;
         let body = '';
         if (moreSub === 'vehicles') {
+          const filtered = vehicleFilter === 'all' ? state.vehicles : state.vehicles.filter(v => v.vehicle_type === vehicleFilter);
           body = `
             <div class="sub-card">
               <div style="font-size:11px;font-weight:800;color:var(--royal);">REGISTER VEHICLE</div>
@@ -1004,21 +979,25 @@
                 <input class="inp" id="vMake" placeholder="Toyota" />
                 <input class="inp" id="vModel" placeholder="Glanza V" />
               </div>
-              <button class="mini-btn" style="width:100%;padding:9px;" onclick="createVehicle()">Save Vehicle</button>
-              <div id="vMsg" style="font-size:11px;margin-top:5px;color:var(--emerald);"></div>
+              <button class="btn full" onclick="createVehicle()">Save Vehicle</button>
             </div>
-            ${state.vehicles.map(v => `
+            <div class="module-pills">
+              ${[['all','All'],['two_wheeler','2-Wheeler'],['car','Car'],['commercial','Commercial']].map(([k,l]) =>
+                `<button class="mpill ${vehicleFilter===k?'active':''}" onclick="vehicleFilter='${k}';renderMobile();">${l}</button>`
+              ).join('')}
+            </div>
+            ${filtered.map(v => `
               <div class="sub-card">
-                <div class="sub-top"><strong style="font-size:12.5px;">${v.make} ${v.model}</strong><span class="badge ${v.rc_status==='verified'?'b-ok':'b-warn'}">RC ${v.rc_status}</span></div>
-                <div class="tx-sub">${v.reg_number} · ${v.vehicle_type.replace('_',' ')} · ${v.owner_name}</div>
+                <div class="sub-top"><strong style="font-size:13px;">${esc(v.make)} ${esc(v.model)} (${v.year})</strong><span class="badge ${v.rc_status==='verified'?'b-ok':'b-warn'}">RC ${esc(v.rc_status)}</span></div>
+                <div class="tx-sub">${esc(v.reg_number)} · ${esc(v.vehicle_type.replace('_',' '))} · ${esc(v.owner_name)}</div>
               </div>`).join('')}`;
         } else if (moreSub === 'rto') {
           body = `
-            <div class="sec-hdr" style="margin-top:4px;"><h3>RTO Appointments</h3></div>
+            <div class="sec-hdr" style="margin-top:2px;"><h3>RTO Appointments</h3></div>
             ${state.appointments.map(a => `
               <div class="sub-card">
-                <div class="sub-top"><strong style="font-size:12px;">${a.rto_office}</strong><span class="badge b-blue">${a.visit_date}</span></div>
-                <div class="tx-sub">${a.vehicle_label} · ${a.time_slot} · ${a.counter}</div>
+                <div class="sub-top"><strong style="font-size:12.5px;">${esc(a.rto_office)}</strong><span class="badge b-blue">${esc(a.visit_date)}</span></div>
+                <div class="tx-sub">${esc(a.vehicle_label)} · ${esc(a.time_slot)} · ${esc(a.counter)}</div>
               </div>`).join('')}
             <div class="sec-hdr"><h3>Payments & Refunds</h3></div>
             ${state.payments.map(p => {
@@ -1026,84 +1005,89 @@
               const can = user?.role === 'admin' && (p.status === 'paid' || p.status === 'partially_refunded') && rem > 0;
               return `
                 <div class="sub-card">
-                  <div class="sub-top"><strong style="font-size:12px;">${p.receipt_number}</strong><span class="badge ${p.status==='paid'?'b-ok':p.status==='pending'?'b-warn':'b-blue'}">${p.status.replace('_',' ')}</span></div>
-                  <div class="tx-sub">${p.service_label} · ${fmtInr(p.amount_inr)} ${p.refunded_amount_inr ? `(Ref ${fmtInr(p.refunded_amount_inr)})`:''}</div>
-                  ${can ? `<button class="mini-btn soft" onclick="issueRefund(${p.id},${Math.min(250,rem)})">Refund ₹${Math.min(250,rem)}</button>` : ''}
+                  <div class="sub-top"><strong style="font-size:12.5px;">${esc(p.receipt_number)}</strong><span class="badge ${p.status==='paid'?'b-ok':p.status==='pending'?'b-warn':'b-blue'}">${esc(p.status.replace('_',' '))}</span></div>
+                  <div class="tx-sub">${esc(p.service_label)} · ${fmtInr(p.amount_inr)} ${p.refunded_amount_inr ? `(Ref ${fmtInr(p.refunded_amount_inr)})`:''}</div>
+                  ${can ? `<button class="btn soft" style="margin-top:8px;" onclick="issueRefund(${p.id},${Math.min(250,rem)})">Issue ₹${Math.min(250,rem)} Refund</button>` : ''}
                 </div>`;
             }).join('')}`;
         } else if (moreSub === 'support') {
           body = `
-            <div class="sec-hdr" style="margin-top:4px;"><h3>Tickets</h3></div>
+            <div class="sec-hdr" style="margin-top:2px;"><h3>Support Tickets</h3></div>
             ${state.tickets.map(t => `
               <div class="sub-card">
-                <div class="sub-top"><strong style="font-size:12px;">${t.ticket_number}</strong><span class="badge ${t.priority==='high'?'b-err':'b-blue'}">${t.status.replace('_',' ')}</span></div>
-                <div class="tx-sub">${t.subject} · ${t.assigned_agent}</div>
+                <div class="sub-top"><strong style="font-size:12.5px;">${esc(t.ticket_number)}</strong><span class="badge ${t.priority==='high'?'b-err':'b-blue'}">${esc(t.status.replace('_',' '))}</span></div>
+                <div class="tx-sub">${esc(t.subject)} · ${esc(t.assigned_agent)}</div>
               </div>`).join('')}
             <div class="sec-hdr"><h3>Live Chat</h3></div>
-            <div style="display:flex;flex-direction:column;gap:7px;">
-              ${state.messages.map(m => `<div class="chat-bubble ${m.sender_role}"><div style="font-size:9.5px;font-weight:700;opacity:0.7;">${m.sender_name}</div>${m.text}</div>`).join('')}
+            <div class="chat-box">
+              ${state.messages.map(m => `<div class="chat-bubble ${esc(m.sender_role)}"><div style="font-size:10px;font-weight:700;opacity:0.7;margin-bottom:2px;">${esc(m.sender_name)}</div>${esc(m.text)}</div>`).join('')}
             </div>
-            <div style="display:flex;gap:6px;margin-top:10px;">
+            <div style="display:flex;gap:8px;align-items:center;">
               <input class="inp" id="chatInp" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendChat()" />
-              <button class="mini-btn" style="margin-top:0;" onclick="sendChat()">Send</button>
+              <button class="btn" onclick="sendChat()">Send</button>
             </div>`;
         } else if (moreSub === 'alerts') {
           body = state.notifications.map(n => `
-            <div class="sub-card" style="opacity:${n.is_read?0.6:1};">
-              <div class="sub-top"><strong style="font-size:12px;">${n.title}</strong>${n.is_read?'<span class="badge b-ok">Read</span>':`<button class="mini-btn soft" style="margin-top:0;" onclick="markRead(${n.id})">Mark read</button>`}</div>
-              <div class="tx-sub">${n.body}</div>
-              <div class="tx-sub">${n.channels.join(' · ')}</div>
+            <div class="sub-card" style="opacity:${n.is_read?0.62:1};">
+              <div class="sub-top"><strong style="font-size:12.5px;">${esc(n.title)}</strong>${n.is_read?'<span class="badge b-ok">Read</span>':`<button class="btn soft" onclick="markRead(${n.id})">Mark read</button>`}</div>
+              <div class="tx-sub" style="white-space:normal;">${esc(n.body)}</div>
+              <div class="tx-sub">${esc(n.channels.join(' · '))}</div>
             </div>`).join('');
         } else {
           body = state.auditLogs.length
             ? state.auditLogs.map(l => `
                 <div class="sub-card">
-                  <div class="sub-top"><strong style="font-size:12px;">${l.event_type}</strong><span class="badge ${l.severity==='critical'?'b-err':l.severity==='warning'?'b-warn':'b-ok'}">${l.severity}</span></div>
-                  <div class="tx-sub">${l.detail} · ${l.actor_name}</div>
+                  <div class="sub-top"><strong style="font-size:12.5px;">${esc(l.event_type)}</strong><span class="badge ${l.severity==='critical'?'b-err':l.severity==='warning'?'b-warn':'b-ok'}">${esc(l.severity)}</span></div>
+                  <div class="tx-sub" style="white-space:normal;">${esc(l.detail)} · ${esc(l.actor_name)}</div>
                 </div>`).join('')
-            : `<div class="sub-card tx-sub">Audit logs require Admin role.</div>`;
+            : `<div class="sub-card tx-sub">Audit logs require Admin role (tap your avatar to switch).</div>`;
         }
         sheet.innerHTML = pills + body;
       }
     }
 
-    function headerBar(title, sub) {
-      return `
-        <div style="padding:20px 18px 20px;">
-          <div class="top-row">
-            <button class="glass-circle" onclick="setMode('showcase')" title="3-Screen Showcase">←</button>
-            <div style="text-align:center;">
-              <div style="font-size:16px;font-weight:700;color:#fff;">${title}</div>
-              <div style="font-size:10.5px;color:rgba(255,255,255,0.72);margin-top:2px;">${sub}</div>
-            </div>
-            <button class="glass-circle" onclick="openMore('alerts')" title="Alerts">${iconSvg('cal')}</button>
-          </div>
-        </div>`;
+    function renderShowcase() {
+      document.getElementById('shAvatar').textContent = initials(user?.full_name);
+      document.getElementById('shBal').innerHTML = splitInr(state.overview.netRevenueInr || 0);
+      document.getElementById('shTrend').textContent = `↗ ${state.overview.activeTransfers || 0} active · ${state.overview.completedTransfers || 0} completed`;
+      document.getElementById('shDot').style.display = (state.overview.unreadAlerts || 0) > 0 ? 'block' : 'none';
+      document.getElementById('shVehBadge').textContent = `${state.vehicles.length} VEHICLES`;
+      document.getElementById('shTxList').innerHTML = txRowsHtml(3);
+      renderBubbles('shBubbleCanvas', 'shStatPair', 'shExpTotal');
     }
 
-    function setMode(mode) {
-      const isShowcase = mode === 'showcase';
-      document.getElementById('showcaseView').classList.toggle('hidden', !isShowcase);
-      document.getElementById('appModeView').classList.toggle('hidden', isShowcase);
-      document.getElementById('modeShowcase').classList.toggle('active', isShowcase);
-      document.getElementById('modeApp').classList.toggle('active', !isShowcase);
+    function renderAll() {
+      document.getElementById('modalUserName').textContent = user?.full_name || 'Demo User';
+      document.getElementById('modalUserEmail').textContent = `${user?.email || ''} · ${(user?.role || '').toUpperCase()}`;
+      renderMobile();
+      renderShowcase();
+    }
+
+    function setView(v) {
+      const mobile = v === 'mobile';
+      document.getElementById('mobileView').classList.toggle('hidden', !mobile);
+      document.getElementById('showcaseView').classList.toggle('hidden', mobile);
+      document.getElementById('btnMobile').classList.toggle('active', mobile);
+      document.getElementById('btnShowcase').classList.toggle('active', !mobile);
       renderAll();
     }
 
-    function openAppTab(tab) {
-      if (['vehicles','rto','support','alerts','audit'].includes(tab)) {
-        activeTab = 'more';
-        moreSub = tab;
+    function toggleProfile(show) {
+      document.getElementById('profileModal').classList.toggle('hidden', !show);
+    }
+
+    function openTab(t) {
+      if (['vehicles', 'rto', 'support', 'alerts', 'audit'].includes(t)) {
+        activeTab = 'more'; moreSub = t;
       } else {
-        activeTab = tab;
+        activeTab = t;
       }
-      setMode('app');
+      renderMobile();
     }
 
     function openMore(sub) {
-      activeTab = 'more';
-      moreSub = sub;
-      setMode('app');
+      activeTab = 'more'; moreSub = sub;
+      renderMobile();
     }
 
     async function refreshData() {
@@ -1136,22 +1120,18 @@
       renderAll();
     }
 
-    function renderAll() {
-      renderShowcase();
-      renderSingleApp();
-    }
-
     async function switchRole(email, btn) {
-      document.querySelectorAll('.role-chip').forEach(b => b.classList.toggle('active', b === btn));
-      const res = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password: demoPass }) });
-      token = res.token;
-      user = res.user;
-      document.getElementById('statusTxt').textContent = `· ${user.full_name} (${user.role.toUpperCase()})`;
-      await refreshData();
+      try {
+        const res = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password: demoPass }) });
+        token = res.token; user = res.user;
+        document.querySelectorAll('.role-btn').forEach(b => b.classList.toggle('active', b.dataset.role === user.role));
+        document.getElementById('statusTxt').textContent = `· ${user.full_name} (${user.role.toUpperCase()})`;
+        await refreshData();
+        showToast(`Switched to ${user.role.toUpperCase()}`);
+      } catch (e) { showToast(e.message, true); }
     }
 
     async function createVehicle() {
-      const msg = document.getElementById('vMsg');
       try {
         await api('/api/vehicles', {
           method: 'POST',
@@ -1164,11 +1144,11 @@
           }),
         });
         await refreshData();
-      } catch (e) { if (msg) { msg.style.color = '#dc2626'; msg.textContent = e.message; } }
+        showToast('Vehicle registered!');
+      } catch (e) { showToast(e.message, true); }
     }
 
     async function createTransfer() {
-      const msg = document.getElementById('tMsg');
       try {
         await api('/api/transfers', {
           method: 'POST',
@@ -1181,12 +1161,16 @@
           }),
         });
         await refreshData();
-      } catch (e) { if (msg) { msg.style.color = '#dc2626'; msg.textContent = e.message; } }
+        showToast('Transfer case created!');
+      } catch (e) { showToast(e.message, true); }
     }
 
     async function advanceCase(id, status) {
-      await api(`/api/transfers/${id}/stage`, { method: 'PATCH', body: JSON.stringify({ status, note: `Updated by ${user.full_name}` }) });
-      await refreshData();
+      try {
+        await api(`/api/transfers/${id}/stage`, { method: 'PATCH', body: JSON.stringify({ status, note: `Updated by ${user.full_name}` }) });
+        await refreshData();
+        showToast(`Moved to ${status.replace('_',' ')}`);
+      } catch (e) { showToast(e.message, true); }
     }
 
     async function toggleEvents(id) {
@@ -1198,30 +1182,39 @@
       }
       expandedEvents.add(id);
       const ev = await api(`/api/transfers/${id}/events`);
-      if (box) box.innerHTML = ev.events.map(e => `• <strong>${e.stage.replace('_',' ')}</strong> — ${e.note || ''} (${e.actor_name})`).join('<br/>');
+      if (box) box.innerHTML = ev.events.map(e => `• <strong>${esc(e.stage.replace('_',' '))}</strong> — ${esc(e.note || '')} (${esc(e.actor_name)})`).join('<br/>');
     }
 
     async function issueRefund(id, amt) {
-      await api(`/api/payments/${id}/refund`, { method: 'POST', body: JSON.stringify({ amount_inr: amt }) });
-      await refreshData();
+      try {
+        await api(`/api/payments/${id}/refund`, { method: 'POST', body: JSON.stringify({ amount_inr: amt }) });
+        await refreshData();
+        showToast(`Refunded ${fmtInr(amt)}`);
+      } catch (e) { showToast(e.message, true); }
     }
 
     async function markRead(id) {
-      await api(`/api/notifications/${id}/read`, { method: 'PATCH' });
-      await refreshData();
+      try {
+        await api(`/api/notifications/${id}/read`, { method: 'PATCH' });
+        await refreshData();
+        showToast('Marked as read');
+      } catch (e) { showToast(e.message, true); }
     }
 
     async function sendChat() {
       const inp = document.getElementById('chatInp');
       if (!inp || !inp.value.trim()) return;
-      await api('/api/support/messages', { method: 'POST', body: JSON.stringify({ text: inp.value.trim() }) });
-      inp.value = '';
-      await refreshData();
+      try {
+        await api('/api/support/messages', { method: 'POST', body: JSON.stringify({ text: inp.value.trim() }) });
+        inp.value = '';
+        await refreshData();
+        showToast('Message sent');
+      } catch (e) { showToast(e.message, true); }
     }
 
-    // Auto sign-in demo Admin immediately so the full 3-screen UI renders populated
-    switchRole('admin@crafttrack.local', document.querySelector('.role-chip[data-role="admin"]')).catch(() => {
-      document.getElementById('statusTxt').textContent = '· API Offline';
+    // Boot directly into mobile-first demo Admin session
+    switchRole('admin@crafttrack.local').catch(() => {
+      showToast('API offline — start node backend/server.js', true);
     });
   </script>
 </body>

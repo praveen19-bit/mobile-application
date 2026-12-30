@@ -42,7 +42,7 @@ class _WelcomeOnboardingScreenState extends State<WelcomeOnboardingScreen> {
       subtitle:
           'Manage vehicle transfer requests, inspect documentation, and monitor every handover from a single minimal dashboard.',
       icon: Icons.speed,
-      accent: Color(0xFFF59E0B),
+      accent: Color(0xFF0F5EC4),
       highlights: [
         (Icons.verified_user_outlined, 'Role-secured access'),
         (Icons.bolt_outlined, 'Fast status telemetry'),
@@ -82,7 +82,7 @@ class _WelcomeOnboardingScreenState extends State<WelcomeOnboardingScreen> {
       subtitle:
           'Sign in securely with Email or Phone OTP, complete your quick profile setup, and jump right into your role cockpit.',
       icon: Icons.admin_panel_settings_outlined,
-      accent: Color(0xFFF59E0B),
+      accent: Color(0xFF0F5EC4),
       highlights: [
         (Icons.person_outline, 'Customer: request & track transfers'),
         (Icons.handyman_outlined, 'Agent: inspect, approve & fulfill'),
@@ -178,147 +178,166 @@ class _WelcomeOnboardingScreenState extends State<WelcomeOnboardingScreen> {
                   onPageChanged: (index) => setState(() => _currentPage = index),
                   itemBuilder: (ctx, index) {
                     final s = _slides[index];
-                    return Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-                      child: Column(
-                        children: [
-                          Text(
-                            s.title,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 34,
-                              height: 1.08,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -1.1,
-                            ),
+                    return LayoutBuilder(
+                      builder: (context, constraints) => SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight - 32,
                           ),
-                          const SizedBox(height: 14),
-                          Text(
-                            s.subtitle,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.74),
-                              fontSize: 14,
-                              height: 1.45,
-                            ),
-                          ),
-                          const Spacer(),
-                          // Matte Obsidian Smart Transfer Pass visual
-                          Container(
-                            width: double.infinity,
-                            height: 204,
-                            padding: const EdgeInsets.all(22),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(24),
-                              gradient: const LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  Color(0xFF1F242D),
-                                  Color(0xFF0A0C10),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Column(
+                                children: [
+                                  Text(
+                                    s.title,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 32,
+                                      height: 1.08,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: -1.0,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Text(
+                                    s.subtitle,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: Colors.white.withValues(alpha: 0.76),
+                                      fontSize: 13.5,
+                                      height: 1.45,
+                                    ),
+                                  ),
                                 ],
                               ),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.16),
-                                width: 1,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFF020B1C)
-                                      .withValues(alpha: 0.55),
-                                  blurRadius: 36,
-                                  offset: const Offset(0, 20),
+                              const SizedBox(height: 24),
+                              // Matte Obsidian Smart Transfer Pass visual
+                              Container(
+                                width: double.infinity,
+                                height: 196,
+                                padding: const EdgeInsets.all(22),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(24),
+                                  gradient: const LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [
+                                      Color(0xFF1F242D),
+                                      Color(0xFF0A0C10),
+                                    ],
+                                  ),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.16),
+                                    width: 1,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0xFF020B1C)
+                                          .withValues(alpha: 0.55),
+                                      blurRadius: 36,
+                                      offset: const Offset(0, 20),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Container(
-                                      width: 40,
-                                      height: 30,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(7),
-                                        gradient: const LinearGradient(
-                                          colors: [
-                                            Color(0xFFE5E7EB),
-                                            Color(0xFF9CA3AF),
-                                          ],
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Container(
+                                          width: 40,
+                                          height: 30,
+                                          decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(7),
+                                            gradient: const LinearGradient(
+                                              colors: [
+                                                Color(0xFFE5E7EB),
+                                                Color(0xFF9CA3AF),
+                                              ],
+                                            ),
+                                          ),
                                         ),
-                                      ),
+                                        Icon(
+                                          s.icon,
+                                          color: Colors.white
+                                              .withValues(alpha: 0.72),
+                                          size: 26,
+                                        ),
+                                      ],
                                     ),
-                                    Icon(
-                                      s.icon,
-                                      color:
-                                          Colors.white.withValues(alpha: 0.72),
-                                      size: 26,
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          s.eyebrow,
+                                          style: TextStyle(
+                                            color: Colors.white
+                                                .withValues(alpha: 0.58),
+                                            fontSize: 10.5,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 1.4,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          s.highlights.first.$2,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      s.eyebrow,
-                                      style: TextStyle(
+                              ),
+                              const SizedBox(height: 24),
+                              // Subtle glass feature pills
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                alignment: WrapAlignment.center,
+                                children: s.highlights.map((item) {
+                                  return Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 7,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(999),
+                                      border: Border.all(
                                         color: Colors.white
-                                            .withValues(alpha: 0.58),
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: 1.4,
+                                            .withValues(alpha: 0.22),
                                       ),
                                     ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      s.highlights.first.$2,
+                                    child: Text(
+                                      item.$2,
                                       style: const TextStyle(
                                         color: Colors.white,
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w700,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
-                                  ],
-                                ),
-                              ],
-                            ),
+                                  );
+                                }).toList(),
+                              ),
+                            ],
                           ),
-                          const Spacer(),
-                          // Subtle glass feature pills
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            alignment: WrapAlignment.center,
-                            children: s.highlights.map((item) {
-                              return Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 7,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(999),
-                                  border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.22),
-                                  ),
-                                ),
-                                child: Text(
-                                  item.$2,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ],
+                        ),
                       ),
                     );
                   },
