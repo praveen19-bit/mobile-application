@@ -13,11 +13,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Used Craft Track'), findsOneWidget);
-    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Cockpit'), findsOneWidget);
     expect(find.text('Inventory'), findsOneWidget);
     expect(find.text('Projects'), findsOneWidget);
     expect(find.text('Activity'), findsOneWidget);
-    expect(find.text('OFFLINE STUDIO STASH'), findsOneWidget);
+    expect(find.text('STUDIO TELEMETRY'), findsOneWidget);
 
     await tester.tap(find.text('Inventory'));
     await tester.pumpAndSettle();

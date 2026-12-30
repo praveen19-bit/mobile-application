@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../core/constants/craft_constants.dart';
+import '../core/utils/craft_route.dart';
 import '../core/utils/formatters.dart';
 import '../providers/craft_provider.dart';
 import '../widgets/category_icon_avatar.dart';
@@ -38,13 +39,10 @@ class ItemDetailScreen extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: 'Edit item',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => AddEditItemScreen(existingItem: item),
-                ),
-              );
-            },
+            onPressed: () => CraftRoute.push<void>(
+              context,
+              AddEditItemScreen(existingItem: item),
+            ),
             icon: const Icon(Icons.edit_outlined),
           ),
           IconButton(

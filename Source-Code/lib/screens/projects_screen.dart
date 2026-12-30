@@ -2,9 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../core/constants/craft_constants.dart';
+import '../core/utils/craft_route.dart';
 import '../core/utils/formatters.dart';
 import '../models/craft_project.dart';
 import '../providers/craft_provider.dart';
+import '../widgets/cockpit_card.dart';
 import '../widgets/condition_badge.dart';
 import '../widgets/empty_state.dart';
 import 'add_edit_project_screen.dart';
@@ -20,14 +22,13 @@ class ProjectsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Projects')),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const AddEditProjectScreen()),
-          );
-        },
-        icon: const Icon(Icons.add),
-        label: const Text('New project'),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 78),
+        child: FloatingActionButton.extended(
+          onPressed: () => CraftRoute.push<void>(context, const AddEditProjectScreen()),
+          icon: const Icon(Icons.add),
+          label: const Text('New project'),
+        ),
       ),
       body: Column(
         children: [
@@ -72,16 +73,11 @@ class ProjectsScreen extends StatelessWidget {
                     message:
                         'Plan upcycling and craft projects, then link supplies to automatically track stock usage.',
                     actionLabel: 'Create project',
-                    onAction: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const AddEditProjectScreen(),
-                        ),
-                      );
-                    },
+                    onAction: () =>
+                        CraftRoute.push<void>(context, const AddEditProjectScreen()),
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 170),
                     itemCount: projects.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (ctx, idx) =>
@@ -107,21 +103,29 @@ class _ProjectCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => ProjectDetailScreen(projectId: project.id!),
+    return CockpitCard(
+      padding: const EdgeInsets.all(16),
+      onTap: () => CraftRoute.push<void>(
+        context,
+        ProjectDetailScreen(projectId: project.id!),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: LinearProgressIndicator(
+              value: switch (project.status) {
+                ProjectStatus.planned => 0.15,
+                ProjectStatus.inProgress => 0.55,
+                ProjectStatus.completed => 1.0,
+              },
+              minHeight: 3.5,
+              backgroundColor: scheme.outlineVariant.withValues(alpha: 0.5),
+              valueColor: AlwaysStoppedAnimation<Color>(project.status.color),
             ),
-          );
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+          ),
+          const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(
@@ -185,9 +189,7 @@ class _ProjectCard extends StatelessWidget {
                   ],
                 ],
               ),
-            ],
-          ),
-        ),
+        ],
       ),
     );
   }

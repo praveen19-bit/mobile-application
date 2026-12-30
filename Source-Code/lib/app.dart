@@ -5,6 +5,7 @@ import 'providers/craft_provider.dart';
 import 'services/craft_repository.dart';
 import 'services/repository_factory.dart';
 import 'theme/app_theme.dart';
+import 'widgets/cockpit_nav_bar.dart';
 import 'screens/activity_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/inventory_screen.dart';
@@ -44,11 +45,64 @@ class _AppShell extends StatefulWidget {
   State<_AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<_AppShell> {
+class _AppShellState extends State<_AppShell>
+    with SingleTickerProviderStateMixin {
   int _selectedIndex = 0;
+  late final AnimationController _tabController;
+  late final Animation<double> _fadeAnim;
+  late final Animation<Offset> _slideAnim;
+
+  static const List<CockpitNavItem> _navItems = [
+    CockpitNavItem(
+      label: 'Cockpit',
+      icon: Icons.speed_outlined,
+      selectedIcon: Icons.speed,
+    ),
+    CockpitNavItem(
+      label: 'Inventory',
+      icon: Icons.inventory_2_outlined,
+      selectedIcon: Icons.inventory_2,
+    ),
+    CockpitNavItem(
+      label: 'Projects',
+      icon: Icons.handyman_outlined,
+      selectedIcon: Icons.handyman,
+    ),
+    CockpitNavItem(
+      label: 'Activity',
+      icon: Icons.timeline_outlined,
+      selectedIcon: Icons.timeline,
+    ),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 240),
+      value: 1.0,
+    );
+    _fadeAnim = CurvedAnimation(
+      parent: _tabController,
+      curve: Curves.easeOutCubic,
+    );
+    _slideAnim = Tween<Offset>(
+      begin: const Offset(0, 0.025),
+      end: Offset.zero,
+    ).animate(_fadeAnim);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
 
   void _selectTab(int index) {
+    if (index == _selectedIndex) return;
     setState(() => _selectedIndex = index);
+    _tabController.forward(from: 0);
   }
 
   @override
@@ -101,32 +155,18 @@ class _AppShellState extends State<_AppShell> {
     ];
 
     return Scaffold(
-      body: IndexedStack(index: _selectedIndex, children: screens),
-      bottomNavigationBar: NavigationBar(
+      extendBody: true,
+      body: FadeTransition(
+        opacity: _fadeAnim,
+        child: SlideTransition(
+          position: _slideAnim,
+          child: IndexedStack(index: _selectedIndex, children: screens),
+        ),
+      ),
+      bottomNavigationBar: CockpitNavBar(
+        items: _navItems,
         selectedIndex: _selectedIndex,
-        onDestinationSelected: _selectTab,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.inventory_2_outlined),
-            selectedIcon: Icon(Icons.inventory_2),
-            label: 'Inventory',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.construction_outlined),
-            selectedIcon: Icon(Icons.construction),
-            label: 'Projects',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.history_outlined),
-            selectedIcon: Icon(Icons.history),
-            label: 'Activity',
-          ),
-        ],
+        onSelected: _selectTab,
       ),
     );
   }

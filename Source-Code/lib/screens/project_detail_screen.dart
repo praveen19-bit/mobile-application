@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../core/constants/craft_constants.dart';
+import '../core/utils/craft_route.dart';
 import '../core/utils/formatters.dart';
 import '../models/craft_item.dart';
 import '../providers/craft_provider.dart';
@@ -63,13 +64,10 @@ class ProjectDetailScreen extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: 'Edit project',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => AddEditProjectScreen(existingProject: project),
-                ),
-              );
-            },
+            onPressed: () => CraftRoute.push<void>(
+              context,
+              AddEditProjectScreen(existingProject: project),
+            ),
             icon: const Icon(Icons.edit_outlined),
           ),
           IconButton(

@@ -24,7 +24,7 @@ class CraftProvider extends ChangeNotifier {
 
   bool _isLoading = true;
   String? _errorMessage;
-  ThemeMode _themeMode = ThemeMode.system;
+  ThemeMode _themeMode = ThemeMode.dark;
 
   List<CraftCategory> _categories = [];
   List<CraftItem> _items = [];
@@ -79,7 +79,8 @@ class CraftProvider extends ChangeNotifier {
       _themeMode = switch (savedTheme) {
         'light' => ThemeMode.light,
         'dark' => ThemeMode.dark,
-        _ => ThemeMode.system,
+        'system' => ThemeMode.system,
+        _ => ThemeMode.dark,
       };
       await _repository.initialize();
       await _reload();

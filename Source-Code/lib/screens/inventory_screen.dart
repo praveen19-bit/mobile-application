@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../core/constants/craft_constants.dart';
+import '../core/utils/craft_route.dart';
 import '../core/utils/formatters.dart';
 import '../models/craft_item.dart';
 import '../providers/craft_provider.dart';
 import '../widgets/category_icon_avatar.dart';
+import '../widgets/cockpit_card.dart';
 import '../widgets/condition_badge.dart';
 import '../widgets/empty_state.dart';
 import 'add_edit_item_screen.dart';
@@ -153,14 +155,13 @@ class _InventoryScreenState extends State<InventoryScreen> {
           const SizedBox(width: 4),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const AddEditItemScreen()),
-          );
-        },
-        icon: const Icon(Icons.add),
-        label: const Text('Add item'),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 78),
+        child: FloatingActionButton.extended(
+          onPressed: () => CraftRoute.push<void>(context, const AddEditItemScreen()),
+          icon: const Icon(Icons.add),
+          label: const Text('Add item'),
+        ),
       ),
       body: Column(
         children: [
@@ -245,16 +246,12 @@ class _InventoryScreenState extends State<InventoryScreen> {
                         _searchController.clear();
                         provider.clearInventoryFilters();
                       } else {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const AddEditItemScreen(),
-                          ),
-                        );
+                        CraftRoute.push<void>(context, const AddEditItemScreen());
                       }
                     },
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 170),
                     itemCount: items.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (ctx, index) => _CraftItemCard(item: items[index]),
@@ -278,19 +275,14 @@ class _CraftItemCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => ItemDetailScreen(itemId: item.id!),
-            ),
-          );
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
+    return CockpitCard(
+      padding: const EdgeInsets.all(14),
+      borderColor: item.isLowStock ? scheme.primary.withValues(alpha: 0.4) : null,
+      onTap: () => CraftRoute.push<void>(
+        context,
+        ItemDetailScreen(itemId: item.id!),
+      ),
+      child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               CategoryIconAvatar(category: category, size: 46, iconSize: 22),
@@ -398,9 +390,7 @@ class _CraftItemCard extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
+      );
   }
 }
 

@@ -328,7 +328,7 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 18),
           Center(
             child: Text(
-              'Used Craft Track v1.0.0 · Offline-first SQLite',
+              'Used Craft Track v1.0.0 · Automotive Cockpit UI · SQLite',
               style: textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
             ),
           ),
