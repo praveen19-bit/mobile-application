@@ -13,6 +13,7 @@ import '../models/project_material.dart';
 import '../models/party_profile.dart';
 import '../models/payment_transaction.dart';
 import '../models/rto_appointment.dart';
+import '../models/support_models.dart';
 import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
 import '../models/vault_document.dart';
@@ -69,6 +70,8 @@ class SqliteCraftRepository implements CraftRepository {
       db.query('rto_appointments', orderBy: 'visit_date ASC'),
       db.query('payment_transactions', orderBy: 'created_at DESC'),
       db.query('app_notifications', orderBy: 'created_at DESC', limit: 200),
+      db.query('support_tickets', orderBy: 'updated_at DESC'),
+      db.query('chat_messages', orderBy: 'created_at ASC'),
     ]);
 
     return StudioSnapshot(
@@ -86,6 +89,8 @@ class SqliteCraftRepository implements CraftRepository {
       appointments: results[11].map(RtoAppointment.fromMap).toList(),
       payments: results[12].map(PaymentTransaction.fromMap).toList(),
       notifications: results[13].map(AppNotification.fromMap).toList(),
+      tickets: results[14].map(SupportTicket.fromMap).toList(),
+      chatMessages: results[15].map(ChatMessage.fromMap).toList(),
     );
   }
 
@@ -841,6 +846,35 @@ class SqliteCraftRepository implements CraftRepository {
   }
 
   @override
+  Future<SupportTicket> addTicket(SupportTicket ticket) async {
+    final db = await _db;
+    final now = DateTime.now();
+    final draft = ticket.copyWith(createdAt: now, updatedAt: now);
+    final id = await db.insert('support_tickets', draft.toMap());
+    return draft.copyWith(id: id);
+  }
+
+  @override
+  Future<SupportTicket> updateTicket(SupportTicket ticket) async {
+    final db = await _db;
+    final updated = ticket.copyWith(updatedAt: DateTime.now());
+    await db.update(
+      'support_tickets',
+      updated.toMap(),
+      where: 'id = ?',
+      whereArgs: [ticket.id],
+    );
+    return updated;
+  }
+
+  @override
+  Future<ChatMessage> addChatMessage(ChatMessage message) async {
+    final db = await _db;
+    final id = await db.insert('chat_messages', message.toMap());
+    return message.copyWith(id: id);
+  }
+
+  @override
   Future<void> seedSampleData() async {
     final db = await _db;
     await db.transaction((txn) async {
@@ -852,6 +886,8 @@ class SqliteCraftRepository implements CraftRepository {
   Future<void> clearAllData() async {
     final db = await _db;
     await db.transaction((txn) async {
+      await txn.delete('chat_messages');
+      await txn.delete('support_tickets');
       await txn.delete('app_notifications');
       await txn.delete('payment_transactions');
       await txn.delete('rto_appointments');

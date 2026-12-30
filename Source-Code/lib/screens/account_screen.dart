@@ -15,6 +15,7 @@ import 'parties/parties_screen.dart';
 import 'payments/payments_screen.dart';
 import 'rto/rto_appointments_screen.dart';
 import 'settings_screen.dart';
+import 'support/support_hub_screen.dart';
 import 'transfers/required_docs_screen.dart';
 import 'transfers/transfers_screen.dart';
 import 'vault/document_vault_screen.dart';
@@ -138,6 +139,17 @@ class AccountScreen extends StatelessWidget {
                   onTap: () => CraftRoute.push<void>(
                     context,
                     const VehiclesScreen(),
+                  ),
+                ),
+                const Divider(height: 1, indent: 56),
+                ListTile(
+                  leading: const Icon(Icons.support_agent_outlined),
+                  title: const Text('Support, chat & FAQs'),
+                  subtitle: const Text('Customer-agent chat, tickets & attachments'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => CraftRoute.push<void>(
+                    context,
+                    const SupportHubScreen(),
                   ),
                 ),
                 const Divider(height: 1, indent: 56),

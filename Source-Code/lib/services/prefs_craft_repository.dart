@@ -13,6 +13,7 @@ import '../models/project_material.dart';
 import '../models/party_profile.dart';
 import '../models/payment_transaction.dart';
 import '../models/rto_appointment.dart';
+import '../models/support_models.dart';
 import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
 import '../models/vault_document.dart';
@@ -40,6 +41,8 @@ class InMemoryCraftRepository implements CraftRepository {
   List<RtoAppointment> appointments = [];
   List<PaymentTransaction> payments = [];
   List<AppNotification> notifications = [];
+  List<SupportTicket> tickets = [];
+  List<ChatMessage> chatMessages = [];
   final Map<int, Uint8List> _docBytes = {};
 
   int _genId() => _nextId++;
@@ -88,6 +91,12 @@ class InMemoryCraftRepository implements CraftRepository {
         .toList();
     notifications = ((data['app_notifications'] as List<Object?>?) ?? [])
         .map((e) => AppNotification.fromMap(Map<String, Object?>.from(e! as Map)))
+        .toList();
+    tickets = ((data['support_tickets'] as List<Object?>?) ?? [])
+        .map((e) => SupportTicket.fromMap(Map<String, Object?>.from(e! as Map)))
+        .toList();
+    chatMessages = ((data['chat_messages'] as List<Object?>?) ?? [])
+        .map((e) => ChatMessage.fromMap(Map<String, Object?>.from(e! as Map)))
         .toList();
     _nextId = (data['next_id'] as num?)?.toInt() ?? _computeNextId();
   }
@@ -237,6 +246,12 @@ class InMemoryCraftRepository implements CraftRepository {
       for (final n in SeedData.sampleNotifications(now)) {
         notifications.add(n.copyWith(id: _genId()));
       }
+      for (final t in SeedData.sampleTickets(now)) {
+        tickets.add(t.copyWith(id: _genId()));
+      }
+      for (final m in SeedData.sampleChatMessages(now)) {
+        chatMessages.add(m.copyWith(id: _genId()));
+      }
     }
     await persist();
   }
@@ -271,6 +286,10 @@ class InMemoryCraftRepository implements CraftRepository {
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     final sortedNotifs = [...notifications]
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final sortedTickets = [...tickets]
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final sortedMessages = [...chatMessages]
+      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
 
     return StudioSnapshot(
       categories: sortedCategories,
@@ -287,6 +306,8 @@ class InMemoryCraftRepository implements CraftRepository {
       appointments: sortedAppts,
       payments: sortedPayments,
       notifications: sortedNotifs,
+      tickets: sortedTickets,
+      chatMessages: sortedMessages,
     );
   }
 
@@ -881,6 +902,36 @@ class InMemoryCraftRepository implements CraftRepository {
   }
 
   @override
+  Future<SupportTicket> addTicket(SupportTicket ticket) async {
+    final now = DateTime.now();
+    final created = ticket.copyWith(
+      id: _genId(),
+      createdAt: now,
+      updatedAt: now,
+    );
+    tickets.add(created);
+    await persist();
+    return created;
+  }
+
+  @override
+  Future<SupportTicket> updateTicket(SupportTicket ticket) async {
+    final idx = tickets.indexWhere((t) => t.id == ticket.id);
+    final updated = ticket.copyWith(updatedAt: DateTime.now());
+    if (idx != -1) tickets[idx] = updated;
+    await persist();
+    return updated;
+  }
+
+  @override
+  Future<ChatMessage> addChatMessage(ChatMessage message) async {
+    final created = message.copyWith(id: _genId());
+    chatMessages.add(created);
+    await persist();
+    return created;
+  }
+
+  @override
   Future<void> seedSampleData() async {
     await _seed(includeSamples: true);
   }
@@ -901,6 +952,8 @@ class InMemoryCraftRepository implements CraftRepository {
     appointments.clear();
     payments.clear();
     notifications.clear();
+    tickets.clear();
+    chatMessages.clear();
     _docBytes.clear();
     _nextId = 1;
     await _seed(includeSamples: false);
@@ -927,6 +980,8 @@ class InMemoryCraftRepository implements CraftRepository {
       'rto_appointments': appointments.map((a) => a.toMap()).toList(),
       'payment_transactions': payments.map((p) => p.toMap()).toList(),
       'app_notifications': notifications.map((n) => n.toMap()).toList(),
+      'support_tickets': tickets.map((t) => t.toMap()).toList(),
+      'chat_messages': chatMessages.map((m) => m.toMap()).toList(),
     };
   }
 }

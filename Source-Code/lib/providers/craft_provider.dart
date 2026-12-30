@@ -14,6 +14,7 @@ import '../models/studio_stats.dart';
 import '../models/party_profile.dart';
 import '../models/payment_transaction.dart';
 import '../models/rto_appointment.dart';
+import '../models/support_models.dart';
 import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
 import '../models/vault_document.dart';
@@ -52,6 +53,8 @@ class CraftProvider extends ChangeNotifier {
   List<RtoAppointment> _appointments = [];
   List<PaymentTransaction> _payments = [];
   List<AppNotification> _notifications = [];
+  List<SupportTicket> _tickets = [];
+  List<ChatMessage> _chatMessages = [];
   NotificationPreferences _notifPrefs = const NotificationPreferences();
 
   // O(1) lookup caches and derived memoization
@@ -98,6 +101,13 @@ class CraftProvider extends ChangeNotifier {
   List<RtoAppointment> get appointments => List.unmodifiable(_appointments);
   List<PaymentTransaction> get payments => List.unmodifiable(_payments);
   List<AppNotification> get notifications => List.unmodifiable(_notifications);
+  List<SupportTicket> get tickets => List.unmodifiable(_tickets);
+
+  List<ChatMessage> messagesForTicket(int? ticketId) {
+    return _chatMessages
+        .where((m) => m.ticketId == ticketId)
+        .toList(growable: false);
+  }
   NotificationPreferences get notificationPreferences => _notifPrefs;
   int get unreadNotificationCount =>
       _notifications.where((n) => !n.isRead).length;
@@ -136,6 +146,23 @@ class CraftProvider extends ChangeNotifier {
   Future<void> markAllNotificationsRead() async {
     await _repository.markAllNotificationsRead();
     await _reload();
+  }
+
+  Future<SupportTicket> addTicket(SupportTicket ticket) async {
+    final created = await _repository.addTicket(ticket);
+    await _reload();
+    return created;
+  }
+
+  Future<void> updateTicket(SupportTicket ticket) async {
+    await _repository.updateTicket(ticket);
+    await _reload();
+  }
+
+  Future<ChatMessage> sendChatMessage(ChatMessage message) async {
+    final saved = await _repository.addChatMessage(message);
+    await _reload();
+    return saved;
   }
 
   double get totalCollectedInr => _payments
@@ -272,6 +299,8 @@ class CraftProvider extends ChangeNotifier {
     _appointments = snapshot.appointments;
     _payments = snapshot.payments;
     _notifications = snapshot.notifications;
+    _tickets = snapshot.tickets;
+    _chatMessages = snapshot.chatMessages;
     _rebuildCaches();
     _errorMessage = null;
     notifyListeners();

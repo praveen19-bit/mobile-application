@@ -8,6 +8,7 @@ import '../models/app_notification.dart';
 import '../models/payment_transaction.dart';
 import '../models/project_material.dart';
 import '../models/rto_appointment.dart';
+import '../models/support_models.dart';
 import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
 import '../models/vault_document.dart';
@@ -578,6 +579,42 @@ abstract final class SeedData {
         deliveryNote: 'In-app delivered · Push queued (connect backend)',
         isRead: true,
         createdAt: now.subtract(const Duration(days: 1)),
+      ),
+    ];
+  }
+
+  static List<SupportTicket> sampleTickets(DateTime now) {
+    return [
+      SupportTicket(
+        ticketNumber: 'TKT-${now.year}-2041',
+        subject: 'Clarification on Form 28 NOC requirement',
+        category: 'Documents',
+        description:
+            'Confirming whether original chassis pencil imprint is needed for MH-12 Pune filing.',
+        customerName: 'Maya Patel',
+        assignedAgentName: 'Devon Brooks',
+        status: TicketStatus.inProgress,
+        priority: TicketPriority.normal,
+        referenceId: 'UCT-${now.year}-40812',
+        createdAt: now.subtract(const Duration(days: 1)),
+        updatedAt: now.subtract(const Duration(hours: 2)),
+      ),
+    ];
+  }
+
+  static List<ChatMessage> sampleChatMessages(DateTime now) {
+    return [
+      ChatMessage(
+        senderName: 'Maya Patel',
+        senderRole: 'customer',
+        text: 'Hi Devon, I uploaded the signed Form 29 & 30. Is anything else needed before my MH-12 slot?',
+        createdAt: now.subtract(const Duration(hours: 4)),
+      ),
+      ChatMessage(
+        senderName: 'Devon Brooks',
+        senderRole: 'agent',
+        text: 'Thanks Maya! Please bring your original buyer ID and the renewed insurance copy on appointment day.',
+        createdAt: now.subtract(const Duration(hours: 3, minutes: 40)),
       ),
     ];
   }

@@ -9,6 +9,7 @@ import '../models/project_material.dart';
 import '../models/party_profile.dart';
 import '../models/payment_transaction.dart';
 import '../models/rto_appointment.dart';
+import '../models/support_models.dart';
 import '../models/transfer_case.dart';
 import '../models/usage_log.dart';
 import '../models/vault_document.dart';
@@ -31,6 +32,8 @@ class StudioSnapshot {
     required this.appointments,
     required this.payments,
     required this.notifications,
+    required this.tickets,
+    required this.chatMessages,
   });
 
   final List<CraftCategory> categories;
@@ -47,6 +50,8 @@ class StudioSnapshot {
   final List<RtoAppointment> appointments;
   final List<PaymentTransaction> payments;
   final List<AppNotification> notifications;
+  final List<SupportTicket> tickets;
+  final List<ChatMessage> chatMessages;
 }
 
 abstract class CraftRepository {
@@ -143,6 +148,11 @@ abstract class CraftRepository {
   Future<AppNotification> addNotification(AppNotification notification);
   Future<void> markNotificationRead(int notificationId);
   Future<void> markAllNotificationsRead();
+
+  // Customer-agent chat & support tickets
+  Future<SupportTicket> addTicket(SupportTicket ticket);
+  Future<SupportTicket> updateTicket(SupportTicket ticket);
+  Future<ChatMessage> addChatMessage(ChatMessage message);
 
   // Maintenance & backup
   Future<void> seedSampleData();

@@ -7,6 +7,7 @@ import '../models/app_notification.dart';
 import '../models/party_profile.dart';
 import '../models/payment_transaction.dart';
 import '../models/rto_appointment.dart';
+import '../models/support_models.dart';
 import '../models/transfer_case.dart';
 import '../models/vault_document.dart';
 import '../models/vehicle.dart';
@@ -17,7 +18,7 @@ class DatabaseHelper {
 
   static final DatabaseHelper instance = DatabaseHelper._();
   static const String _dbName = 'used_craft_track.db';
-  static const int _dbVersion = 11;
+  static const int _dbVersion = 12;
 
   Database? _database;
 
@@ -78,7 +79,47 @@ class DatabaseHelper {
         if (oldVersion < 11) {
           await _createNotificationsTable(db);
         }
+        if (oldVersion < 12) {
+          await _createSupportTables(db);
+        }
       },
+    );
+  }
+
+  Future<void> _createSupportTables(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS support_tickets (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        ticket_number TEXT NOT NULL UNIQUE,
+        subject TEXT NOT NULL,
+        category TEXT NOT NULL,
+        description TEXT NOT NULL DEFAULT '',
+        customer_name TEXT NOT NULL,
+        assigned_agent_name TEXT NOT NULL DEFAULT 'Devon Brooks',
+        status TEXT NOT NULL DEFAULT 'open',
+        priority TEXT NOT NULL DEFAULT 'normal',
+        reference_id TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS chat_messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        ticket_id INTEGER,
+        sender_name TEXT NOT NULL,
+        sender_role TEXT NOT NULL,
+        text TEXT NOT NULL,
+        attachment_name TEXT NOT NULL DEFAULT '',
+        attachment_ext TEXT NOT NULL DEFAULT '',
+        attachment_size_bytes INTEGER NOT NULL DEFAULT 0,
+        attachment_base64 TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        FOREIGN KEY (ticket_id) REFERENCES support_tickets(id) ON DELETE CASCADE
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_chat_ticket ON chat_messages(ticket_id, created_at ASC)',
     );
   }
 
@@ -386,6 +427,7 @@ class DatabaseHelper {
     await _createAppointmentsTable(db);
     await _createPaymentsTable(db);
     await _createNotificationsTable(db);
+    await _createSupportTables(db);
   }
 
   Future<void> seedDefaults(DatabaseExecutor db, {required bool includeSamples}) async {
@@ -500,6 +542,18 @@ class DatabaseHelper {
 
     for (final n in SeedData.sampleNotifications(now)) {
       await db.insert('app_notifications', n.toMap());
+    }
+
+    for (final t in SeedData.sampleTickets(now)) {
+      await db.insert(
+        'support_tickets',
+        t.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
+    }
+
+    for (final m in SeedData.sampleChatMessages(now)) {
+      await db.insert('chat_messages', m.toMap());
     }
   }
 }
