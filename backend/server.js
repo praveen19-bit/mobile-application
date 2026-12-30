@@ -5,7 +5,8 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PREVIEW_HTML = fs.readFileSync(path.join(__dirname, 'preview.html'), 'utf8');
+const PREVIEW_HTML_PATH = path.join(__dirname, 'preview.html');
+const ASSETS_DIR = path.join(__dirname, 'assets');
 
 const PORT = Number(process.env.PORT || 8787);
 const TOKEN_SECRET =
@@ -791,8 +792,26 @@ export function createAppServer(store = createStore()) {
     try {
       // Interactive Web Companion Preview
       if (req.method === 'GET' && (path === '/' || path === '/index.html')) {
+        const html = fs.readFileSync(PREVIEW_HTML_PATH, 'utf8');
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-        res.end(PREVIEW_HTML);
+        res.end(html);
+        return;
+      }
+
+      // Safe static hero asset serving
+      const assetMatch = path.match(/^\/assets\/([a-zA-Z0-9_-]+\.(png|webp|jpg|jpeg))$/);
+      if (req.method === 'GET' && assetMatch) {
+        const fileName = assetMatch[1];
+        const ext = assetMatch[2].toLowerCase();
+        const filePath = `${ASSETS_DIR}${fileName.startsWith('/') ? '' : '/'}${fileName}`;
+        if (fs.existsSync(filePath)) {
+          const mime = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg';
+          res.writeHead(200, { 'Content-Type': mime, 'Cache-Control': 'public, max-age=3600' });
+          fs.createReadStream(filePath).pipe(res);
+          return;
+        }
+        res.writeHead(404);
+        res.end();
         return;
       }
 

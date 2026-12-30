@@ -30,14 +30,21 @@ class CockpitNavBar extends StatelessWidget {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 6, 16, bottomPadding > 0 ? bottomPadding : 12),
+      padding: EdgeInsets.fromLTRB(20, 6, 20, bottomPadding > 0 ? bottomPadding : 14),
       child: Container(
-        height: 64,
+        height: 62,
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
         decoration: BoxDecoration(
-          color: scheme.surface,
-          borderRadius: BorderRadius.circular(24),
+          color: scheme.surface.withValues(alpha: 0.94),
+          borderRadius: BorderRadius.circular(999),
           border: Border.all(color: scheme.outlineVariant, width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.08),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ],
         ),
         child: Row(
           children: [
@@ -70,46 +77,43 @@ class _NavBarPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final color = selected ? scheme.primary : scheme.onSurfaceVariant;
+    final activeBg = scheme.brightness == Brightness.light
+        ? const Color(0xFF0D0F14)
+        : Colors.white;
+    final activeFg = scheme.brightness == Brightness.light
+        ? Colors.white
+        : const Color(0xFF051636);
+    final inactiveFg = scheme.onSurfaceVariant;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 240),
-        curve: Curves.easeOutCubic,
-        decoration: BoxDecoration(
-          color: selected
-              ? scheme.primary.withValues(alpha: 0.14)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(18),
-        ),
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              child: Icon(
-                selected ? item.selectedIcon : item.icon,
-                key: ValueKey<bool>(selected),
-                size: 21,
-                color: color,
+      child: Center(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOutCubic,
+          width: selected ? 46 : 44,
+          height: 46,
+          decoration: BoxDecoration(
+            color: selected ? activeBg : Colors.transparent,
+            shape: BoxShape.circle,
+          ),
+          child: Semantics(
+            label: item.label,
+            selected: selected,
+            button: true,
+            child: Center(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                child: Icon(
+                  selected ? item.selectedIcon : item.icon,
+                  key: ValueKey<bool>(selected),
+                  size: 21,
+                  color: selected ? activeFg : inactiveFg,
+                ),
               ),
             ),
-            const SizedBox(height: 2),
-            Text(
-              item.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 10.5,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                color: color,
-                letterSpacing: selected ? 0.2 : 0,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

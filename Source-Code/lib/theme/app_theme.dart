@@ -1,42 +1,55 @@
 import 'package:material_ui/material_ui.dart';
 
 abstract final class AppTheme {
-  // Automotive cockpit accent tokens
-  static const Color amberDark = Color(0xFFF59E0B);
-  static const Color amberLight = Color(0xFFD97706);
+  // Royal Blue & Obsidian Precision tokens (mapped from reference UI)
+  static const Color royalNavy = Color(0xFF051636);
+  static const Color royalBlue = Color(0xFF083276);
+  static const Color royalGlow = Color(0xFF0F5EC4);
+  static const Color obsidianDock = Color(0xFF0D0F14);
+
+  // Kept existing token names for compatibility across screens
+  static const Color amberDark = Color(0xFF3B82F6);
+  static const Color amberLight = Color(0xFF0F5EC4);
   static const Color emeraldDark = Color(0xFF34D399);
   static const Color emeraldLight = Color(0xFF059669);
   static const Color brakeRed = Color(0xFFEF4444);
 
-  // Dark cockpit surfaces (Obsidian & Graphite)
-  static const Color _obsidian = Color(0xFF0B0D11);
-  static const Color _graphite = Color(0xFF13171F);
-  static const Color _machinedSlate = Color(0xFF1A202B);
-  static const Color _gunmetal = Color(0xFF252C3A);
+  // Dark surfaces (Midnight Royal)
+  static const Color _obsidian = Color(0xFF051636);
+  static const Color _graphite = Color(0xFF0A2454);
+  static const Color _machinedSlate = Color(0xFF10326E);
+  static const Color _gunmetal = Color(0xFF214A8F);
 
-  // Light precision surfaces (Titanium & Alabaster)
-  static const Color _alabaster = Color(0xFFF2F4F7);
+  // Light snow surfaces (Primary sheet & cards)
+  static const Color _alabaster = Color(0xFFF3F4F6);
   static const Color _white = Color(0xFFFFFFFF);
-  static const Color _silverTint = Color(0xFFE9EDF3);
-  static const Color _anodizedBorder = Color(0xFFDDE2EA);
+  static const Color _silverTint = Color(0xFFF5F6F8);
+  static const Color _anodizedBorder = Color(0xFFE5E7EB);
+
+  static const LinearGradient heroGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [royalNavy, royalBlue, royalGlow],
+    stops: [0.0, 0.52, 1.0],
+  );
 
   static ThemeData get light {
     final scheme = ColorScheme.fromSeed(
-      seedColor: amberLight,
+      seedColor: royalGlow,
       brightness: Brightness.light,
     ).copyWith(
-      primary: amberLight,
+      primary: obsidianDock,
       onPrimary: Colors.white,
-      secondary: emeraldLight,
+      secondary: royalGlow,
       onSecondary: Colors.white,
-      tertiary: const Color(0xFF3B82F6),
+      tertiary: emeraldLight,
       error: brakeRed,
       surface: _white,
       surfaceContainerLowest: _white,
       surfaceContainerLow: _silverTint,
-      surfaceContainer: const Color(0xFFE1E6EE),
-      onSurface: const Color(0xFF0F131A),
-      onSurfaceVariant: const Color(0xFF5B6472),
+      surfaceContainer: const Color(0xFFEAEDF2),
+      onSurface: obsidianDock,
+      onSurfaceVariant: const Color(0xFF6B7280),
       outlineVariant: _anodizedBorder,
     );
 
@@ -45,21 +58,21 @@ abstract final class AppTheme {
 
   static ThemeData get dark {
     final scheme = ColorScheme.fromSeed(
-      seedColor: amberDark,
+      seedColor: royalGlow,
       brightness: Brightness.dark,
     ).copyWith(
-      primary: amberDark,
-      onPrimary: const Color(0xFF1A1002),
-      secondary: emeraldDark,
-      onSecondary: const Color(0xFF042217),
-      tertiary: const Color(0xFF60A5FA),
+      primary: Colors.white,
+      onPrimary: royalNavy,
+      secondary: const Color(0xFF60A5FA),
+      onSecondary: royalNavy,
+      tertiary: emeraldDark,
       error: const Color(0xFFF87171),
       surface: _graphite,
       surfaceContainerLowest: _obsidian,
       surfaceContainerLow: _machinedSlate,
-      surfaceContainer: const Color(0xFF202735),
-      onSurface: const Color(0xFFF3F5F8),
-      onSurfaceVariant: const Color(0xFF8C96A6),
+      surfaceContainer: const Color(0xFF143E86),
+      onSurface: const Color(0xFFF8FAFC),
+      onSurfaceVariant: const Color(0xFFB3C7E6),
       outlineVariant: _gunmetal,
     );
 
