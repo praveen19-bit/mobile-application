@@ -1,0 +1,14 @@
+{
+  "name": "used-craft-track-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency REST API backend for Used Craft Track (Neon Postgres ready, RBAC, Razorpay HMAC verification, rate limiting, audit logs)",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test_api.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
